@@ -142,10 +142,8 @@ namespace OptiScan::Core::Database
 				{
 					signal._displayName = signal._signalName;
 				}
-
-				const json xcpVariableObject = jsonSignal.at(SelectionTableConstants::XcpVariable);
-				signal._a2lName =path(xcpVariableObject[SelectionTableConstants::FileName].get<string>()).stem().string();
-				signal._xcpPlus = xcpVariableObject[SelectionTableConstants::XcpPlus].get<bool>();
+				const json xcpA2lObject = jsonSignal.at(SelectionTableConstants::XcpA2l);
+				signal._a2lName = path(xcpA2lObject.at(SelectionTableConstants::FileName).get<string>()).stem().string();
 
 				this->_selectedSignals.push_back(signal);
 			}
