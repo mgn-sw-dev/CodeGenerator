@@ -1,6 +1,7 @@
 
 #include <OptiScan/Core/Database/SystemDatabase.h>
 #include <OptiScan/Core/Json/JsonFile.h>
+#include <algorithm>
 
 using namespace OptiScan::Core::Config;
 using namespace OptiScan::Core::Json;
@@ -23,6 +24,72 @@ namespace OptiScan::Core::Database
 		, _xcpDatabases()
 		, _xcpSelectionTable()
 	{
+	}
+
+	void SystemDatabase::assignCanSignals()
+	{
+		const vector<CanBusObject> & busses = this->_configDatabase._canObject->_busses;
+		this->assignSignals(this->_canSelectionTable, "Can",
+			[](const SelectedSignal & signal) { return signal._dbcName; },
+			[&busses](SelectedSignal & signal)
+			{
+				bool isAssigned = false;
+				for (auto bus = busses.cbegin(); !isAssigned && bus != busses.cend(); bus++)
+				{
+					if ((bus->_type == CanBusType::Standard || bus->_type == CanBusType::Fd)
+						&& find(bus->_dbcNames.cbegin(), bus->_dbcNames.cend(), signal._dbcName) != bus->_dbcNames.cend())
+					{
+						signal._busId = bus->_name;
+						signal._hardwareId = bus->_hardwareId;
+						isAssigned = true;
+					}
+				}
+				return isAssigned;
+			});
+	}
+
+	void SystemDatabase::assignLinSignals()
+	{
+		const vector<LinBusObject> & busses = this->_configDatabase._linObject->_busses;
+		this->assignSignals(this->_linSelectionTable, "Lin",
+			[](const SelectedSignal & signal) { return signal._ldfName; },
+			[&busses](SelectedSignal & signal)
+			{
+				bool isAssigned = false;
+				for (auto bus = busses.cbegin(); !isAssigned && bus != busses.cend(); bus++)
+				{
+					if (bus->_ldfName == signal._ldfName)
+					{
+						signal._busId = bus->_name;
+						signal._hardwareId = bus->_hardwareId;
+						isAssigned = true;
+					}
+				}
+				return isAssigned;
+			});
+	}
+
+	void SystemDatabase::assignXcpSignals()
+	{
+		const vector<CanBusObject> & busses = this->_configDatabase._canObject->_busses;
+		this->assignSignals(this->_xcpSelectionTable, "Xcp",
+			[](const SelectedSignal & signal) { return signal._a2lName; },
+			[&busses](SelectedSignal & signal)
+			{
+				bool isAssigned = false;
+				for (auto bus = busses.cbegin(); !isAssigned && bus != busses.cend(); bus++)
+				{
+					if ((bus->_type == CanBusType::Xcp || bus->_type == CanBusType::XcpPlus)
+						&& bus->_a2lName == signal._a2lName)
+					{
+						signal._busId = bus->_name;
+						signal._hardwareId = bus->_hardwareId;
+						signal._xcpPlus = (bus->_type == CanBusType::XcpPlus);
+						isAssigned = true;
+					}
+				}
+				return isAssigned;
+			});
 	}
 
 	void SystemDatabase::loadA2lDatabase(const CanBusObject & canBus)
@@ -155,6 +222,7 @@ namespace OptiScan::Core::Database
 						JsonFile::buildJsonPathWithExtension(this->_systemPath, this->_configDatabase._canObject->_selectionTable.value(), canSelectionTablePath);
 						this->_canSelectionTable.loadJsonFile(canSelectionTablePath);
 						this->_canSelectionTable.parse();
+						this->assignCanSignals();
 						this->logInfo("Load Can selection table: " + canSelectionTablePath.string()
 							+ "\n\t- SignalsCount: " + to_string(this->_canSelectionTable._selectedSignals.size()));
 					}
@@ -164,6 +232,7 @@ namespace OptiScan::Core::Database
 						JsonFile::buildJsonPathWithExtension(this->_systemPath, this->_configDatabase._canObject->_xcpSelectionTable.value(), xcpSelectionTablePath);
 						this->_xcpSelectionTable.loadJsonFile(xcpSelectionTablePath);
 						this->_xcpSelectionTable.parse();
+						this->assignXcpSignals();
 						this->logInfo("Load XCP selection table: " + xcpSelectionTablePath.string()
 							+"\n\t- SignalsCount: " + to_string(this->_xcpSelectionTable._selectedSignals.size()));
 					}
@@ -172,8 +241,9 @@ namespace OptiScan::Core::Database
 				{
 					filesystem::path linSelectionTablePath;
 					JsonFile::buildJsonPathWithExtension(this->_systemPath, this->_configDatabase._linObject->_selectionTable, linSelectionTablePath);
-					 this->_linSelectionTable.loadJsonFile(linSelectionTablePath);
-					 this->_linSelectionTable.parse();
+					this->_linSelectionTable.loadJsonFile(linSelectionTablePath);
+					this->_linSelectionTable.parse();
+					this->assignLinSignals();
 					this->logInfo("Load Lin selection table: " + linSelectionTablePath.string()
 						+ "\n\t- SignalsCount: " + to_string(this->_linSelectionTable._selectedSignals.size()));
 				}
@@ -247,6 +317,14 @@ namespace OptiScan::Core::Database
 		if (this->_logHandler)
 		{
 			this->_logHandler->logInfo(message);
+		}
+	}
+
+	void SystemDatabase::logWarning(const std::string & message) const
+	{
+		if (this->_logHandler)
+		{
+			this->_logHandler->logWarning(message);
 		}
 	}
 
