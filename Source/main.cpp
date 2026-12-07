@@ -1,20 +1,27 @@
 #include <OptiScan/Core/Database/SystemDatabase.h>
 #include <OptiScan/View/Console/ConsoleLogHandler.h>
 #include <exception>
-#include <iostream>
 #include <string>
 
 using namespace OptiScan::Core::Database;
 using namespace OptiScan::View::Console;
 
-int main(int argc, char * argv[])
+namespace
+{
+	// Hard coded while there is no command line yet, so the program runs straight from
+	// the IDE. To be replaced in P8.
+	const std::string ConfigPath = "C:/CodeGenerator/Test/ConfigTest.json";
+}
+
+int main()
 {
 	ConsoleLogHandler logHandler;
 	SystemDatabase systemDatabase;
 	systemDatabase.setLogHandler(&logHandler);
+	int result = 0;
 	try
 	{
-		systemDatabase.loadFromConfigFile("C:/CodeGenerator/Test/ConfigBevLongHaul.json");
+		systemDatabase.loadFromConfigFile(ConfigPath);
 		systemDatabase.loadSelectionTables();
 		systemDatabase.loadVmms();
 		systemDatabase.loadMapping();
@@ -22,7 +29,7 @@ int main(int argc, char * argv[])
 	catch (const std::exception & error)
 	{
 		logHandler.logError(std::string("CodeGenerator: ") + error.what());
-		return 1;
+		result = 1;
 	}
-	return 0;
+	return result;
 }
