@@ -11,11 +11,19 @@
 namespace OptiScan::Core::System
 {
 
-    /** Gps source the firmware can take the position from. */
+    /** Source of a gps coordinate. */
     struct GpsSource
     {
         uint8_t _id = 0;
         std::string _name;
+    };
+
+    /** Lists of gps sources for each coordinate type. */
+    struct GpsSourceLists
+    {
+        std::vector<GpsSource> _altitude;
+        std::vector<GpsSource> _latitude;
+        std::vector<GpsSource> _longitude;
     };
 
     /** Everything the generators need: busses with the selected signals and the trace
@@ -32,10 +40,10 @@ namespace OptiScan::Core::System
         TimedTraceInterval _debugInterval;
         TimedTraceInterval _dm1Interval;
         TimedTraceInterval _gpsInterval;
-        /** The internal source of the estino edge first, then the sources of the config. */
-        std::vector<GpsSource> _gpsSources;
+        GpsSourceLists _gpsSources;
         bool _hasCanBusLoadInterval;
         bool _hasDm1Interval;
+        /** Set if any coordinate has a can source besides the internal one. */
         bool _hasGpsSources;
         bool _includeVin;
         std::vector<LinBus> _linBusses;

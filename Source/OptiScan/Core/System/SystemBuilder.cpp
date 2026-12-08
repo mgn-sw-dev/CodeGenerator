@@ -1,5 +1,7 @@
 #include <OptiScan/Core/System/SystemBuilder.h>
 #include <OptiScan/Core/System/SystemConstants.h>
+#include <set>
+#include <stdexcept>
 
 using namespace OptiScan::Core::Config;
 using namespace OptiScan::Core::Database;
@@ -28,13 +30,72 @@ namespace OptiScan::Core::System
 		this->_system._dm1Interval._frequency_Hz = SystemConstants::Dm1IntervalFrequency_Hz;
 		this->_system._gpsInterval._frequency_Hz = configDatabase._gpsObject._frequency_Hz;
 		this->_system._includeVin = configDatabase._debugObject._vinIncluded;
+		this->buildGpsSources(configDatabase);
+	}
 
+	void SystemBuilder::buildGpsSources(const ConfigDatabase & configDatabase)
+	{
+		this->_system._gpsSources._altitude = SystemBuilder::buildGpsSourceList(configDatabase, &CanGpsSignalObject::_altitude, "altitude");
+		this->_system._gpsSources._latitude = SystemBuilder::buildGpsSourceList(configDatabase, &CanGpsSignalObject::_latitude, "latitude");
+		this->_system._gpsSources._longitude = SystemBuilder::buildGpsSourceList(configDatabase, &CanGpsSignalObject::_longitude, "longitude");
+		this->_system._hasGpsSources = this->_system._gpsSources._altitude.size() > 1
+			|| this->_system._gpsSources._latitude.size() > 1
+			|| this->_system._gpsSources._longitude.size() > 1;
+	}
+
+	vector<GpsSource> SystemBuilder::buildGpsSourceList(const ConfigDatabase & configDatabase,
+		vector<CanMessageSignalMap> CanGpsSignalObject::* coordinate, const string & coordinateName)
+	{
 		// The internal gps of the estino edge is always available.
+		vector<GpsSource> result;
 		GpsSource estinoEdge;
 		estinoEdge._id = SystemConstants::GpsSourceId::EstinoEdge;
 		estinoEdge._name = SystemConstants::GpsSourceNameEstinoEdge;
-		this->_system._gpsSources.push_back(estinoEdge);
-		this->_system._hasGpsSources = false;
+		result.push_back(estinoEdge);
+
+		set<string> names;
+		names.insert(estinoEdge._name);
+		string duplicates;
+		if (configDatabase._canObject.has_value())
+		{
+			for (const CanBusObject & canBus : configDatabase._canObject->_busses)
+			{
+				const bool hasGps = canBus._handledMessages.has_value() && canBus._handledMessages->_gps.has_value();
+				if (hasGps)
+				{
+					for (const CanMessageSignalMap & messageSignal : (*canBus._handledMessages->_gps).*coordinate)
+					{
+						GpsSource gpsSource;
+						gpsSource._id = static_cast<uint8_t>(SystemConstants::GpsSourceId::ExternalFirst + result.size() - 1);
+						gpsSource._name = canBus._name + messageSignal._messageName;
+						if (names.insert(gpsSource._name).second)
+						{
+							result.push_back(gpsSource);
+						}
+						else
+						{
+							duplicates += "\n\t- " + gpsSource._name + " (signal " + messageSignal._signalName + ")";
+						}
+					}
+				}
+			}
+		}
+		if (!duplicates.empty())
+		{
+			throw runtime_error("SystemBuilder::buildGpsSourceList: " + coordinateName
+				+ " gps sources are not unique, each message may provide one " + coordinateName + " only:" + duplicates);
+		}
+		return result;
+	}
+
+	string SystemBuilder::gpsSourcesToString(const vector<GpsSource> & gpsSources)
+	{
+		string result;
+		for (const GpsSource & gpsSource : gpsSources)
+		{
+			result += " " + gpsSource._name + " (" + to_string(gpsSource._id) + ")";
+		}
+		return result;
 	}
 
 	void SystemBuilder::logInfo(const string & message) const
@@ -53,12 +114,10 @@ namespace OptiScan::Core::System
 			+ ", " + LogHandler::doubleToString(system._debugInterval._frequency_Hz) + " Hz"
 			+ "\n\t- Gps interval: id " + to_string(system._gpsInterval._id)
 			+ ", " + LogHandler::doubleToString(system._gpsInterval._frequency_Hz) + " Hz"
-			+ "\n\t- Gps sources:";
-		for (const GpsSource & gpsSource : system._gpsSources)
-		{
-			message += " " + gpsSource._name + " (" + to_string(gpsSource._id) + ")";
-		}
-		message += "\n\t- Include VIN: " + LogHandler::boolToString(system._includeVin);
+			+ "\n\t- Gps altitude sources:" + SystemBuilder::gpsSourcesToString(system._gpsSources._altitude)
+			+ "\n\t- Gps latitude sources:" + SystemBuilder::gpsSourcesToString(system._gpsSources._latitude)
+			+ "\n\t- Gps longitude sources:" + SystemBuilder::gpsSourcesToString(system._gpsSources._longitude)
+			+ "\n\t- Include VIN: " + LogHandler::boolToString(system._includeVin);
 		this->logInfo(message);
 	}
 
