@@ -4,12 +4,12 @@
 namespace OptiScan::Core::System
 {
 	GeneratorSystem::GeneratorSystem()
-		: _canBusLoadInterval(SystemConstants::CanBusLoadIntervalId)
+		: _canBusLoadInterval(SystemConstants::IntervalId::CanBusLoad)
 		, _canBusses()
 		, _canIntervals()
-		, _debugInterval(SystemConstants::DebugIntervalId)
-		, _dm1Interval(SystemConstants::Dm1IntervalId)
-		, _gpsInterval(SystemConstants::GpsIntervalId)
+		, _debugInterval(SystemConstants::IntervalId::Debug)
+		, _dm1Interval(SystemConstants::IntervalId::Dm1)
+		, _gpsInterval(SystemConstants::IntervalId::Gps)
 		, _gpsSources()
 		, _hasCanBusLoadInterval(false)
 		, _hasDm1Interval(false)

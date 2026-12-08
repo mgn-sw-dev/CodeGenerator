@@ -6,35 +6,46 @@
 namespace OptiScan::Core::System
 {
 
-    /** Fixed ids of the generated system. Interval ids are unique over all interval types. */
+    /** Fixed ids of the generated system. */
     class SystemConstants
     {
     public:
-        // Can 0 - 15
-        static constexpr uint8_t CanIntervalIdMinValue = 0x00;
-        static constexpr uint8_t CanIntervalIdMaxValue = 0x0F
-        // Lin 16 - 31
-        static constexpr uint8_t LinIntervalIdMaxValue = 0x1F;
-        static constexpr uint8_t LinIntervalIdMinValue = 0x10;
-        // Gps 32
-        static constexpr uint8_t GpsIntervalId = 0x20;
-        static constexpr uint8_t GpsSourceIdEstinoEdge = 0x01;
-        // Debug 48
-        static constexpr uint8_t DebugIntervalId = 0x30;
-        // Xcp 64 - 79
-        static constexpr uint8_t XcpCanIntervalIdMaxValue = 0x4F;
-        static constexpr uint8_t XcpCanIntervalIdMinValue = 0x40;
-        // VoiceToCan V1 80, V2 81
-        static constexpr uint8_t VoiceToCanV1IntervalId = 0x50;
-        static constexpr uint8_t VoiceToCanV2IntervalId = 0x51;
-        // StandardTrace 96
-        static constexpr uint8_t StandardTraceIntervalId = 0x60;
-        // Dm1 100
-        static constexpr uint8_t Dm1IntervalId = 0x64;
-        // CanBusLoad 101
-        static constexpr uint8_t CanBusLoadIntervalId = 0x65;
-        /** Id of the first gps source from the config, the following ones count up. */
-        static constexpr uint8_t GpsSourceIdExternalFirst = 0x02;
+        /** Ids of the gps sources, see @ref GeneratorSystem::_gpsSources. */
+        struct GpsSourceId
+        {
+            static constexpr uint8_t EstinoEdge = 0x01;
+            /** Id of the first gps source from the config, the following ones count up. */
+            static constexpr uint8_t ExternalFirst = 0x02;
+        };
+
+        /** Interval ids, unique over all interval types.
+         *  Sorted by value (not alphabetically) to show the free ranges. */
+        struct IntervalId
+        {
+            // Can 0 - 15
+            static constexpr uint8_t CanMin = 0x00;
+            static constexpr uint8_t CanMax = 0x0F;
+            // Lin 16 - 31
+            static constexpr uint8_t LinMin = 0x10;
+            static constexpr uint8_t LinMax = 0x1F;
+            // Gps 32
+            static constexpr uint8_t Gps = 0x20;
+            // Debug 48
+            static constexpr uint8_t Debug = 0x30;
+            // Xcp 64 - 79
+            static constexpr uint8_t XcpCanMin = 0x40;
+            static constexpr uint8_t XcpCanMax = 0x4F;
+            // VoiceToCan V1 80, V2 81
+            static constexpr uint8_t VoiceToCanV1 = 0x50;
+            static constexpr uint8_t VoiceToCanV2 = 0x51;
+            // StandardTrace 96
+            static constexpr uint8_t StandardTrace = 0x60;
+            // Dm1 100
+            static constexpr uint8_t Dm1 = 0x64;
+            // CanBusLoad 101
+            static constexpr uint8_t CanBusLoad = 0x65;
+        };
+
         static inline const std::string GpsSourceNameEstinoEdge = "EstinoEdge";
     };
 
