@@ -33,6 +33,12 @@
 *.app
 
 # Project files
+*.arxml
 *.dbc
 *.ldf
 *.a2l
+
+# folders
+*Test/BevLongHaul
+*Test/IceBiodiesel
+*Test/Vmms
