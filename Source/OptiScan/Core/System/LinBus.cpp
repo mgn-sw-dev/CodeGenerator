@@ -1,0 +1,50 @@
+#include <OptiScan/Core/System/LinBus.h>
+
+using namespace std;
+
+namespace OptiScan::Core::System
+{
+	LinBus::LinBus()
+		: _baudRate(0)
+		, _comment()
+		, _frames()
+		, _hardwareId(0)
+		, _name()
+	{
+	}
+
+	string LinBus::hardwareName() const
+	{
+		return "Lin" + to_string(this->_hardwareId);
+	}
+
+	LinFrame::LinFrame()
+		: _byteLength(0)
+		, _id(0)
+		, _name()
+		, _signals()
+	{
+	}
+
+	LinSignal::LinSignal()
+		: _bitLength(0)
+		, _displayName()
+		, _name()
+		, _startBit(0)
+		, _values()
+	{
+	}
+
+	bool LinSignalRef::operator==(const LinSignalRef & other) const
+	{
+		return this->_busIndex == other._busIndex
+			&& this->_frameIndex == other._frameIndex
+			&& this->_signalIndex == other._signalIndex;
+	}
+
+	LinTraceInterval::LinTraceInterval()
+		: TimedTraceInterval()
+		, _signals()
+	{
+	}
+}

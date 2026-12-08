@@ -1,0 +1,58 @@
+#include <OptiScan/Core/System/GeneratorSystem.h>
+#include <OptiScan/Core/System/SystemConstants.h>
+
+namespace OptiScan::Core::System
+{
+	GeneratorSystem::GeneratorSystem()
+		: _canBusLoadInterval(SystemConstants::CanBusLoadIntervalId)
+		, _canBusses()
+		, _canIntervals()
+		, _debugInterval(SystemConstants::DebugIntervalId)
+		, _dm1Interval(SystemConstants::Dm1IntervalId)
+		, _gpsInterval(SystemConstants::GpsIntervalId)
+		, _gpsSources()
+		, _hasCanBusLoadInterval(false)
+		, _hasDm1Interval(false)
+		, _hasGpsSources(false)
+		, _includeVin(false)
+		, _linBusses()
+		, _linIntervals()
+		, _projectInfo()
+	{
+	}
+
+	const CanBus & GeneratorSystem::canBus(const CanSignalRef & signalRef) const
+	{
+		return this->_canBusses.at(signalRef._busIndex);
+	}
+
+	const CanMessage & GeneratorSystem::canMessage(const CanSignalRef & signalRef) const
+	{
+		return this->canBus(signalRef)._messages.at(signalRef._messageIndex);
+	}
+
+	const CanSignal & GeneratorSystem::canSignal(const CanSignalRef & signalRef) const
+	{
+		return this->canMessage(signalRef)._signals.at(signalRef._signalIndex);
+	}
+
+	void GeneratorSystem::clear()
+	{
+		*this = GeneratorSystem();
+	}
+
+	const LinBus & GeneratorSystem::linBus(const LinSignalRef & signalRef) const
+	{
+		return this->_linBusses.at(signalRef._busIndex);
+	}
+
+	const LinFrame & GeneratorSystem::linFrame(const LinSignalRef & signalRef) const
+	{
+		return this->linBus(signalRef)._frames.at(signalRef._frameIndex);
+	}
+
+	const LinSignal & GeneratorSystem::linSignal(const LinSignalRef & signalRef) const
+	{
+		return this->linFrame(signalRef)._signals.at(signalRef._signalIndex);
+	}
+}

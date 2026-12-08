@@ -56,6 +56,15 @@ set(OptiScanCore_SOURCES
     Json/JsonSchemaValidator.cpp
     LogHandler.cpp
     LogHandler.h
+    System/CanBus.cpp
+    System/CanBus.h
+    System/GeneratorSystem.cpp
+    System/GeneratorSystem.h
+    System/LinBus.cpp
+    System/LinBus.h
+    System/SystemConstants.h
+    System/TraceInterval.cpp
+    System/TraceInterval.h
 )
 
 target_sources(OptiScanCore PRIVATE ${OptiScanCore_SOURCES})
