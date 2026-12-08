@@ -28,7 +28,7 @@ namespace OptiScan::Core::Database
 
         SystemDatabase();
         /** Checks the meta data of the can and lin signals found in their vmm and logs
-         *  implausible ranges and special values (SNA, ERR, RES) inside the range as
+         *  ranges and lookup values (SNA, ERR, ...) that the signal cannot represent as
          *  warning. Skipped if disabled by @ref setCheckSignalMetaData.
          *  Requires @ref checkSignalsInVmms. */
         void checkSignalMetaData();

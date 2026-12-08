@@ -63,15 +63,8 @@ namespace OptiScan::Core::Database
 	vector<string> SignalMetaCheck::checkDbcSignal(const DbcSignal & dbcSignal, const DbcSignalValueDescriptions * valueDescriptions)
 	{
 		vector<string> result;
-		const double minimum = dbcSignal._minimum;
-		const double maximum = dbcSignal._maximum;
-		if (minimum != maximum && dbcSignal._size_bit > 0)
+		if (dbcSignal._size_bit > 0)
 		{
-			if (minimum > maximum)
-			{
-				result.push_back("minimum " + SignalMetaCheck::toString(minimum) + " > maximum " + SignalMetaCheck::toString(maximum));
-			}
-
 			double rawMinimum = 0.0;
 			double rawMaximum = pow(2.0, dbcSignal._size_bit) - 1.0;
 			string signText = "unsigned";
@@ -83,38 +76,57 @@ namespace OptiScan::Core::Database
 			}
 			const string rawRangeText = SignalMetaCheck::rangeToString(rawMinimum, rawMaximum)
 				+ " of " + to_string(dbcSignal._size_bit) + " bit " + signText;
-			// A negative factor swaps the physical limits.
-			const double physicalA = rawMinimum * dbcSignal._factor + dbcSignal._offset;
-			const double physicalB = rawMaximum * dbcSignal._factor + dbcSignal._offset;
-			const double physicalMinimum = min(physicalA, physicalB);
-			const double physicalMaximum = max(physicalA, physicalB);
-			// Factor and offset are decimal texts in the dbc, so the products are not exact.
-			const double tolerance = fabs(dbcSignal._factor) * 1e-6;
-			if (minimum < physicalMinimum - tolerance || maximum > physicalMaximum + tolerance)
+
+			// Minimum == maximum (e.g. 0 / 0) means not set.
+			const double minimum = dbcSignal._minimum;
+			const double maximum = dbcSignal._maximum;
+			if (minimum != maximum)
 			{
-				result.push_back("range " + SignalMetaCheck::rangeToString(minimum, maximum)
-					+ " exceeds the physical range " + SignalMetaCheck::rangeToString(physicalMinimum, physicalMaximum)
-					+ " of raw range " + rawRangeText);
+				if (minimum > maximum)
+				{
+					result.push_back("minimum " + SignalMetaCheck::toString(minimum) + " > maximum " + SignalMetaCheck::toString(maximum));
+				}
+				// A negative factor swaps the physical limits.
+				const double physicalA = rawMinimum * dbcSignal._factor + dbcSignal._offset;
+				const double physicalB = rawMaximum * dbcSignal._factor + dbcSignal._offset;
+				const double physicalMinimum = min(physicalA, physicalB);
+				const double physicalMaximum = max(physicalA, physicalB);
+				// Factor and offset are decimal texts in the dbc, so the products are not exact.
+				const double tolerance = fabs(dbcSignal._factor) * 1e-6;
+				if (min(minimum, maximum) < physicalMinimum - tolerance || max(minimum, maximum) > physicalMaximum + tolerance)
+				{
+					string issue = "range " + SignalMetaCheck::rangeToString(minimum, maximum)
+						+ " cannot be represented, physical range is " + SignalMetaCheck::rangeToString(physicalMinimum, physicalMaximum)
+						+ " (raw range " + rawRangeText + ")";
+					// The conversion from arxml applies factor and offset to minimum and maximum
+					// a second time. Undoing it once gives the intended range if that was the case.
+					if (dbcSignal._factor != 0.0)
+					{
+						const double onceA = (minimum - dbcSignal._offset) / dbcSignal._factor;
+						const double onceB = (maximum - dbcSignal._offset) / dbcSignal._factor;
+						const double onceMinimum = min(onceA, onceB);
+						const double onceMaximum = max(onceA, onceB);
+						// Dividing by a small factor enlarges the rounding errors, so the
+						// tolerance is relative to the physical range here.
+						const double onceTolerance = 1e-6 * max(1.0, max(fabs(physicalMinimum), fabs(physicalMaximum)));
+						if (onceMinimum >= physicalMinimum - onceTolerance && onceMaximum <= physicalMaximum + onceTolerance)
+						{
+							issue += ", factor and offset seem to be applied twice, intended range "
+								+ SignalMetaCheck::rangeToString(onceMinimum, onceMaximum);
+						}
+					}
+					result.push_back(issue);
+				}
 			}
 
 			if (valueDescriptions != nullptr)
 			{
 				for (const DbcValueDescription & description : valueDescriptions->_descriptions)
 				{
-					if (SignalMetaCheck::isSpecialValue(description._description))
+					if (description._value < rawMinimum || description._value > rawMaximum)
 					{
-						const double physical = description._value * dbcSignal._factor + dbcSignal._offset;
-						if (description._value < rawMinimum || description._value > rawMaximum)
-						{
-							result.push_back(description._description + " raw value " + SignalMetaCheck::toString(description._value)
-								+ " exceeds the raw range " + rawRangeText);
-						}
-						else if (physical >= minimum - tolerance && physical <= maximum + tolerance)
-						{
-							result.push_back(description._description + " (raw " + SignalMetaCheck::toString(description._value)
-								+ " = " + SignalMetaCheck::toString(physical) + ") is inside the range "
-								+ SignalMetaCheck::rangeToString(minimum, maximum));
-						}
+						result.push_back("value '" + description._description + "' raw " + SignalMetaCheck::toString(description._value)
+							+ " cannot be represented, raw range " + rawRangeText);
 					}
 				}
 			}
@@ -128,51 +140,27 @@ namespace OptiScan::Core::Database
 		const double rawMaximum = pow(2.0, linSignal._bitSize) - 1.0;
 		const string rawRangeText = SignalMetaCheck::rangeToString(0.0, rawMaximum)
 			+ " of " + to_string(linSignal._bitSize) + " bit";
-
-		// Physical values with minimum == maximum are not set and skipped.
-		vector<const LinPhysicalValue *> ranges;
 		for (const LinValue & value : encodingType._values)
 		{
 			const LinPhysicalValue * physicalValue = get_if<LinPhysicalValue>(&value);
+			const LinLogicalValue * logicalValue = get_if<LinLogicalValue>(&value);
+			// Physical values with minimum == maximum are not set.
 			if (physicalValue != nullptr && physicalValue->_minValue != physicalValue->_maxValue)
 			{
-				ranges.push_back(physicalValue);
-			}
-		}
-		for (const LinPhysicalValue * range : ranges)
-		{
-			const string rangeText = SignalMetaCheck::rangeToString(range->_minValue, range->_maxValue);
-			if (range->_minValue > range->_maxValue)
-			{
-				result.push_back("physical value raw range " + rangeText + ": minimum > maximum");
-			}
-			if (range->_maxValue > rawMaximum)
-			{
-				result.push_back("physical value raw range " + rangeText + " exceeds the raw range " + rawRangeText);
-			}
-		}
-
-		for (const LinValue & value : encodingType._values)
-		{
-			const LinLogicalValue * logicalValue = get_if<LinLogicalValue>(&value);
-			if (logicalValue != nullptr && SignalMetaCheck::isSpecialValue(logicalValue->_textInfo))
-			{
-				const string valueText = to_string(logicalValue->_signalValue);
-				if (logicalValue->_signalValue > rawMaximum)
+				const string rangeText = SignalMetaCheck::rangeToString(physicalValue->_minValue, physicalValue->_maxValue);
+				if (physicalValue->_minValue > physicalValue->_maxValue)
 				{
-					result.push_back(logicalValue->_textInfo + " raw value " + valueText + " exceeds the raw range " + rawRangeText);
+					result.push_back("physical value raw range " + rangeText + ": minimum > maximum");
 				}
-				else
+				if (max(physicalValue->_minValue, physicalValue->_maxValue) > rawMaximum)
 				{
-					for (const LinPhysicalValue * range : ranges)
-					{
-						if (logicalValue->_signalValue >= range->_minValue && logicalValue->_signalValue <= range->_maxValue)
-						{
-							result.push_back(logicalValue->_textInfo + " (raw " + valueText + ") is inside the physical value raw range "
-								+ SignalMetaCheck::rangeToString(range->_minValue, range->_maxValue));
-						}
-					}
+					result.push_back("physical value raw range " + rangeText + " cannot be represented, raw range " + rawRangeText);
 				}
+			}
+			else if (logicalValue != nullptr && logicalValue->_signalValue > rawMaximum)
+			{
+				result.push_back("logical value '" + logicalValue->_textInfo + "' raw " + to_string(logicalValue->_signalValue)
+					+ " cannot be represented, raw range " + rawRangeText);
 			}
 		}
 		return result;
@@ -257,11 +245,6 @@ namespace OptiScan::Core::Database
 			}
 		}
 		return result;
-	}
-
-	bool SignalMetaCheck::isSpecialValue(const string & description)
-	{
-		return description == "SNA" || description == "ERR" || description == "RES";
 	}
 
 	string SignalMetaCheck::rangeToString(double minimum, double maximum)

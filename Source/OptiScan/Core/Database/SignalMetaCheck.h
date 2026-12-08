@@ -23,10 +23,16 @@ namespace OptiScan::Core::Database
         std::string _vmmName;
     };
 
-    /** Checks the meta data of the selected can and lin signals in their vmm:
-     *  the range against the raw range given by bit length, sign, factor and offset,
-     *  and the special values SNA, ERR and RES against raw range and range.
-     *  Ranges with minimum == maximum (e.g. 0 / 0, not set) are skipped. */
+    /** Checks that the meta data of the selected can and lin signals in their vmm
+     *  can be represented by the signal:
+     *  - minimum <= maximum
+     *  - minimum and maximum lie in the physical range given by bit length, sign,
+     *    factor and offset; if not, a hint is added when factor and offset seem to
+     *    be applied twice (known problem of the arxml to dbc conversion)
+     *  - every lookup value (SNA, ERR, ...) fits into the raw range.
+     *  Where a lookup value lies relative to the range is not checked, every
+     *  combination can be valid. Ranges with minimum == maximum (e.g. 0 / 0, not set)
+     *  are skipped. */
     class SignalMetaCheck
     {
     public:
@@ -34,10 +40,10 @@ namespace OptiScan::Core::Database
 
         SignalMetaCheck();
         /** Checks every can signal of @p foundSignals in the dbc it references.
-         *  Special values are taken from the value descriptions (VAL_) of the signal. */
+         *  Lookup values are taken from the value descriptions (VAL_) of the signal. */
         void checkCanSignals(const std::vector<SelectedSignal> & foundSignals, const std::vector<CanDatabase> & canDatabases);
         /** Checks every lin signal of @p foundSignals in the ldf it references.
-         *  Ranges are the raw ranges of the physical values, special values the
+         *  Ranges are the raw ranges of the physical values, lookup values the
          *  logical values of the encoding type of the signal. */
         void checkLinSignals(const std::vector<SelectedSignal> & foundSignals, const std::vector<LinDatabase> & linDatabases);
         /** */
@@ -61,8 +67,6 @@ namespace OptiScan::Core::Database
         /** @return the value descriptions of signal @p signalName in message @p messageId or nullptr. */
         static const Parser::Dbc::DbcSignalValueDescriptions * findValueDescriptions(const Parser::Dbc::DbcDatabase & dbcDatabase,
             uint32_t messageId, const std::string & signalName);
-        /** True for SNA, ERR and RES, compared case sensitive. */
-        static bool isSpecialValue(const std::string & description);
         /** "[minimum|maximum]" */
         static std::string rangeToString(double minimum, double maximum);
         /** Shortest text that keeps 15 significant digits, e.g. "0.1" or "65535". */
