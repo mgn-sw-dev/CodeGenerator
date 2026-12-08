@@ -103,6 +103,7 @@ namespace OptiScan::Core::Database
 			// compare messages of selected signals with the other dbcs of their can bus
 			this->_vmmSignalCheck.checkCanMessageDeviations(this->_configDatabase._canObject->_busses, this->_canDatabases);
 		}
+		this->_vmmSignalCheck.checkUnusedVmms(this->_configDatabase);
 		this->logVmmSignalCheck();
 		if (this->_vmmSignalCheck.hasMissingSignals())
 		{
@@ -380,6 +381,35 @@ namespace OptiScan::Core::Database
 			foundMessage += "\n\t- " + busName + ": " + to_string(count);
 		}
 		this->logInfo(foundMessage);
+
+		if (!this->_vmmSignalCheck._unusedVmms.empty())
+		{
+			string unusedMessage = "Vmms without selected signals: " + to_string(this->_vmmSignalCheck._unusedVmms.size());
+			string currentBusName;
+			for (const UnusedVmm & unusedVmm : this->_vmmSignalCheck._unusedVmms)
+			{
+				if (unusedVmm._busName != currentBusName)
+				{
+					currentBusName = unusedVmm._busName;
+					unusedMessage += "\n\t" + currentBusName;
+				}
+				string fileType;
+				if (unusedVmm._signalType == SelectedSignalType::Can)
+				{
+					fileType = "dbc";
+				}
+				else if (unusedVmm._signalType == SelectedSignalType::Lin)
+				{
+					fileType = "ldf";
+				}
+				else
+				{
+					fileType = "a2l";
+				}
+				unusedMessage += "\n\t\t- " + unusedVmm._vmmName + " (" + fileType + ")";
+			}
+			this->logInfo(unusedMessage);
+		}
 
 		if (!this->_vmmSignalCheck._messageDeviations.empty())
 		{

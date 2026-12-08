@@ -1,6 +1,6 @@
 #pragma once
 
-#include <OptiScan/Core/Config/ConfigDatabaseCan.h>
+#include <OptiScan/Core/Config/ConfigDatabase.h>
 #include <OptiScan/Core/Database/CanDatabase.h>
 #include <OptiScan/Core/Database/LinDatabase.h>
 #include <OptiScan/Core/Database/SelectedSignal.h>
@@ -48,6 +48,15 @@ namespace OptiScan::Core::Database
         SelectedSignal _signal;
     };
 
+    /** A vmm of a bus in the config from which no found signal is taken. */
+    struct UnusedVmm
+    {
+        std::string _busName;
+        /** Can for a dbc, Lin for a ldf, Xcp for an a2l. */
+        SelectedSignalType _signalType = SelectedSignalType::Unknown;
+        std::string _vmmName;
+    };
+
     /** Checks that every selected signal exists in the vmm it references.
      *  Names are compared case sensitive. */
     class VmmSignalCheck
@@ -56,6 +65,7 @@ namespace OptiScan::Core::Database
         std::vector<SelectedSignal> _foundSignals;
         std::vector<MessageDeviation> _messageDeviations;
         std::vector<MissingSignal> _missingSignals;
+        std::vector<UnusedVmm> _unusedVmms;
 
         VmmSignalCheck();
         /** For every message of the found can signals: compares the message and its
@@ -68,6 +78,9 @@ namespace OptiScan::Core::Database
         void checkCanSignals(const std::vector<SelectedSignal> & selectedSignals, const std::vector<CanDatabase> & canDatabases);
         /** Looks up frame and signal in the ldf. */
         void checkLinSignals(const std::vector<SelectedSignal> & selectedSignals, const std::vector<LinDatabase> & linDatabases);
+        /** Collects every dbc, ldf and a2l of the config busses from which no found
+         *  signal is taken, in config order. Requires the check of the signals. */
+        void checkUnusedVmms(const Config::ConfigDatabase & configDatabase);
         /** Looks up the measurement in the a2l. An array access like "name[3]" is
          *  found if measurement "name" is an array with more than 3 elements. */
         void checkXcpSignals(const std::vector<SelectedSignal> & selectedSignals, const std::vector<XcpDatabase> & xcpDatabases);

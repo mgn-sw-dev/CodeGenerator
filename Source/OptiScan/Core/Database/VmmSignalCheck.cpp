@@ -19,6 +19,7 @@ namespace OptiScan::Core::Database
 		: _foundSignals()
 		, _messageDeviations()
 		, _missingSignals()
+		, _unusedVmms()
 	{
 	}
 
@@ -234,6 +235,47 @@ namespace OptiScan::Core::Database
 		}
 	}
 
+	void VmmSignalCheck::checkUnusedVmms(const ConfigDatabase & configDatabase)
+	{
+		// (bus name, vmm name) of every found signal
+		set<pair<string, string>> usedVmms;
+		for (const SelectedSignal & signal : this->_foundSignals)
+		{
+			usedVmms.emplace(signal._busName, signal._vmmName);
+		}
+
+		vector<UnusedVmm> configVmms;
+		if (configDatabase._canObject.has_value())
+		{
+			for (const CanBusObject & canBus : configDatabase._canObject->_busses)
+			{
+				for (const string & dbcName : canBus._dbcNames)
+				{
+					configVmms.push_back({ canBus._name, SelectedSignalType::Can, dbcName });
+				}
+				if (!canBus._a2lName.empty())
+				{
+					configVmms.push_back({ canBus._name, SelectedSignalType::Xcp, canBus._a2lName });
+				}
+			}
+		}
+		if (configDatabase._linObject.has_value())
+		{
+			for (const LinBusObject & linBus : configDatabase._linObject->_busses)
+			{
+				configVmms.push_back({ linBus._name, SelectedSignalType::Lin, linBus._ldfName });
+			}
+		}
+
+		for (const UnusedVmm & configVmm : configVmms)
+		{
+			if (usedVmms.find(make_pair(configVmm._busName, configVmm._vmmName)) == usedVmms.cend())
+			{
+				this->_unusedVmms.push_back(configVmm);
+			}
+		}
+	}
+
 	void VmmSignalCheck::checkXcpSignals(const vector<SelectedSignal> & selectedSignals, const vector<XcpDatabase> & xcpDatabases)
 	{
 		// An a2l holds thousands of measurements, so they are indexed by name once
@@ -298,6 +340,7 @@ namespace OptiScan::Core::Database
 		this->_foundSignals.clear();
 		this->_messageDeviations.clear();
 		this->_missingSignals.clear();
+		this->_unusedVmms.clear();
 	}
 
 	vector<string> VmmSignalCheck::compareMessages(const DbcMessage & usedMessage, const DbcMessage & otherMessage)

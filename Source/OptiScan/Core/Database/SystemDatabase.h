@@ -84,7 +84,8 @@ namespace OptiScan::Core::Database
         void logError(const std::string & message) const;
         /** */
         void logInfo(const std::string & message) const;
-        /** Logs the number of found signals per bus as info, can messages defined
+        /** Logs the number of found signals per bus and the vmms without selected
+         *  signals as info, can messages defined
          *  differently in other dbcs of a bus as warning and the missing signals, grouped by
          *  bus and vmm, as error or, if signal errors are ignored, as warning. */
         void logVmmSignalCheck() const;
