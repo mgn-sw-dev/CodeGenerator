@@ -12,8 +12,10 @@ using namespace std::filesystem;
 
 namespace OptiScan::Core::Database
 {
-	SelectionTable::SelectionTable()
+	SelectionTable::SelectionTable(SelectedSignalType signalType)
 		: _selectedSignals()
+		, _jsonRootObject()
+		, _signalType(signalType)
 	{
 	}
 
@@ -33,9 +35,38 @@ namespace OptiScan::Core::Database
 		JsonFile::loadJsonFile(selectionTablePath, this->_jsonRootObject);
 	}
 
-	void SelectionTable::parseCommonFields(const json & jsonSignal, SelectedSignalType signalType, SelectedSignal & signal)
+	void SelectionTable::parse()
 	{
-		signal._signalType = signalType;
+		this->clear();
+		const string errorPrefix = SelectionTable::signalTypeToString(this->_signalType) + "SelectionTable::parse: ";
+		if (!this->_jsonRootObject.is_null())
+		{
+			if (!this->_jsonRootObject.is_array())
+			{
+				throw runtime_error(errorPrefix + "Selection table JSON is not an array.");
+			}
+			this->_selectedSignals.reserve(this->_jsonRootObject.size());
+			for (size_t index = 0; index < this->_jsonRootObject.size(); index++)
+			{
+				const json & jsonSignal = this->_jsonRootObject.at(index);
+				try
+				{
+					SelectedSignal signal = SelectedSignal();
+					this->parseCommonFields(jsonSignal, signal);
+					this->parseSignal(jsonSignal, signal);
+					this->_selectedSignals.push_back(std::move(signal));
+				}
+				catch (const exception & error)
+				{
+					throw runtime_error(errorPrefix + "Signal index " + to_string(index) + ": " + error.what());
+				}
+			}
+		}
+	}
+
+	void SelectionTable::parseCommonFields(const json & jsonSignal, SelectedSignal & signal) const
+	{
+		signal._signalType = this->_signalType;
 		signal._signalName = jsonSignal.at(SelectionTableConstants::SignalName).get<string>();
 		signal._sampleFrequency_Hz = jsonSignal.at(SelectionTableConstants::SampleRateInHz).get<double>();
 		if (jsonSignal.contains(SelectionTableConstants::DisplayName))
@@ -48,50 +79,37 @@ namespace OptiScan::Core::Database
 		}
 	}
 
-	CanSelectionTable::CanSelectionTable()
-		: SelectionTable()
+	string SelectionTable::signalTypeToString(SelectedSignalType signalType)
 	{
+		string result;
+		switch (signalType)
+		{
+		case SelectedSignalType::Can:
+			result = "Can";
+			break;
+		case SelectedSignalType::Lin:
+			result = "Lin";
+			break;
+		case SelectedSignalType::Xcp:
+			result = "Xcp";
+			break;
+		case SelectedSignalType::Unknown:
+		default:
+			result = "Unknown";
+			break;
+		}
+		return result;
 	}
 
-	void CanSelectionTable::parse()
+	CanSelectionTable::CanSelectionTable()
+		: SelectionTable(SelectedSignalType::Can)
 	{
-		this->clear();
-
-		if (!this->_jsonRootObject.is_null())
-		{
-			if (!this->_jsonRootObject.is_array())
-			{
-				throw runtime_error("CanSelectionTable::parse: Selection table JSON is not an array.");
-			}
-
-			for (size_t index = 0; index < this->_jsonRootObject.size(); index++)
-			{
-				const json & jsonSignal = this->_jsonRootObject.at(index);
-				try
-				{
-					SelectedSignal signal = SelectedSignal();
-					SelectionTable::parseCommonFields(jsonSignal, SelectedSignalType::Can, signal);
-					const json canDbcObject = jsonSignal.at(SelectionTableConstants::CanDbc);
-					signal._vmmName = path(canDbcObject.at(SelectionTableConstants::FileName).get<string>()).stem().string();
-
-					const json canMessageObject = jsonSignal.at(SelectionTableConstants::CanMessage);
-					signal._frameName = canMessageObject.at(SelectionTableConstants::Name).get<string>();
-					signal._frameId = CanSelectionTable::parseFrameId(canMessageObject.at(SelectionTableConstants::FrameId).get<string>());
-
-					this->_selectedSignals.push_back(signal);
-				}
-				catch (const exception & error)
-				{
-					throw runtime_error("CanSelectionTable::parse: Signal index " + to_string(index) + ": " + error.what());
-				}
-			}
-		}
 	}
 
 	uint32_t CanSelectionTable::parseFrameId(const string & frameIdString)
 	{
 		size_t parsedChars = 0;
-		unsigned long long value = 0;
+		uint64_t value = 0;
 		if (!frameIdString.empty() && isxdigit(static_cast<unsigned char>(frameIdString.front())))
 		{
 			try
@@ -110,76 +128,39 @@ namespace OptiScan::Core::Database
 		return static_cast<uint32_t>(value);
 	}
 
+	void CanSelectionTable::parseSignal(const json & jsonSignal, SelectedSignal & signal) const
+	{
+		const json & canDbcObject = jsonSignal.at(SelectionTableConstants::CanDbc);
+		signal._vmmName = path(canDbcObject.at(SelectionTableConstants::FileName).get<string>()).stem().string();
+
+		const json & canMessageObject = jsonSignal.at(SelectionTableConstants::CanMessage);
+		signal._frameName = canMessageObject.at(SelectionTableConstants::Name).get<string>();
+		signal._frameId = CanSelectionTable::parseFrameId(canMessageObject.at(SelectionTableConstants::FrameId).get<string>());
+	}
+
 	LinSelectionTable::LinSelectionTable()
-		: SelectionTable()
+		: SelectionTable(SelectedSignalType::Lin)
 	{
 	}
 
-	void LinSelectionTable::parse()
+	void LinSelectionTable::parseSignal(const json & jsonSignal, SelectedSignal & signal) const
 	{
-		this->clear();
-		if (!this->_jsonRootObject.is_null())
-		{
-			if (!this->_jsonRootObject.is_array())
-			{
-				throw runtime_error("LinSelectionTable::parse: Selection table JSON is not an array.");
-			}
-			for (size_t index = 0; index < this->_jsonRootObject.size(); index++)
-			{
-				const json & jsonSignal = this->_jsonRootObject.at(index);
-				try
-				{
-					SelectedSignal signal = SelectedSignal();
-					SelectionTable::parseCommonFields(jsonSignal, SelectedSignalType::Lin, signal);
+		const json & linLdfObject = jsonSignal.at(SelectionTableConstants::LinLdf);
+		signal._vmmName = path(linLdfObject.at(SelectionTableConstants::FileName).get<string>()).stem().string();
 
-					const json linLdfObject = jsonSignal.at(SelectionTableConstants::LinLdf);
-					signal._vmmName = path(linLdfObject.at(SelectionTableConstants::FileName).get<string>()).stem().string();
-
-					const json linFrameObject = jsonSignal.at(SelectionTableConstants::LinFrame);
-					signal._frameId = linFrameObject.at(SelectionTableConstants::Id).get<uint32_t>();
-					signal._frameName = linFrameObject.at(SelectionTableConstants::Name).get<string>();
-
-					this->_selectedSignals.push_back(signal);
-				}
-				catch (const exception & error)
-				{
-					throw runtime_error("LinSelectionTable::parse: Signal index " + to_string(index) + ": " + error.what());
-				}
-			}
-		}
+		const json & linFrameObject = jsonSignal.at(SelectionTableConstants::LinFrame);
+		signal._frameId = linFrameObject.at(SelectionTableConstants::Id).get<uint32_t>();
+		signal._frameName = linFrameObject.at(SelectionTableConstants::Name).get<string>();
 	}
 
 	XcpSelectionTable::XcpSelectionTable()
-		: SelectionTable()
+		: SelectionTable(SelectedSignalType::Xcp)
 	{
 	}
 
-	void XcpSelectionTable::parse()
+	void XcpSelectionTable::parseSignal(const json & jsonSignal, SelectedSignal & signal) const
 	{
-		this->clear();
-		if (!this->_jsonRootObject.is_null())
-		{
-			if (!this->_jsonRootObject.is_array())
-			{
-				throw runtime_error("XcpSelectionTable::parse: Selection table JSON is not an array.");
-			}
-			for (size_t index = 0; index < this->_jsonRootObject.size(); index++)
-			{
-				const json & jsonSignal = this->_jsonRootObject.at(index);
-				try
-				{
-					SelectedSignal signal = SelectedSignal();
-					SelectionTable::parseCommonFields(jsonSignal, SelectedSignalType::Xcp, signal);
-					const json xcpA2lObject = jsonSignal.at(SelectionTableConstants::XcpA2l);
-					signal._vmmName = path(xcpA2lObject.at(SelectionTableConstants::FileName).get<string>()).stem().string();
-
-					this->_selectedSignals.push_back(signal);
-				}
-				catch (const exception & error)
-				{
-					throw runtime_error("XcpSelectionTable::parse: Signal index " + to_string(index) + ": " + error.what());
-				}
-			}
-		}
+		const json & xcpA2lObject = jsonSignal.at(SelectionTableConstants::XcpA2l);
+		signal._vmmName = path(xcpA2lObject.at(SelectionTableConstants::FileName).get<string>()).stem().string();
 	}
 }
