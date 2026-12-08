@@ -29,7 +29,8 @@ namespace OptiScan::Core::Database
         SystemDatabase();
         /** Checks the meta data of the can and lin signals found in their vmm and logs
          *  implausible ranges and special values (SNA, ERR, RES) inside the range as
-         *  warning. Requires @ref checkSignalsInVmms. */
+         *  warning. Skipped if disabled by @ref setCheckSignalMetaData.
+         *  Requires @ref checkSignalsInVmms. */
         void checkSignalMetaData();
         /** Checks that every selected signal exists in its vmm and warns about can
          *  messages whose selected signals another dbc of the bus defines differently. Requires
@@ -48,17 +49,22 @@ namespace OptiScan::Core::Database
          *  signallist is set in config.
          *  Signals referencing a file that no bus in the config uses are not
          *  sampled: they are removed and logged as warning.
+         *  A signal may be selected only once per bus, a signal selected more often
+         *  (with the same or different frequencies) is an error.
          *  Catch errors from SelectionTable. */
         void loadSelectionTables();
         /** Load Vmms for can, lin and xcp.
           * Supported file types: dbc, a2l, ldf. */
         void loadVmms();
+        /** If not set, @ref checkSignalMetaData is skipped. Kept by @ref clear. Default: true. */
+        void setCheckSignalMetaData(bool checkSignalMetaData);
         /** If set, signals not found in their vmm are logged and dropped instead of
          *  stopping the generator. Kept by @ref clear. Default: false. */
         void setIgnoreSignalErrors(bool ignoreSignalErrors);
         /** */
         void setLogHandler(LogHandler * logHandler);
     private:
+        bool _checkSignalMetaData;
         Config::ConfigDatabase _configDatabase;
         bool _ignoreSignalErrors;
         LogHandler * _logHandler;
@@ -78,6 +84,9 @@ namespace OptiScan::Core::Database
         /** Same as @ref assignCanSignals for xcp signals, matched by A2lName.
          *  XcpPlus is taken from the bus type, the signal list does not carry it. */
         void assignXcpSignals();
+        /** @throw runtime_error listing every signal of @p selectionTable that is selected
+         *  more than once on its bus, identified by bus, frame and signal name. */
+        void checkDuplicateSignals(const SelectionTable & selectionTable, const std::string & tableName) const;
         /** */
         void loadA2lDatabase(const Config::CanBusObject & canBus);
         /** */

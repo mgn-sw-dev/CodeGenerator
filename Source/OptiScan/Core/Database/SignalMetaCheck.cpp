@@ -3,9 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <iomanip>
-#include <set>
 #include <sstream>
-#include <tuple>
 #include <variant>
 
 using namespace OptiScan::Parser::Dbc;
@@ -35,14 +33,11 @@ namespace OptiScan::Core::Database
 
 	void SignalMetaCheck::checkCanSignals(const vector<SelectedSignal> & foundSignals, const vector<CanDatabase> & canDatabases)
 	{
-		// A signal selected with several frequencies is checked once.
-		set<tuple<string, string, string, string>> checkedSignals;
 		for (const SelectedSignal & signal : foundSignals)
 		{
-			const bool isNew = (signal._signalType == SelectedSignalType::Can) && checkedSignals.emplace(
-				signal._busName, signal._vmmName, signal._frameName, signal._signalName).second;
+			const bool isSelected = (signal._signalType == SelectedSignalType::Can);
 			const CanDatabase * canDatabase = nullptr;
-			if (isNew)
+			if (isSelected)
 			{
 				canDatabase = VmmSignalCheck::findDatabase(canDatabases, signal._vmmName);
 			}
@@ -185,14 +180,11 @@ namespace OptiScan::Core::Database
 
 	void SignalMetaCheck::checkLinSignals(const vector<SelectedSignal> & foundSignals, const vector<LinDatabase> & linDatabases)
 	{
-		// A signal selected with several frequencies is checked once.
-		set<tuple<string, string, string, string>> checkedSignals;
 		for (const SelectedSignal & signal : foundSignals)
 		{
-			const bool isNew = (signal._signalType == SelectedSignalType::Lin) && checkedSignals.emplace(
-				signal._busName, signal._vmmName, signal._frameName, signal._signalName).second;
+			const bool isSelected = (signal._signalType == SelectedSignalType::Lin);
 			const LinDatabase * linDatabase = nullptr;
-			if (isNew)
+			if (isSelected)
 			{
 				linDatabase = VmmSignalCheck::findDatabase(linDatabases, signal._vmmName);
 			}

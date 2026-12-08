@@ -3,6 +3,8 @@
 #include <OptiScan/Core/Json/JsonFile.h>
 #include <algorithm>
 #include <map>
+#include <sstream>
+#include <tuple>
 
 using namespace OptiScan::Core::Config;
 using namespace OptiScan::Core::Json;
@@ -15,6 +17,7 @@ namespace OptiScan::Core::Database
 	SystemDatabase::SystemDatabase()
 		: _canDatabases()
 		, _canSelectionTable()
+		, _checkSignalMetaData(true)
 		, _configDatabase()
 		, _ignoreSignalErrors(false)
 		, _linDatabases()
@@ -93,12 +96,58 @@ namespace OptiScan::Core::Database
 			});
 	}
 
+	void SystemDatabase::checkDuplicateSignals(const SelectionTable & selectionTable, const string & tableName) const
+	{
+		// (bus name, frame name, signal name) -> selected frequencies
+		map<tuple<string, string, string>, vector<double>> frequencies;
+		for (const SelectedSignal & signal : selectionTable._selectedSignals)
+		{
+			frequencies[make_tuple(signal._busName, signal._frameName, signal._signalName)].push_back(signal._sampleFrequency_Hz);
+		}
+		size_t duplicateCount = 0;
+		string duplicates;
+		for (const auto & [signalKey, signalFrequencies] : frequencies)
+		{
+			if (signalFrequencies.size() > 1)
+			{
+				duplicateCount++;
+				ostringstream frequencyText;
+				for (size_t index = 0; index < signalFrequencies.size(); index++)
+				{
+					if (index > 0)
+					{
+						frequencyText << ", ";
+					}
+					frequencyText << signalFrequencies[index] << " Hz";
+				}
+				string frameName = get<1>(signalKey);
+				if (!frameName.empty())
+				{
+					frameName += ": ";
+				}
+				duplicates += "\n\t- " + get<0>(signalKey) + ": " + frameName + get<2>(signalKey) + " @ " + frequencyText.str();
+			}
+		}
+		if (duplicateCount > 0)
+		{
+			throw runtime_error("SystemDatabase::checkDuplicateSignals: " + to_string(duplicateCount) + " " + tableName
+				+ " signal(s) selected more than once:" + duplicates);
+		}
+	}
+
 	void SystemDatabase::checkSignalMetaData()
 	{
 		this->_signalMetaCheck.clear();
-		this->_signalMetaCheck.checkCanSignals(this->_vmmSignalCheck._foundSignals, this->_canDatabases);
-		this->_signalMetaCheck.checkLinSignals(this->_vmmSignalCheck._foundSignals, this->_linDatabases);
-		this->logSignalMetaCheck();
+		if (this->_checkSignalMetaData)
+		{
+			this->_signalMetaCheck.checkCanSignals(this->_vmmSignalCheck._foundSignals, this->_canDatabases);
+			this->_signalMetaCheck.checkLinSignals(this->_vmmSignalCheck._foundSignals, this->_linDatabases);
+			this->logSignalMetaCheck();
+		}
+		else
+		{
+			this->logInfo("Signal meta data check is disabled");
+		}
 	}
 
 	void SystemDatabase::checkSignalsInVmms()
@@ -278,6 +327,7 @@ namespace OptiScan::Core::Database
 						this->_canSelectionTable.loadJsonFile(canSelectionTablePath);
 						this->_canSelectionTable.parse();
 						this->assignCanSignals();
+						this->checkDuplicateSignals(this->_canSelectionTable, "Can");
 						this->logInfo("Load Can selection table: " + canSelectionTablePath.string()
 							+ "\n\t- SignalsCount: " + to_string(this->_canSelectionTable._selectedSignals.size()));
 					}
@@ -288,6 +338,7 @@ namespace OptiScan::Core::Database
 						this->_xcpSelectionTable.loadJsonFile(xcpSelectionTablePath);
 						this->_xcpSelectionTable.parse();
 						this->assignXcpSignals();
+						this->checkDuplicateSignals(this->_xcpSelectionTable, "Xcp");
 						this->logInfo("Load XCP selection table: " + xcpSelectionTablePath.string()
 							+"\n\t- SignalsCount: " + to_string(this->_xcpSelectionTable._selectedSignals.size()));
 					}
@@ -299,6 +350,7 @@ namespace OptiScan::Core::Database
 					this->_linSelectionTable.loadJsonFile(linSelectionTablePath);
 					this->_linSelectionTable.parse();
 					this->assignLinSignals();
+					this->checkDuplicateSignals(this->_linSelectionTable, "Lin");
 					this->logInfo("Load Lin selection table: " + linSelectionTablePath.string()
 						+ "\n\t- SignalsCount: " + to_string(this->_linSelectionTable._selectedSignals.size()));
 				}
@@ -550,6 +602,11 @@ namespace OptiScan::Core::Database
 			}
 		}
 		selectionTable._selectedSignals = foundSignals;
+	}
+
+	void SystemDatabase::setCheckSignalMetaData(bool checkSignalMetaData)
+	{
+		this->_checkSignalMetaData = checkSignalMetaData;
 	}
 
 	void SystemDatabase::setIgnoreSignalErrors(bool ignoreSignalErrors)
