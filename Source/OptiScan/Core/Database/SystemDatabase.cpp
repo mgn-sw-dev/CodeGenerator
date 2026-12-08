@@ -147,6 +147,20 @@ namespace OptiScan::Core::Database
 		}
 	}
 
+	void SystemDatabase::loadFromConfigFile(const string & filePath)
+	{
+		this->clear();
+		filesystem::path const path(filePath);
+		this->_systemPath = path.parent_path();
+		if (this->_logHandler != nullptr)
+		{
+			this->_systemConfig.setLogHandler(this->_logHandler);
+		}
+		this->_systemConfig.loadFromFile(filePath);
+		this->_configDatabase.clear();
+		this->_systemConfig.parse(this->_configDatabase);
+	}
+
 	void SystemDatabase::loadLdfDatabase(const LinBusObject & linBus, const LdfModes & ldfModes)
 	{
 		this->logInfo("Load LinBus " + to_string(linBus._hardwareId));
@@ -207,20 +221,6 @@ namespace OptiScan::Core::Database
 			}
 			this->logInfo("System mapping loaded");
 		}
-	}
-
-	void SystemDatabase::loadFromConfigFile(const string & filePath)
-	{
-		this->clear();
-		filesystem::path const path(filePath);
-		this->_systemPath = path.parent_path();
-		if (this->_logHandler != nullptr)
-		{
-			this->_systemConfig.setLogHandler(this->_logHandler);
-		}
-		this->_systemConfig.loadFromFile(filePath);
-		this->_configDatabase.clear();
-		this->_systemConfig.parse(this->_configDatabase);
 	}
 
 	void SystemDatabase::loadSelectionTables()

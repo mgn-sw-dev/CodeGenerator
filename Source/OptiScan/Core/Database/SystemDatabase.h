@@ -26,9 +26,9 @@ namespace OptiScan::Core::Database
         /** Resets everything that was loaded. The log handler is kept. */
         void clear();
         /** */
-        void loadMapping();
-        /** */
         void loadFromConfigFile(const std::string & configPath);
+        /** */
+        void loadMapping();
         /** Load Json selection tables for can, lin and xcp if
          *  signallist is set in config.
          *  Signals referencing a file that no bus in the config uses are not
@@ -51,6 +51,13 @@ namespace OptiScan::Core::Database
         void assignCanSignals();
         /** Same as @ref assignCanSignals for lin signals, matched by LdfName. */
         void assignLinSignals();
+        /** Removes every signal of @p selectionTable that @p assign could not assign to
+         *  a bus and logs them as warning, grouped by the referenced file.
+         *  @param fileName returns the file the signal references.
+         *  @param assign returns false if no bus in the config references that file. */
+        template<typename TFileName, typename TAssign>
+        void assignSignals(SelectionTable & selectionTable, const std::string & tableName,
+            TFileName fileName, TAssign assign);
         /** Same as @ref assignCanSignals for xcp signals, matched by A2lName.
          *  XcpPlus is taken from the bus type, the signal list does not carry it. */
         void assignXcpSignals();
@@ -68,13 +75,6 @@ namespace OptiScan::Core::Database
         void logInfo(const std::string & message) const;
         /** */
         void logWarning(const std::string & message) const;
-        /** Removes every signal of @p selectionTable that @p assign could not assign to
-         *  a bus and logs them as warning, grouped by the referenced file.
-         *  @param fileName returns the file the signal references.
-         *  @param assign returns false if no bus in the config references that file. */
-        template<typename TFileName, typename TAssign>
-        void assignSignals(SelectionTable & selectionTable, const std::string & tableName,
-            TFileName fileName, TAssign assign);
     };
 
 }

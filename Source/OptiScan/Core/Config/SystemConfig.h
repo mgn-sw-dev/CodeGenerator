@@ -2,8 +2,10 @@
 #include <OptiScan/Core/Config/ConfigDatabase.h>
 #include <Extern/Nlohmann/json.hpp>
 #include <OptiScan/Core/LogHandler.h>
+#include <map>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace OptiScan::Core::Config
 {
@@ -24,6 +26,9 @@ namespace OptiScan::Core::Config
         nlohmann::json _jsonRootObject;
         LogHandler * _logHandler;
 
+        /** Appends one line to @p errors for every vmm of @p usage that is used by more than one bus. */
+        static void collectMultipleVmmUsage(const std::string & fileType,
+            const std::map<std::string, std::vector<std::string>> & usage, std::string & errors);
     	/** */
     	void log(const std::string & message) const;
         /** */
@@ -36,10 +41,6 @@ namespace OptiScan::Core::Config
     	/** */
     	template<typename T, typename Parser>
     	static void parseArrayWith(const nlohmann::json & array, std::vector<T> & target, Parser parser);
-    	/** Parse Hex String as UInt32 value.
-    	 *  @throw runtime_error if conversion fails.
-    	 *  @throw invalid_argument if hex string does not fit in uint32. */
-    	static uint32_t parseHexStringAsUInt32(const std::string & hexString);
         /** Check and parse can handled massage object properties GPS and VIN. */
         static void parseCanBusHandledMessagesObject(const nlohmann::json & jsonObject, CanHandledMessagesObject & canHandledMessages);
     	/** Select by type of can object with properties need to parse.
@@ -59,10 +60,14 @@ namespace OptiScan::Core::Config
         void parseDebugObject(ConfigDatabase & configDatabase);
         /** Required properties: Frequency_Hz. */
         void parseGpsObject(ConfigDatabase & configDatabase);
-    	/** Required properties: Busses, SelectionTable*/
-    	void parseLinObject(ConfigDatabase & configDatabase);
+    	/** Parse Hex String as UInt32 value.
+    	 *  @throw runtime_error if conversion fails.
+    	 *  @throw invalid_argument if hex string does not fit in uint32. */
+    	static uint32_t parseHexStringAsUInt32(const std::string & hexString);
     	/** Required properties: LdfName, Hardware, Id. */
     	static void parseLinBusObject(const nlohmann::json & busElement, LinBusObject & linBusObject);
+    	/** Required properties: Busses, SelectionTable*/
+    	void parseLinObject(ConfigDatabase & configDatabase);
     	/** */
     	template <typename T>
     	static void parseOptionalValue(const nlohmann::json & json, const std::string & key, std::optional<T> & target);
@@ -81,6 +86,10 @@ namespace OptiScan::Core::Config
         void reset();
         /** */
         void validateAgainstSchema() const;
+        /** A dbc, a2l or ldf may only be assigned to one bus, otherwise the bus of a
+         *  signal from the signal list is ambiguous.
+         *  @throw runtime_error listing every file used by more than one bus. */
+        void validateUniqueVmmNames(const ConfigDatabase & configDatabase) const;
     };
 
 }

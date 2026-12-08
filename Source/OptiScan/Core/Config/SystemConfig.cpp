@@ -4,7 +4,9 @@
 #include <OptiScan/Core/Json/JsonFile.h>
 #include <OptiScan/Core/Json/JsonSchemaValidator.h>
 #include <fstream>
+#include <map>
 #include <memory>
+#include <vector>
 
 
 using namespace OptiScan::Core::Common;
@@ -18,6 +20,27 @@ namespace OptiScan::Core::Config
 		: _jsonRootObject()
 		, _logHandler(nullptr)
 	{
+	}
+
+	void SystemConfig::collectMultipleVmmUsage(const string & fileType, const map<string, vector<string>> & usage,
+		string & errors)
+	{
+		for (const auto & [vmmName, busNames] : usage)
+		{
+			if (busNames.size() > 1)
+			{
+				string busList;
+				for (const string & busName : busNames)
+				{
+					if (!busList.empty())
+					{
+						busList += ", ";
+					}
+					busList += busName;
+				}
+				errors += "\n\t- " + fileType + " '" + vmmName + "' is used by busses: " + busList;
+			}
+		}
 	}
 
 	void SystemConfig::loadFromFile(const string & configPath)
@@ -88,7 +111,7 @@ namespace OptiScan::Core::Config
 		this->parseDebugObject(configDatabase);
 		this->logInfo("Debug object:"
 			  "\n\t- Frequency: " + LogHandler::doubleToString(configDatabase._debugObject._frequency_Hz, 2) + " Hz"
-			+ "\n\t- Include VIN: " + (configDatabase._debugObject._vinIncluded ? "true" : "false"));
+			+ "\n\t- Include VIN: " + LogHandler::boolToString(configDatabase._debugObject._vinIncluded));
 		this->parseGpsObject(configDatabase);
 		this->logInfo("GPS object: "
 			  "\n\t- Frequency: " + LogHandler::doubleToString(configDatabase._gpsObject._frequency_Hz, 2) + " Hz");
@@ -104,26 +127,7 @@ namespace OptiScan::Core::Config
 			this->logInfo("Lin object:");
 			this->parseLinObject(configDatabase);
 		}
-	}
-
-	uint32_t SystemConfig::parseHexStringAsUInt32(const std::string & hexString)
-	{
-		uint32_t result = 0;
-		try
-		{
-			size_t parsedChars = 0;
-			const unsigned long value = stoul(hexString, &parsedChars, 16);
-			if (parsedChars != hexString.size() || value > numeric_limits<uint32_t>::max())
-			{
-				throw invalid_argument("Invalid uint32 hex string: " + hexString);
-			}
-			result = static_cast<uint32_t>(value);
-		}
-		catch (const exception & e)
-		{
-			throw runtime_error("Failed to parse hex string: " + hexString + ". Error: " + e.what());
-		}
-		return result;
+		this->validateUniqueVmmNames(configDatabase);
 	}
 
 	void SystemConfig::parseCanBusHandledMessagesObject(const json & jsonObject, CanHandledMessagesObject & canHandledMessages)
@@ -267,14 +271,24 @@ namespace OptiScan::Core::Config
 		configDatabase._gpsObject._frequency_Hz = gpsObject.at(SystemConfigConstants::Frequency_Hz).get<double>();
 	}
 
-	void SystemConfig::parseLinObject(ConfigDatabase & configDatabase)
+	uint32_t SystemConfig::parseHexStringAsUInt32(const std::string & hexString)
 	{
-		const json & linObject = this->_jsonRootObject[SystemConfigConstants::Lin];
-		configDatabase._linObject.emplace();
-		SystemConfig::parseArrayWith(linObject.at(SystemConfigConstants::Busses), configDatabase._linObject->_busses, &SystemConfig::parseLinBusObject);
-		this->log("\t- Busses: " + to_string(configDatabase._linObject->_busses.size()));
-		configDatabase._linObject->_selectionTable = linObject.at(SystemConfigConstants::SelectionTable).get<string>();
-		this->log("\t- Selection Table: " + configDatabase._linObject->_selectionTable);
+		uint32_t result = 0;
+		try
+		{
+			size_t parsedChars = 0;
+			const unsigned long value = stoul(hexString, &parsedChars, 16);
+			if (parsedChars != hexString.size() || value > numeric_limits<uint32_t>::max())
+			{
+				throw invalid_argument("Invalid uint32 hex string: " + hexString);
+			}
+			result = static_cast<uint32_t>(value);
+		}
+		catch (const exception & e)
+		{
+			throw runtime_error("Failed to parse hex string: " + hexString + ". Error: " + e.what());
+		}
+		return result;
 	}
 
 	void SystemConfig::parseLinBusObject(const json & busElement, LinBusObject & linBusObject)
@@ -284,6 +298,16 @@ namespace OptiScan::Core::Config
 		linBusObject._hardwareId = busElement.at(SystemConfigConstants::Hardware).get<uint8_t>();
 		linBusObject._name = busElement.at(SystemConfigConstants::Id).get<string>();
 		linBusObject.setIdSuffix("Lin");
+	}
+
+	void SystemConfig::parseLinObject(ConfigDatabase & configDatabase)
+	{
+		const json & linObject = this->_jsonRootObject[SystemConfigConstants::Lin];
+		configDatabase._linObject.emplace();
+		SystemConfig::parseArrayWith(linObject.at(SystemConfigConstants::Busses), configDatabase._linObject->_busses, &SystemConfig::parseLinBusObject);
+		this->log("\t- Busses: " + to_string(configDatabase._linObject->_busses.size()));
+		configDatabase._linObject->_selectionTable = linObject.at(SystemConfigConstants::SelectionTable).get<string>();
+		this->log("\t- Selection Table: " + configDatabase._linObject->_selectionTable);
 	}
 
 	void SystemConfig::parseProjectInfoObject(ConfigDatabase & configDatabase)
@@ -372,6 +396,45 @@ namespace OptiScan::Core::Config
 			Json::JsonSchemaValidator validator(this->_jsonRootObject);
 			validator.loadSchemaFromJson();
 			validator.validate();
+		}
+	}
+
+	void SystemConfig::validateUniqueVmmNames(const ConfigDatabase & configDatabase) const
+	{
+		// Vmm name -> names of the busses using it, one map per file type.
+		map<string, vector<string>> dbcUsage;
+		map<string, vector<string>> a2lUsage;
+		map<string, vector<string>> ldfUsage;
+		if (configDatabase._canObject.has_value())
+		{
+			for (const CanBusObject & bus : configDatabase._canObject->_busses)
+			{
+				for (const string & dbcName : bus._dbcNames)
+				{
+					dbcUsage[dbcName].push_back(bus._name);
+				}
+				if (!bus._a2lName.empty())
+				{
+					a2lUsage[bus._a2lName].push_back(bus._name);
+				}
+			}
+		}
+		if (configDatabase._linObject.has_value())
+		{
+			for (const LinBusObject & bus : configDatabase._linObject->_busses)
+			{
+				ldfUsage[bus._ldfName].push_back(bus._name);
+			}
+		}
+
+		string errors;
+		SystemConfig::collectMultipleVmmUsage("Dbc", dbcUsage, errors);
+		SystemConfig::collectMultipleVmmUsage("A2l", a2lUsage, errors);
+		SystemConfig::collectMultipleVmmUsage("Ldf", ldfUsage, errors);
+		if (!errors.empty())
+		{
+			this->logError("SystemConfig::validateUniqueVmmNames: A file may only be assigned to one bus:" + errors);
+			throw runtime_error("SystemConfig::validateUniqueVmmNames: A file may only be assigned to one bus:" + errors);
 		}
 	}
 }
