@@ -10,7 +10,7 @@ namespace
 {
 	// Hard coded while there is no command line yet, so the program runs straight from
 	// the IDE. To be replaced in P8.
-	const std::string ConfigPath = "C:/CodeGenerator/Test/Minimal/ConfigMinimal.json";
+	const std::string ConfigPath = "C:/CodeGenerator/Test/IceBiodiesel/ConfigIceBiodieselGen2.json";
 }
 
 int main()
@@ -24,6 +24,7 @@ int main()
 		systemDatabase.loadFromConfigFile(ConfigPath);
 		systemDatabase.loadSelectionTables();
 		systemDatabase.loadVmms();
+		systemDatabase.checkSignalsInVmms();
 		systemDatabase.loadMapping();
 	}
 	catch (const std::exception & error)

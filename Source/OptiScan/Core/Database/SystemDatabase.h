@@ -5,6 +5,7 @@
 #include <OptiScan/Core/Database/LinDatabase.h>
 #include <OptiScan/Core/Database/SelectionTable.h>
 #include <OptiScan/Core/Database/SystemMapping.h>
+#include <OptiScan/Core/Database/VmmSignalCheck.h>
 #include <OptiScan/Core/Database/XcpDatabase.h>
 #include <filesystem>
 
@@ -19,10 +20,15 @@ namespace OptiScan::Core::Database
         std::vector<LinDatabase> _linDatabases;
         LinSelectionTable _linSelectionTable;
         SystemMapping _mapping;
+        VmmSignalCheck _vmmSignalCheck;
         std::vector<XcpDatabase> _xcpDatabases;
         XcpSelectionTable _xcpSelectionTable;
 
         SystemDatabase();
+        /** Checks that every selected signal exists in its vmm. Requires
+         *  @ref loadSelectionTables and @ref loadVmms.
+         *  @throw runtime_error if signals are missing; they are logged per bus and vmm. */
+        void checkSignalsInVmms();
         /** Resets everything that was loaded. The log handler is kept. */
         void clear();
         /** */
@@ -71,6 +77,9 @@ namespace OptiScan::Core::Database
         void logError(const std::string & message) const;
         /** */
         void logInfo(const std::string & message) const;
+        /** Logs the number of found signals per bus as info and the missing signals,
+         *  grouped by bus and vmm, as error. */
+        void logVmmSignalCheck() const;
         /** */
         void logWarning(const std::string & message) const;
     };

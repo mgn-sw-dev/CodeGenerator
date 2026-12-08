@@ -39,6 +39,9 @@ set(OptiScanCore_SOURCES
     Database/SystemDatabase.inl.h
     Database/SystemMapping.cpp
     Database/SystemMapping.h
+    Database/VmmSignalCheck.cpp
+    Database/VmmSignalCheck.h
+    Database/VmmSignalCheck.inl.h
     Database/XcpDatabase.cpp
     Database/XcpDatabase.h
     Config/SystemConfig.cpp

@@ -2,6 +2,7 @@
 #include <OptiScan/Core/Database/SystemDatabase.h>
 #include <OptiScan/Core/Json/JsonFile.h>
 #include <algorithm>
+#include <map>
 
 using namespace OptiScan::Core::Config;
 using namespace OptiScan::Core::Json;
@@ -21,6 +22,7 @@ namespace OptiScan::Core::Database
 		, _mapping()
 		, _systemConfig()
 		, _systemPath()
+		, _vmmSignalCheck()
 		, _xcpDatabases()
 		, _xcpSelectionTable()
 	{
@@ -89,6 +91,20 @@ namespace OptiScan::Core::Database
 			});
 	}
 
+	void SystemDatabase::checkSignalsInVmms()
+	{
+		this->_vmmSignalCheck.clear();
+		this->_vmmSignalCheck.checkCanSignals(this->_canSelectionTable._selectedSignals, this->_canDatabases);
+		this->_vmmSignalCheck.checkLinSignals(this->_linSelectionTable._selectedSignals, this->_linDatabases);
+		this->_vmmSignalCheck.checkXcpSignals(this->_xcpSelectionTable._selectedSignals, this->_xcpDatabases);
+		this->logVmmSignalCheck();
+		if (this->_vmmSignalCheck.hasMissingSignals())
+		{
+			throw runtime_error("SystemDatabase::checkSignalsInVmms: "
+				+ to_string(this->_vmmSignalCheck._missingSignals.size()) + " signal(s) not found in their vmm.");
+		}
+	}
+
 	void SystemDatabase::clear()
 	{
 		this->_canDatabases.clear();
@@ -99,6 +115,7 @@ namespace OptiScan::Core::Database
 		this->_mapping.clear();
 		this->_systemConfig = SystemConfig();
 		this->_systemPath.clear();
+		this->_vmmSignalCheck.clear();
 		this->_xcpDatabases.clear();
 		this->_xcpSelectionTable.clear();
 	}
@@ -332,6 +349,46 @@ namespace OptiScan::Core::Database
 		if (this->_logHandler)
 		{
 			this->_logHandler->logInfo(message);
+		}
+	}
+
+	void SystemDatabase::logVmmSignalCheck() const
+	{
+		map<string, size_t> foundByBus;
+		for (const SelectedSignal & signal : this->_vmmSignalCheck._foundSignals)
+		{
+			foundByBus[signal._busName]++;
+		}
+		string foundMessage = "Signals found in vmms: " + to_string(this->_vmmSignalCheck._foundSignals.size());
+		for (const auto & [busName, count] : foundByBus)
+		{
+			foundMessage += "\n\t- " + busName + ": " + to_string(count);
+		}
+		this->logInfo(foundMessage);
+
+		if (this->_vmmSignalCheck.hasMissingSignals())
+		{
+			// Bus name -> vmm name -> "signal: reason"
+			map<string, map<string, vector<string>>> missingByBus;
+			for (const MissingSignal & missingSignal : this->_vmmSignalCheck._missingSignals)
+			{
+				const SelectedSignal & signal = missingSignal._signal;
+				missingByBus[signal._busName][signal._vmmName].push_back(signal._signalName + ": " + missingSignal._reason);
+			}
+			string missingMessage = "Signals not found in vmms: " + to_string(this->_vmmSignalCheck._missingSignals.size());
+			for (const auto & [busName, missingByVmm] : missingByBus)
+			{
+				missingMessage += "\n\t" + busName;
+				for (const auto & [vmmName, lines] : missingByVmm)
+				{
+					missingMessage += "\n\t\t" + vmmName + " (" + to_string(lines.size()) + ")";
+					for (const string & line : lines)
+					{
+						missingMessage += "\n\t\t\t- " + line;
+					}
+				}
+			}
+			this->logError(missingMessage);
 		}
 	}
 
