@@ -1,10 +1,12 @@
 
+#include <OptiScan/Core/Common/FileSystem.h>
 #include <OptiScan/Core/Database/XcpDatabase.h>
 #include <OptiScan/Parser/A2l/A2lParser.h>
 #include <OptiScan/Parser/A2l/IfData/Xcp/XcpIfDataParser.h>
 #include <fstream>
 #include <memory>
 
+using namespace OptiScan::Core::Common;
 using namespace OptiScan::Parser::A2l;
 using namespace std;
 using namespace std::filesystem;
@@ -25,7 +27,7 @@ namespace OptiScan::Core::Database
 
 	void XcpDatabase::loadA2lDatabase(const path & a2lPath)
 	{
-		if (!exists(a2lPath))
+		if (!FileSystem::existsCaseSensitive(a2lPath))
 		{
 			throw runtime_error("XcpDatabase::loadA2lDatabase: A2l file '" + a2lPath.string() + "' does not exist.");
 		}

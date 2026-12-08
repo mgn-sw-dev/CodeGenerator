@@ -1,7 +1,9 @@
 
+#include <OptiScan/Core/Common/FileSystem.h>
 #include <OptiScan/Core/Json/JsonFile.h>
 #include <fstream>
 
+using namespace OptiScan::Core::Common;
 using namespace nlohmann;
 using namespace std;
 using namespace std::filesystem;
@@ -21,7 +23,7 @@ void JsonFile::buildJsonPathWithExtension(const path & systemPath, const string 
 
 void JsonFile::loadJsonFile(const path & jsonPath, json & jsonRootObject)
 	{
-		if (!exists(jsonPath))
+		if (!FileSystem::existsCaseSensitive(jsonPath))
 		{
 			throw runtime_error("JsonFile::loadJsonFile: Json file '" + jsonPath.string() + "' does not exist.");
 		}

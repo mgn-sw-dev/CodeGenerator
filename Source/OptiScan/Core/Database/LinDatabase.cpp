@@ -1,8 +1,10 @@
 
+#include <OptiScan/Core/Common/FileSystem.h>
 #include <OptiScan/Parser/Ldf/LdfParser.h>
 #include <OptiScan/Core/Database/LinDatabase.h>
 #include <fstream>
 
+using namespace OptiScan::Core::Common;
 using namespace OptiScan::Parser::Ldf;
 using namespace std;
 using namespace std::filesystem;
@@ -23,7 +25,7 @@ namespace OptiScan::Core::Database
 
 	void LinDatabase::loadLdfDatabase(const path & ldfPath, const LdfModes & ldfModes)
 	{
-		if (!exists(ldfPath))
+		if (!FileSystem::existsCaseSensitive(ldfPath))
 		{
 			throw runtime_error("LinDatabase::loadLdfDatabase: Ldf file '" + ldfPath.string() + "' does not exist.");
 		}
