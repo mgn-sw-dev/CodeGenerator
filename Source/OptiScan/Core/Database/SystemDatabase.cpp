@@ -195,6 +195,11 @@ namespace OptiScan::Core::Database
 		this->_xcpSelectionTable.clear();
 	}
 
+	const ConfigDatabase & SystemDatabase::configDatabase() const
+	{
+		return this->_configDatabase;
+	}
+
 	void SystemDatabase::loadA2lDatabase(const CanBusObject & canBus)
 	{
 		this->logInfo("Load XCPBus " + to_string(canBus._hardwareId));

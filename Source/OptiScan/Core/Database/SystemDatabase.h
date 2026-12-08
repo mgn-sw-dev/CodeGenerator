@@ -41,6 +41,8 @@ namespace OptiScan::Core::Database
         void checkSignalsInVmms();
         /** Resets everything that was loaded. The log handler is kept. */
         void clear();
+        /** The config loaded by @ref loadFromConfigFile. */
+        const Config::ConfigDatabase & configDatabase() const;
         /** */
         void loadFromConfigFile(const std::string & configPath);
         /** */
