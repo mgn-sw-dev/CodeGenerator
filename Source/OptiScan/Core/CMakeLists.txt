@@ -34,6 +34,8 @@ set(OptiScanCore_SOURCES
     Database/SelectionTable.cpp
     Database/SelectionTable.h
     Database/SelectionTableConstants.h
+    Database/SignalMetaCheck.cpp
+    Database/SignalMetaCheck.h
     Database/SystemDatabase.cpp
     Database/SystemDatabase.h
     Database/SystemDatabase.inl.h

@@ -4,6 +4,7 @@
 #include <OptiScan/Core/Database/CanDatabase.h>
 #include <OptiScan/Core/Database/LinDatabase.h>
 #include <OptiScan/Core/Database/SelectionTable.h>
+#include <OptiScan/Core/Database/SignalMetaCheck.h>
 #include <OptiScan/Core/Database/SystemMapping.h>
 #include <OptiScan/Core/Database/VmmSignalCheck.h>
 #include <OptiScan/Core/Database/XcpDatabase.h>
@@ -20,11 +21,16 @@ namespace OptiScan::Core::Database
         std::vector<LinDatabase> _linDatabases;
         LinSelectionTable _linSelectionTable;
         SystemMapping _mapping;
+        SignalMetaCheck _signalMetaCheck;
         VmmSignalCheck _vmmSignalCheck;
         std::vector<XcpDatabase> _xcpDatabases;
         XcpSelectionTable _xcpSelectionTable;
 
         SystemDatabase();
+        /** Checks the meta data of the can and lin signals found in their vmm and logs
+         *  implausible ranges and special values (SNA, ERR, RES) inside the range as
+         *  warning. Requires @ref checkSignalsInVmms. */
+        void checkSignalMetaData();
         /** Checks that every selected signal exists in its vmm and warns about can
          *  messages whose selected signals another dbc of the bus defines differently. Requires
          *  @ref loadSelectionTables and @ref loadVmms.
@@ -84,6 +90,8 @@ namespace OptiScan::Core::Database
         void logError(const std::string & message) const;
         /** */
         void logInfo(const std::string & message) const;
+        /** Logs the signals with implausible meta data, grouped by bus and vmm, as warning. */
+        void logSignalMetaCheck() const;
         /** Logs the number of found signals per bus and the vmms without selected
          *  signals as info, can messages defined
          *  differently in other dbcs of a bus as warning and the missing signals, grouped by

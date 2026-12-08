@@ -28,6 +28,7 @@ int main()
 		systemDatabase.loadSelectionTables();
 		systemDatabase.loadVmms();
 		systemDatabase.checkSignalsInVmms();
+		systemDatabase.checkSignalMetaData();
 		systemDatabase.loadMapping();
 	}
 	catch (const std::exception & error)

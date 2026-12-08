@@ -21,6 +21,7 @@ namespace OptiScan::Core::Database
 		, _linSelectionTable()
 		, _logHandler(nullptr)
 		, _mapping()
+		, _signalMetaCheck()
 		, _systemConfig()
 		, _systemPath()
 		, _vmmSignalCheck()
@@ -92,6 +93,14 @@ namespace OptiScan::Core::Database
 			});
 	}
 
+	void SystemDatabase::checkSignalMetaData()
+	{
+		this->_signalMetaCheck.clear();
+		this->_signalMetaCheck.checkCanSignals(this->_vmmSignalCheck._foundSignals, this->_canDatabases);
+		this->_signalMetaCheck.checkLinSignals(this->_vmmSignalCheck._foundSignals, this->_linDatabases);
+		this->logSignalMetaCheck();
+	}
+
 	void SystemDatabase::checkSignalsInVmms()
 	{
 		this->_vmmSignalCheck.clear();
@@ -129,6 +138,7 @@ namespace OptiScan::Core::Database
 		this->_linDatabases.clear();
 		this->_linSelectionTable.clear();
 		this->_mapping.clear();
+		this->_signalMetaCheck.clear();
 		this->_systemConfig = SystemConfig();
 		this->_systemPath.clear();
 		this->_vmmSignalCheck.clear();
@@ -365,6 +375,37 @@ namespace OptiScan::Core::Database
 		if (this->_logHandler)
 		{
 			this->_logHandler->logInfo(message);
+		}
+	}
+
+	void SystemDatabase::logSignalMetaCheck() const
+	{
+		if (!this->_signalMetaCheck._signalIssues.empty())
+		{
+			// Bus name -> vmm name -> signal issues
+			map<string, map<string, vector<const SignalMetaIssue *>>> issuesByBus;
+			for (const SignalMetaIssue & signalIssue : this->_signalMetaCheck._signalIssues)
+			{
+				issuesByBus[signalIssue._busName][signalIssue._vmmName].push_back(&signalIssue);
+			}
+			string issueMessage = "Signals with implausible meta data: " + to_string(this->_signalMetaCheck._signalIssues.size());
+			for (const auto & [busName, issuesByVmm] : issuesByBus)
+			{
+				issueMessage += "\n\t" + busName;
+				for (const auto & [vmmName, signalIssues] : issuesByVmm)
+				{
+					issueMessage += "\n\t\t" + vmmName + " (" + to_string(signalIssues.size()) + ")";
+					for (const SignalMetaIssue * signalIssue : signalIssues)
+					{
+						issueMessage += "\n\t\t\t" + signalIssue->_signalName + " (" + signalIssue->_frameName + ")";
+						for (const string & issue : signalIssue->_issues)
+						{
+							issueMessage += "\n\t\t\t\t- " + issue;
+						}
+					}
+				}
+			}
+			this->logWarning(issueMessage);
 		}
 	}
 

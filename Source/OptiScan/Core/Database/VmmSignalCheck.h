@@ -86,6 +86,13 @@ namespace OptiScan::Core::Database
         void checkXcpSignals(const std::vector<SelectedSignal> & selectedSignals, const std::vector<XcpDatabase> & xcpDatabases);
         /** */
         void clear();
+        /** @return the database named @p vmmName or nullptr. */
+        template<typename TDatabase>
+        static const TDatabase * findDatabase(const std::vector<TDatabase> & databases, const std::string & vmmName);
+        /** @return the message named @p messageName or nullptr. */
+        static const Parser::Dbc::DbcMessage * findMessage(const CanDatabase & canDatabase, const std::string & messageName);
+        /** @return the signal named @p signalName or nullptr. */
+        static const Parser::Dbc::DbcSignal * findSignal(const Parser::Dbc::DbcMessage & message, const std::string & signalName);
         /** */
         bool hasMissingSignals() const;
 
@@ -104,13 +111,6 @@ namespace OptiScan::Core::Database
         /** Compares position and the meta data needed to decode the signal. */
         static std::vector<std::string> compareSignals(const Parser::Dbc::DbcSignal & usedSignal,
             const Parser::Dbc::DbcSignal & otherSignal);
-        /** @return the database named @p vmmName or nullptr. */
-        template<typename TDatabase>
-        static const TDatabase * findDatabase(const std::vector<TDatabase> & databases, const std::string & vmmName);
-        /** @return the message named @p messageName or nullptr. */
-        static const Parser::Dbc::DbcMessage * findMessage(const CanDatabase & canDatabase, const std::string & messageName);
-        /** @return the signal named @p signalName or nullptr. */
-        static const Parser::Dbc::DbcSignal * findSignal(const Parser::Dbc::DbcMessage & message, const std::string & signalName);
         /** Hex id, extended ids marked with "x", e.g. "0x18FEF100x". */
         static std::string idToString(const Parser::Dbc::DbcMessage & message);
         /** Multiplexor role and switch value, e.g. "multiplexed 3". */
