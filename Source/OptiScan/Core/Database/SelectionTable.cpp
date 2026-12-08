@@ -2,6 +2,8 @@
 #include <OptiScan/Core/Database/SelectionTable.h>
 #include <OptiScan/Core/Database/SelectionTableConstants.h>
 #include <OptiScan/Core/Json/JsonFile.h>
+#include <cctype>
+#include <limits>
 
 using namespace OptiScan::Core::Json;
 using namespace nlohmann;
@@ -31,6 +33,21 @@ namespace OptiScan::Core::Database
 		JsonFile::loadJsonFile(selectionTablePath, this->_jsonRootObject);
 	}
 
+	void SelectionTable::parseCommonFields(const json & jsonSignal, SelectedSignalType signalType, SelectedSignal & signal)
+	{
+		signal._signalType = signalType;
+		signal._signalName = jsonSignal.at(SelectionTableConstants::SignalName).get<string>();
+		signal._sampleFrequency_Hz = jsonSignal.at(SelectionTableConstants::SampleRateInHz).get<double>();
+		if (jsonSignal.contains(SelectionTableConstants::DisplayName))
+		{
+			signal._displayName = jsonSignal.at(SelectionTableConstants::DisplayName).get<string>();
+		}
+		else
+		{
+			signal._displayName = signal._signalName;
+		}
+	}
+
 	CanSelectionTable::CanSelectionTable()
 		: SelectionTable()
 	{
@@ -53,32 +70,44 @@ namespace OptiScan::Core::Database
 				try
 				{
 					SelectedSignal signal = SelectedSignal();
-					signal._signalType = SelectedSignalType::Can;
-					signal._signalName = jsonSignal.at(SelectionTableConstants::SignalName).get<string>();
-					signal._sampleFrequency_Hz = jsonSignal.at(SelectionTableConstants::SampleRateInHz).get<double>();
-					if (jsonSignal.contains(SelectionTableConstants::DisplayName))
-					{
-						signal._displayName = jsonSignal.at(SelectionTableConstants::DisplayName).get<string>();
-					}
-					else
-					{
-						signal._displayName = signal._signalName;
-					}
+					SelectionTable::parseCommonFields(jsonSignal, SelectedSignalType::Can, signal);
 					const json canDbcObject = jsonSignal.at(SelectionTableConstants::CanDbc);
-					signal._dbcName = path(canDbcObject.at(SelectionTableConstants::FileName).get<string>()).stem().string();
+					signal._vmmName = path(canDbcObject.at(SelectionTableConstants::FileName).get<string>()).stem().string();
 
 					const json canMessageObject = jsonSignal.at(SelectionTableConstants::CanMessage);
-					signal._messageName = canMessageObject.at(SelectionTableConstants::Name).get<string>();
-					signal._messageId = canMessageObject.at(SelectionTableConstants::FrameId).get<string>();
+					signal._frameName = canMessageObject.at(SelectionTableConstants::Name).get<string>();
+					signal._frameId = CanSelectionTable::parseFrameId(canMessageObject.at(SelectionTableConstants::FrameId).get<string>());
 
 					this->_selectedSignals.push_back(signal);
 				}
-				catch (const json::exception & error)
+				catch (const exception & error)
 				{
 					throw runtime_error("CanSelectionTable::parse: Signal index " + to_string(index) + ": " + error.what());
 				}
 			}
 		}
+	}
+
+	uint32_t CanSelectionTable::parseFrameId(const string & frameIdString)
+	{
+		size_t parsedChars = 0;
+		unsigned long long value = 0;
+		if (!frameIdString.empty() && isxdigit(static_cast<unsigned char>(frameIdString.front())))
+		{
+			try
+			{
+				value = stoull(frameIdString, &parsedChars, 16);
+			}
+			catch (const exception &)
+			{
+				parsedChars = 0;
+			}
+		}
+		if (parsedChars == 0 || parsedChars != frameIdString.size() || value > numeric_limits<uint32_t>::max())
+		{
+			throw runtime_error("Frame ID '" + frameIdString + "' is no hex value that fits in uint32.");
+		}
+		return static_cast<uint32_t>(value);
 	}
 
 	LinSelectionTable::LinSelectionTable()
@@ -101,28 +130,18 @@ namespace OptiScan::Core::Database
 				try
 				{
 					SelectedSignal signal = SelectedSignal();
-					signal._signalType = SelectedSignalType::Lin;
-					signal._signalName = jsonSignal.at(SelectionTableConstants::SignalName).get<string>();
-					signal._sampleFrequency_Hz = jsonSignal.at(SelectionTableConstants::SampleRateInHz).get<double>();
-					if (jsonSignal.contains(SelectionTableConstants::DisplayName))
-					{
-						signal._displayName = jsonSignal.at(SelectionTableConstants::DisplayName).get<string>();
-					}
-					else
-					{
-						signal._displayName = signal._signalName;
-					}
+					SelectionTable::parseCommonFields(jsonSignal, SelectedSignalType::Lin, signal);
 
 					const json linLdfObject = jsonSignal.at(SelectionTableConstants::LinLdf);
-					signal._ldfName = path(linLdfObject.at(SelectionTableConstants::FileName).get<string>()).stem().string();
+					signal._vmmName = path(linLdfObject.at(SelectionTableConstants::FileName).get<string>()).stem().string();
 
 					const json linFrameObject = jsonSignal.at(SelectionTableConstants::LinFrame);
-					signal._frameId = to_string(linFrameObject.at(SelectionTableConstants::Id).get<uint32_t>());
+					signal._frameId = linFrameObject.at(SelectionTableConstants::Id).get<uint32_t>();
 					signal._frameName = linFrameObject.at(SelectionTableConstants::Name).get<string>();
 
 					this->_selectedSignals.push_back(signal);
 				}
-				catch (const json::exception & error)
+				catch (const exception & error)
 				{
 					throw runtime_error("LinSelectionTable::parse: Signal index " + to_string(index) + ": " + error.what());
 				}
@@ -150,23 +169,13 @@ namespace OptiScan::Core::Database
 				try
 				{
 					SelectedSignal signal = SelectedSignal();
-					signal._signalType = SelectedSignalType::Xcp;
-					signal._signalName = jsonSignal.at(SelectionTableConstants::SignalName).get<string>();
-					signal._sampleFrequency_Hz = jsonSignal.at(SelectionTableConstants::SampleRateInHz).get<double>();
-					if (jsonSignal.contains(SelectionTableConstants::DisplayName))
-					{
-						signal._displayName = jsonSignal.at(SelectionTableConstants::DisplayName).get<string>();
-					}
-					else
-					{
-						signal._displayName = signal._signalName;
-					}
+					SelectionTable::parseCommonFields(jsonSignal, SelectedSignalType::Xcp, signal);
 					const json xcpA2lObject = jsonSignal.at(SelectionTableConstants::XcpA2l);
-					signal._a2lName = path(xcpA2lObject.at(SelectionTableConstants::FileName).get<string>()).stem().string();
+					signal._vmmName = path(xcpA2lObject.at(SelectionTableConstants::FileName).get<string>()).stem().string();
 
 					this->_selectedSignals.push_back(signal);
 				}
-				catch (const json::exception & error)
+				catch (const exception & error)
 				{
 					throw runtime_error("XcpSelectionTable::parse: Signal index " + to_string(index) + ": " + error.what());
 				}

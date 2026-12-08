@@ -26,6 +26,12 @@ namespace OptiScan::Core::Database
 
     protected:
         nlohmann::json _jsonRootObject;
+
+        /** Fields every signal list has: signalName, sampleRateInHz and the optional
+         *  displayName, which defaults to the signal name.
+         *  @throw json::exception if a required field is missing. */
+        static void parseCommonFields(const nlohmann::json & jsonSignal, SelectedSignalType signalType,
+            SelectedSignal & signal);
     };
 
     class CanSelectionTable : public SelectionTable
@@ -34,6 +40,9 @@ namespace OptiScan::Core::Database
         CanSelectionTable();
         /** */
         virtual void parse() override;
+    private:
+        /** @throw runtime_error if the string is no hex value that fits in uint32. */
+        static uint32_t parseFrameId(const std::string & frameIdString);
     };
 
     class LinSelectionTable : public SelectionTable
