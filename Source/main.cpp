@@ -1,9 +1,11 @@
 #include <OptiScan/Core/Database/SystemDatabase.h>
+#include <OptiScan/Core/System/SystemBuilder.h>
 #include <OptiScan/View/Console/ConsoleLogHandler.h>
 #include <exception>
 #include <string>
 
 using namespace OptiScan::Core::Database;
+using namespace OptiScan::Core::System;
 using namespace OptiScan::View::Console;
 
 namespace
@@ -24,6 +26,8 @@ int main()
 	systemDatabase.setCheckSignalMetaData(CheckSignalMetaData);
 	systemDatabase.setIgnoreSignalErrors(IgnoreSignalErrors);
 	systemDatabase.setLogHandler(&logHandler);
+	SystemBuilder systemBuilder;
+	systemBuilder.setLogHandler(&logHandler);
 	int result = 0;
 	try
 	{
@@ -33,6 +37,7 @@ int main()
 		systemDatabase.checkSignalsInVmms();
 		systemDatabase.checkSignalMetaData();
 		systemDatabase.loadMapping();
+		systemBuilder.build(systemDatabase);
 	}
 	catch (const std::exception & error)
 	{

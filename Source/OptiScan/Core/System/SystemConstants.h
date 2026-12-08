@@ -10,6 +10,8 @@ namespace OptiScan::Core::System
     class SystemConstants
     {
     public:
+        static constexpr double CanBusLoadIntervalFrequency_Hz = 1.0;
+        static constexpr double Dm1IntervalFrequency_Hz = 1.0;
         /** Ids of the gps sources, see @ref GeneratorSystem::_gpsSources. */
         struct GpsSourceId
         {
