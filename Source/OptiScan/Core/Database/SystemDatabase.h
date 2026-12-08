@@ -26,7 +26,7 @@ namespace OptiScan::Core::Database
 
         SystemDatabase();
         /** Checks that every selected signal exists in its vmm and warns about can
-         *  messages that more than one dbc of a bus contains. Requires
+         *  messages whose selected signals another dbc of the bus defines differently. Requires
          *  @ref loadSelectionTables and @ref loadVmms.
          *  Missing signals are logged per bus and vmm. With @ref setIgnoreSignalErrors
          *  they are removed from the selection tables, otherwise an error is thrown.
@@ -84,8 +84,8 @@ namespace OptiScan::Core::Database
         void logError(const std::string & message) const;
         /** */
         void logInfo(const std::string & message) const;
-        /** Logs the number of found signals per bus as info, can messages found in
-         *  more than one dbc of a bus as warning and the missing signals, grouped by
+        /** Logs the number of found signals per bus as info, can messages defined
+         *  differently in other dbcs of a bus as warning and the missing signals, grouped by
          *  bus and vmm, as error or, if signal errors are ignored, as warning. */
         void logVmmSignalCheck() const;
         /** */

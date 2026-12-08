@@ -100,8 +100,8 @@ namespace OptiScan::Core::Database
 		this->_vmmSignalCheck.checkXcpSignals(this->_xcpSelectionTable._selectedSignals, this->_xcpDatabases);
 		if (this->_configDatabase._canObject.has_value())
 		{
-			// check selected messages duplicates in all dbcs in one can bus
-			this->_vmmSignalCheck.checkCanMessageDuplicates(this->_configDatabase._canObject->_busses, this->_canDatabases);
+			// compare messages of selected signals with the other dbcs of their can bus
+			this->_vmmSignalCheck.checkCanMessageDeviations(this->_configDatabase._canObject->_busses, this->_canDatabases);
 		}
 		this->logVmmSignalCheck();
 		if (this->_vmmSignalCheck.hasMissingSignals())
@@ -381,34 +381,50 @@ namespace OptiScan::Core::Database
 		}
 		this->logInfo(foundMessage);
 
-		if (!this->_vmmSignalCheck._duplicateMessages.empty())
+		if (!this->_vmmSignalCheck._messageDeviations.empty())
 		{
-			string duplicateMessage = "Messages found in more than one dbc of their bus: "
-				+ to_string(this->_vmmSignalCheck._duplicateMessages.size());
-			string currentBusName;
-			for (const DuplicateMessage & duplicate : this->_vmmSignalCheck._duplicateMessages)
+			// One line per other dbc: "<dbc>: <property>: <used> / <other>; ..."
+			auto appendDifferences = [](string & text, const vector<DbcDifference> & dbcDifferences)
 			{
-				if (duplicate._busName != currentBusName)
+				for (const DbcDifference & dbcDifference : dbcDifferences)
 				{
-					currentBusName = duplicate._busName;
-					duplicateMessage += "\n\t" + currentBusName;
-				}
-				string vmmNames;
-				for (const string & vmmName : duplicate._vmmNames)
-				{
-					if (!vmmNames.empty())
+					string differences;
+					for (const string & difference : dbcDifference._differences)
 					{
-						vmmNames += ", ";
+						if (!differences.empty())
+						{
+							differences += "; ";
+						}
+						differences += difference;
 					}
-					vmmNames += vmmName;
+					text += "\n\t\t\t\t" + dbcDifference._vmmName + ": " + differences;
 				}
-				duplicateMessage += "\n\t\t" + duplicate._messageName + " in: " + vmmNames;
-				for (const string & signalName : duplicate._signalNames)
+			};
+
+			string deviationMessage = "Messages of selected signals defined differently in other dbcs of their bus: "
+				+ to_string(this->_vmmSignalCheck._messageDeviations.size())
+				+ "\nValues are given as <used dbc> / <other dbc>, the used dbc is taken.";
+			string currentBusName;
+			for (const MessageDeviation & deviation : this->_vmmSignalCheck._messageDeviations)
+			{
+				if (deviation._busName != currentBusName)
 				{
-					duplicateMessage += "\n\t\t\t- " + signalName;
+					currentBusName = deviation._busName;
+					deviationMessage += "\n\t" + currentBusName;
+				}
+				deviationMessage += "\n\t\t" + deviation._messageName + " (used: " + deviation._vmmName + ")";
+				if (!deviation._dbcDifferences.empty())
+				{
+					deviationMessage += "\n\t\t\tMessage";
+					appendDifferences(deviationMessage, deviation._dbcDifferences);
+				}
+				for (const SignalDeviation & signalDeviation : deviation._signalDeviations)
+				{
+					deviationMessage += "\n\t\t\t" + signalDeviation._signalName;
+					appendDifferences(deviationMessage, signalDeviation._dbcDifferences);
 				}
 			}
-			this->logWarning(duplicateMessage);
+			this->logWarning(deviationMessage);
 		}
 
 		if (this->_vmmSignalCheck.hasMissingSignals())

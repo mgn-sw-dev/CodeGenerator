@@ -13,15 +13,33 @@
 namespace OptiScan::Core::Database
 {
 
-    /** A can message of selected signals that more than one dbc of its bus contains. */
-    struct DuplicateMessage
+    /** Differences of one other dbc of the bus against the used dbc. */
+    struct DbcDifference
+    {
+        /** One entry per differing property: "<property>: <used value> / <other value>". */
+        std::vector<std::string> _differences;
+        /** Name of the other dbc. */
+        std::string _vmmName;
+    };
+
+    /** A selected can signal that another dbc of the bus defines differently or not at all. */
+    struct SignalDeviation
+    {
+        std::vector<DbcDifference> _dbcDifferences;
+        std::string _signalName;
+    };
+
+    /** A message of selected can signals that another dbc of the bus defines differently. */
+    struct MessageDeviation
     {
         std::string _busName;
+        /** Differences of id and length per other dbc. */
+        std::vector<DbcDifference> _dbcDifferences;
         std::string _messageName;
-        /** Selected signals of this message on this bus. */
-        std::vector<std::string> _signalNames;
-        /** Every dbc of the bus that contains the message, in config order. */
-        std::vector<std::string> _vmmNames;
+        /** Only selected signals with differences. */
+        std::vector<SignalDeviation> _signalDeviations;
+        /** Dbc the message and its signals are taken from, as given by the signal list. */
+        std::string _vmmName;
     };
 
     struct MissingSignal
@@ -35,14 +53,16 @@ namespace OptiScan::Core::Database
     class VmmSignalCheck
     {
     public:
-        std::vector<DuplicateMessage> _duplicateMessages;
         std::vector<SelectedSignal> _foundSignals;
+        std::vector<MessageDeviation> _messageDeviations;
         std::vector<MissingSignal> _missingSignals;
 
         VmmSignalCheck();
-        /** For every message of the found can signals: collects the dbcs of the bus
-         *  that contain a message with the same name. Requires @ref checkCanSignals. */
-        void checkCanMessageDuplicates(const std::vector<Config::CanBusObject> & canBusses,
+        /** For every message of the found can signals: compares the message and its
+         *  selected signals with every other dbc of the bus that contains a message
+         *  with the same name. Only messages with differences are kept.
+         *  Requires @ref checkCanSignals. */
+        void checkCanMessageDeviations(const std::vector<Config::CanBusObject> & canBusses,
             const std::vector<CanDatabase> & canDatabases);
         /** Looks up message and signal in the dbc. */
         void checkCanSignals(const std::vector<SelectedSignal> & selectedSignals, const std::vector<CanDatabase> & canDatabases);
@@ -59,13 +79,29 @@ namespace OptiScan::Core::Database
     private:
         /** Adds @p signal to the found signals if @p reason is empty, otherwise to the missing ones. */
         void addResult(const SelectedSignal & signal, const std::string & reason);
+        /** Adds "<property>: <used value> / <other value>" to @p differences if the values differ. */
+        template<typename TValue>
+        static void addDifference(std::vector<std::string> & differences, const std::string & property,
+            const TValue & usedValue, const TValue & otherValue);
         /** Number of elements of a one dimensional array measurement, 0 if it is no such array. */
         static uint32_t arraySize(const Parser::A2l::Mcd::McdMeasurement & measurement);
+        /** Compares id and length. */
+        static std::vector<std::string> compareMessages(const Parser::Dbc::DbcMessage & usedMessage,
+            const Parser::Dbc::DbcMessage & otherMessage);
+        /** Compares position and the meta data needed to decode the signal. */
+        static std::vector<std::string> compareSignals(const Parser::Dbc::DbcSignal & usedSignal,
+            const Parser::Dbc::DbcSignal & otherSignal);
         /** @return the database named @p vmmName or nullptr. */
         template<typename TDatabase>
         static const TDatabase * findDatabase(const std::vector<TDatabase> & databases, const std::string & vmmName);
         /** @return the message named @p messageName or nullptr. */
         static const Parser::Dbc::DbcMessage * findMessage(const CanDatabase & canDatabase, const std::string & messageName);
+        /** @return the signal named @p signalName or nullptr. */
+        static const Parser::Dbc::DbcSignal * findSignal(const Parser::Dbc::DbcMessage & message, const std::string & signalName);
+        /** Hex id, extended ids marked with "x", e.g. "0x18FEF100x". */
+        static std::string idToString(const Parser::Dbc::DbcMessage & message);
+        /** Multiplexor role and switch value, e.g. "multiplexed 3". */
+        static std::string multiplexingToString(const Parser::Dbc::DbcSignal & signal);
         /** Splits "name[3]" into "name" and 3.
          *  @return false if @p signalName is no array access. */
         static bool toArrayAccess(const std::string & signalName, std::string & arrayName, uint32_t & index);
