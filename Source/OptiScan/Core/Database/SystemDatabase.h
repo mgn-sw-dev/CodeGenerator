@@ -23,6 +23,8 @@ namespace OptiScan::Core::Database
         XcpSelectionTable _xcpSelectionTable;
 
         SystemDatabase();
+        /** Resets everything that was loaded. The log handler is kept. */
+        void clear();
         /** */
         void loadMapping();
         /** */

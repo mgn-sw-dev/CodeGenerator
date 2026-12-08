@@ -92,6 +92,20 @@ namespace OptiScan::Core::Database
 			});
 	}
 
+	void SystemDatabase::clear()
+	{
+		this->_canDatabases.clear();
+		this->_canSelectionTable.clear();
+		this->_configDatabase.clear();
+		this->_linDatabases.clear();
+		this->_linSelectionTable.clear();
+		this->_mapping.clear();
+		this->_systemConfig = SystemConfig();
+		this->_systemPath.clear();
+		this->_xcpDatabases.clear();
+		this->_xcpSelectionTable.clear();
+	}
+
 	void SystemDatabase::loadA2lDatabase(const CanBusObject & canBus)
 	{
 		this->logInfo("Load XCPBus " + to_string(canBus._hardwareId));
@@ -197,6 +211,7 @@ namespace OptiScan::Core::Database
 
 	void SystemDatabase::loadFromConfigFile(const string & filePath)
 	{
+		this->clear();
 		filesystem::path const path(filePath);
 		this->_systemPath = path.parent_path();
 		if (this->_logHandler != nullptr)
@@ -258,6 +273,9 @@ namespace OptiScan::Core::Database
 
 	void SystemDatabase::loadVmms()
 	{
+		this->_canDatabases.clear();
+		this->_linDatabases.clear();
+		this->_xcpDatabases.clear();
 		if (this->_configDatabase.hasValue())
 		{
 			if (this->_configDatabase._canObject.has_value())
