@@ -4,7 +4,9 @@
 #include <OptiScan/Core/Database/CanDatabase.h>
 #include <OptiScan/Core/Database/LinDatabase.h>
 #include <OptiScan/Core/Database/SelectionTable.h>
+#include <OptiScan/Core/Database/SignalMetaCheck.h>
 #include <OptiScan/Core/Database/SystemMapping.h>
+#include <OptiScan/Core/Database/VmmSignalCheck.h>
 #include <OptiScan/Core/Database/XcpDatabase.h>
 #include <filesystem>
 
@@ -19,10 +21,24 @@ namespace OptiScan::Core::Database
         std::vector<LinDatabase> _linDatabases;
         LinSelectionTable _linSelectionTable;
         SystemMapping _mapping;
+        SignalMetaCheck _signalMetaCheck;
+        VmmSignalCheck _vmmSignalCheck;
         std::vector<XcpDatabase> _xcpDatabases;
         XcpSelectionTable _xcpSelectionTable;
 
         SystemDatabase();
+        /** Checks the meta data of the can and lin signals found in their vmm and logs
+         *  ranges and lookup values (SNA, ERR, ...) that the signal cannot represent as
+         *  warning. Skipped if disabled by @ref setCheckSignalMetaData.
+         *  Requires @ref checkSignalsInVmms. */
+        void checkSignalMetaData();
+        /** Checks that every selected signal exists in its vmm and warns about can
+         *  messages whose selected signals another dbc of the bus defines differently. Requires
+         *  @ref loadSelectionTables and @ref loadVmms.
+         *  Missing signals are logged per bus and vmm. With @ref setIgnoreSignalErrors
+         *  they are removed from the selection tables, otherwise an error is thrown.
+         *  @throw runtime_error if signals are missing and signal errors are not ignored. */
+        void checkSignalsInVmms();
         /** Resets everything that was loaded. The log handler is kept. */
         void clear();
         /** */
@@ -33,15 +49,24 @@ namespace OptiScan::Core::Database
          *  signallist is set in config.
          *  Signals referencing a file that no bus in the config uses are not
          *  sampled: they are removed and logged as warning.
+         *  A signal may be selected only once per bus, a signal selected more often
+         *  (with the same or different frequencies) is an error.
          *  Catch errors from SelectionTable. */
         void loadSelectionTables();
         /** Load Vmms for can, lin and xcp.
           * Supported file types: dbc, a2l, ldf. */
         void loadVmms();
+        /** If not set, @ref checkSignalMetaData is skipped. Kept by @ref clear. Default: true. */
+        void setCheckSignalMetaData(bool checkSignalMetaData);
+        /** If set, signals not found in their vmm are logged and dropped instead of
+         *  stopping the generator. Kept by @ref clear. Default: false. */
+        void setIgnoreSignalErrors(bool ignoreSignalErrors);
         /** */
         void setLogHandler(LogHandler * logHandler);
     private:
+        bool _checkSignalMetaData;
         Config::ConfigDatabase _configDatabase;
+        bool _ignoreSignalErrors;
         LogHandler * _logHandler;
         Config::SystemConfig _systemConfig;
         std::filesystem::path _systemPath;
@@ -59,6 +84,9 @@ namespace OptiScan::Core::Database
         /** Same as @ref assignCanSignals for xcp signals, matched by A2lName.
          *  XcpPlus is taken from the bus type, the signal list does not carry it. */
         void assignXcpSignals();
+        /** @throw runtime_error listing every signal of @p selectionTable that is selected
+         *  more than once on its bus, identified by bus, frame and signal name. */
+        void checkDuplicateSignals(const SelectionTable & selectionTable, const std::string & tableName) const;
         /** */
         void loadA2lDatabase(const Config::CanBusObject & canBus);
         /** */
@@ -71,8 +99,17 @@ namespace OptiScan::Core::Database
         void logError(const std::string & message) const;
         /** */
         void logInfo(const std::string & message) const;
+        /** Logs the signals with implausible meta data, grouped by bus and vmm, as warning. */
+        void logSignalMetaCheck() const;
+        /** Logs the number of found signals per bus and the vmms without selected
+         *  signals as info, can messages defined
+         *  differently in other dbcs of a bus as warning and the missing signals, grouped by
+         *  bus and vmm, as error or, if signal errors are ignored, as warning. */
+        void logVmmSignalCheck() const;
         /** */
         void logWarning(const std::string & message) const;
+        /** Keeps only the signals of @p selectionTable that were found in their vmm. */
+        void removeMissingSignals(SelectionTable & selectionTable, SelectedSignalType signalType);
     };
 
 }

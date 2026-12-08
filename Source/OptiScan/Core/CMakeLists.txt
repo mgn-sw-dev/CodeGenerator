@@ -34,11 +34,16 @@ set(OptiScanCore_SOURCES
     Database/SelectionTable.cpp
     Database/SelectionTable.h
     Database/SelectionTableConstants.h
+    Database/SignalMetaCheck.cpp
+    Database/SignalMetaCheck.h
     Database/SystemDatabase.cpp
     Database/SystemDatabase.h
     Database/SystemDatabase.inl.h
     Database/SystemMapping.cpp
     Database/SystemMapping.h
+    Database/VmmSignalCheck.cpp
+    Database/VmmSignalCheck.h
+    Database/VmmSignalCheck.inl.h
     Database/XcpDatabase.cpp
     Database/XcpDatabase.h
     Config/SystemConfig.cpp
