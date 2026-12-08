@@ -47,28 +47,36 @@ namespace OptiScan::Core::Database
 				throw runtime_error("CanSelectionTable::parse: Selection table JSON is not an array.");
 			}
 
-			for (const auto & jsonSignal : this->_jsonRootObject)
+			for (size_t index = 0; index < this->_jsonRootObject.size(); index++)
 			{
-				SelectedSignal signal = SelectedSignal();
-				signal._signalType = SelectedSignalType::Can;
-				signal._signalName = jsonSignal[SelectionTableConstants::SignalName].get<string>();
-				signal._sampleFrequency_Hz = jsonSignal[SelectionTableConstants::SampleRateInHz].get<double>();
-				if (jsonSignal.contains(SelectionTableConstants::DisplayName))
+				const json & jsonSignal = this->_jsonRootObject.at(index);
+				try
 				{
-					signal._displayName = jsonSignal[SelectionTableConstants::DisplayName].get<string>();
+					SelectedSignal signal = SelectedSignal();
+					signal._signalType = SelectedSignalType::Can;
+					signal._signalName = jsonSignal.at(SelectionTableConstants::SignalName).get<string>();
+					signal._sampleFrequency_Hz = jsonSignal.at(SelectionTableConstants::SampleRateInHz).get<double>();
+					if (jsonSignal.contains(SelectionTableConstants::DisplayName))
+					{
+						signal._displayName = jsonSignal.at(SelectionTableConstants::DisplayName).get<string>();
+					}
+					else
+					{
+						signal._displayName = signal._signalName;
+					}
+					const json canDbcObject = jsonSignal.at(SelectionTableConstants::CanDbc);
+					signal._dbcName = path(canDbcObject.at(SelectionTableConstants::FileName).get<string>()).stem().string();
+
+					const json canMessageObject = jsonSignal.at(SelectionTableConstants::CanMessage);
+					signal._messageName = canMessageObject.at(SelectionTableConstants::Name).get<string>();
+					signal._messageId = canMessageObject.at(SelectionTableConstants::FrameId).get<string>();
+
+					this->_selectedSignals.push_back(signal);
 				}
-				else
+				catch (const json::exception & error)
 				{
-					signal._displayName = signal._signalName;
+					throw runtime_error("CanSelectionTable::parse: Signal index " + to_string(index) + ": " + error.what());
 				}
-				const json canDbcObject = jsonSignal.at(SelectionTableConstants::CanDbc);
-				signal._dbcName = path(canDbcObject[SelectionTableConstants::FileName].get<string>()).stem().string();
-
-				const json canMessageObject = jsonSignal.at(SelectionTableConstants::CanMessage);
-				signal._messageName = canMessageObject[SelectionTableConstants::Name].get<string>();
-				signal._messageId = canMessageObject[SelectionTableConstants::FrameId].get<string>();
-
-				this->_selectedSignals.push_back(signal);
 			}
 		}
 	}
@@ -87,29 +95,37 @@ namespace OptiScan::Core::Database
 			{
 				throw runtime_error("LinSelectionTable::parse: Selection table JSON is not an array.");
 			}
-			for (const auto & jsonSignal : this->_jsonRootObject)
+			for (size_t index = 0; index < this->_jsonRootObject.size(); index++)
 			{
-				SelectedSignal signal = SelectedSignal();
-				signal._signalType = SelectedSignalType::Lin;
-				signal._signalName = jsonSignal[SelectionTableConstants::SignalName].get<string>();
-				signal._sampleFrequency_Hz = jsonSignal[SelectionTableConstants::SampleRateInHz].get<double>();
-				if (jsonSignal.contains(SelectionTableConstants::DisplayName))
+				const json & jsonSignal = this->_jsonRootObject.at(index);
+				try
 				{
-					signal._displayName = jsonSignal[SelectionTableConstants::DisplayName].get<string>();
+					SelectedSignal signal = SelectedSignal();
+					signal._signalType = SelectedSignalType::Lin;
+					signal._signalName = jsonSignal.at(SelectionTableConstants::SignalName).get<string>();
+					signal._sampleFrequency_Hz = jsonSignal.at(SelectionTableConstants::SampleRateInHz).get<double>();
+					if (jsonSignal.contains(SelectionTableConstants::DisplayName))
+					{
+						signal._displayName = jsonSignal.at(SelectionTableConstants::DisplayName).get<string>();
+					}
+					else
+					{
+						signal._displayName = signal._signalName;
+					}
+
+					const json linLdfObject = jsonSignal.at(SelectionTableConstants::LinLdf);
+					signal._ldfName = path(linLdfObject.at(SelectionTableConstants::FileName).get<string>()).stem().string();
+
+					const json linFrameObject = jsonSignal.at(SelectionTableConstants::LinFrame);
+					signal._frameId = to_string(linFrameObject.at(SelectionTableConstants::Id).get<uint32_t>());
+					signal._frameName = linFrameObject.at(SelectionTableConstants::Name).get<string>();
+
+					this->_selectedSignals.push_back(signal);
 				}
-				else
+				catch (const json::exception & error)
 				{
-					signal._displayName = signal._signalName;
+					throw runtime_error("LinSelectionTable::parse: Signal index " + to_string(index) + ": " + error.what());
 				}
-
-				const json linLdfObject = jsonSignal.at(SelectionTableConstants::LinLdf);
-				signal._ldfName = path(linLdfObject[SelectionTableConstants::FileName].get<string>()).stem().string();
-
-				const json linFrameObject = jsonSignal.at(SelectionTableConstants::LinFrame);
-				signal._frameId = to_string(linFrameObject[SelectionTableConstants::Id].get<uint32_t>());
-				signal._frameName = linFrameObject[SelectionTableConstants::Name].get<string>();
-
-				this->_selectedSignals.push_back(signal);
 			}
 		}
 	}
@@ -128,24 +144,32 @@ namespace OptiScan::Core::Database
 			{
 				throw runtime_error("XcpSelectionTable::parse: Selection table JSON is not an array.");
 			}
-			for (const auto & jsonSignal : this->_jsonRootObject)
+			for (size_t index = 0; index < this->_jsonRootObject.size(); index++)
 			{
-				SelectedSignal signal = SelectedSignal();
-				signal._signalType = SelectedSignalType::Xcp;
-				signal._signalName = jsonSignal[SelectionTableConstants::SignalName].get<string>();
-				signal._sampleFrequency_Hz = jsonSignal[SelectionTableConstants::SampleRateInHz].get<double>();
-				if (jsonSignal.contains(SelectionTableConstants::DisplayName))
+				const json & jsonSignal = this->_jsonRootObject.at(index);
+				try
 				{
-					signal._displayName = jsonSignal[SelectionTableConstants::DisplayName].get<string>();
-				}
-				else
-				{
-					signal._displayName = signal._signalName;
-				}
-				const json xcpA2lObject = jsonSignal.at(SelectionTableConstants::XcpA2l);
-				signal._a2lName = path(xcpA2lObject.at(SelectionTableConstants::FileName).get<string>()).stem().string();
+					SelectedSignal signal = SelectedSignal();
+					signal._signalType = SelectedSignalType::Xcp;
+					signal._signalName = jsonSignal.at(SelectionTableConstants::SignalName).get<string>();
+					signal._sampleFrequency_Hz = jsonSignal.at(SelectionTableConstants::SampleRateInHz).get<double>();
+					if (jsonSignal.contains(SelectionTableConstants::DisplayName))
+					{
+						signal._displayName = jsonSignal.at(SelectionTableConstants::DisplayName).get<string>();
+					}
+					else
+					{
+						signal._displayName = signal._signalName;
+					}
+					const json xcpA2lObject = jsonSignal.at(SelectionTableConstants::XcpA2l);
+					signal._a2lName = path(xcpA2lObject.at(SelectionTableConstants::FileName).get<string>()).stem().string();
 
-				this->_selectedSignals.push_back(signal);
+					this->_selectedSignals.push_back(signal);
+				}
+				catch (const json::exception & error)
+				{
+					throw runtime_error("XcpSelectionTable::parse: Signal index " + to_string(index) + ": " + error.what());
+				}
 			}
 		}
 	}
