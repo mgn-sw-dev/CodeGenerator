@@ -1,7 +1,9 @@
 #include <OptiScan/Core/Database/VmmSignalCheck.h>
 #include <cctype>
 #include <map>
+#include <utility>
 
+using namespace OptiScan::Core::Config;
 using namespace OptiScan::Parser::A2l::Mcd;
 using namespace OptiScan::Parser::Dbc;
 using namespace OptiScan::Parser::Ldf;
@@ -10,7 +12,8 @@ using namespace std;
 namespace OptiScan::Core::Database
 {
 	VmmSignalCheck::VmmSignalCheck()
-		: _foundSignals()
+		: _duplicateMessages()
+		, _foundSignals()
 		, _missingSignals()
 	{
 	}
@@ -54,6 +57,50 @@ namespace OptiScan::Core::Database
 		return result;
 	}
 
+	void VmmSignalCheck::checkCanMessageDuplicates(const vector<CanBusObject> & canBusses, const vector<CanDatabase> & canDatabases)
+	{
+		// (bus name, message name) -> selected signals of that message
+		map<pair<string, string>, vector<string>> signalsByMessage;
+		for (const SelectedSignal & signal : this->_foundSignals)
+		{
+			if (signal._signalType == SelectedSignalType::Can)
+			{
+				signalsByMessage[make_pair(signal._busName, signal._frameName)].push_back(signal._signalName);
+			}
+		}
+
+		for (const auto & [busAndMessage, signalNames] : signalsByMessage)
+		{
+			const CanBusObject * canBus = nullptr;
+			for (auto it = canBusses.cbegin(); canBus == nullptr && it != canBusses.cend(); it++)
+			{
+				if (it->_name == busAndMessage.first)
+				{
+					canBus = &(*it);
+				}
+			}
+			DuplicateMessage duplicate;
+			duplicate._busName = busAndMessage.first;
+			duplicate._messageName = busAndMessage.second;
+			duplicate._signalNames = signalNames;
+			if (canBus != nullptr)
+			{
+				for (const string & dbcName : canBus->_dbcNames)
+				{
+					const CanDatabase * canDatabase = VmmSignalCheck::findDatabase(canDatabases, dbcName);
+					if (canDatabase != nullptr && VmmSignalCheck::findMessage(*canDatabase, duplicate._messageName) != nullptr)
+					{
+						duplicate._vmmNames.push_back(dbcName);
+					}
+				}
+			}
+			if (duplicate._vmmNames.size() > 1)
+			{
+				this->_duplicateMessages.push_back(duplicate);
+			}
+		}
+	}
+
 	void VmmSignalCheck::checkCanSignals(const vector<SelectedSignal> & selectedSignals, const vector<CanDatabase> & canDatabases)
 	{
 		for (const SelectedSignal & signal : selectedSignals)
@@ -66,15 +113,7 @@ namespace OptiScan::Core::Database
 			}
 			else
 			{
-				const vector<DbcMessage> & messages = canDatabase->_dbcDatabase._messages;
-				const DbcMessage * message = nullptr;
-				for (auto it = messages.cbegin(); message == nullptr && it != messages.cend(); it++)
-				{
-					if (it->_name == signal._frameName)
-					{
-						message = &(*it);
-					}
-				}
+				const DbcMessage * message = VmmSignalCheck::findMessage(*canDatabase, signal._frameName);
 				if (message == nullptr)
 				{
 					reason = "Message '" + signal._frameName + "' not found";
@@ -199,8 +238,23 @@ namespace OptiScan::Core::Database
 
 	void VmmSignalCheck::clear()
 	{
+		this->_duplicateMessages.clear();
 		this->_foundSignals.clear();
 		this->_missingSignals.clear();
+	}
+
+	const DbcMessage * VmmSignalCheck::findMessage(const CanDatabase & canDatabase, const string & messageName)
+	{
+		const DbcMessage * result = nullptr;
+		const vector<DbcMessage> & messages = canDatabase._dbcDatabase._messages;
+		for (auto it = messages.cbegin(); result == nullptr && it != messages.cend(); it++)
+		{
+			if (it->_name == messageName)
+			{
+				result = &(*it);
+			}
+		}
+		return result;
 	}
 
 	bool VmmSignalCheck::hasMissingSignals() const

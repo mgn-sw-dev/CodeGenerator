@@ -10,13 +10,16 @@ namespace
 {
 	// Hard coded while there is no command line yet, so the program runs straight from
 	// the IDE. To be replaced in P8.
-	const std::string ConfigPath = "C:/CodeGenerator/Test/IceBiodiesel/ConfigIceBiodieselGen2.json";
+	const std::string ConfigPath = "C:/CodeGenerator/Test/BevLongHaul/ConfigBevLongHaul.json";
+	// Signals not found in their vmm are logged and dropped instead of stopping the generator.
+	const bool IgnoreSignalErrors = true;
 }
 
 int main()
 {
 	ConsoleLogHandler logHandler;
 	SystemDatabase systemDatabase;
+	systemDatabase.setIgnoreSignalErrors(IgnoreSignalErrors);
 	systemDatabase.setLogHandler(&logHandler);
 	int result = 0;
 	try

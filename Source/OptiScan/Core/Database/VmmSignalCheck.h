@@ -1,5 +1,6 @@
 #pragma once
 
+#include <OptiScan/Core/Config/ConfigDatabaseCan.h>
 #include <OptiScan/Core/Database/CanDatabase.h>
 #include <OptiScan/Core/Database/LinDatabase.h>
 #include <OptiScan/Core/Database/SelectedSignal.h>
@@ -12,6 +13,17 @@
 namespace OptiScan::Core::Database
 {
 
+    /** A can message of selected signals that more than one dbc of its bus contains. */
+    struct DuplicateMessage
+    {
+        std::string _busName;
+        std::string _messageName;
+        /** Selected signals of this message on this bus. */
+        std::vector<std::string> _signalNames;
+        /** Every dbc of the bus that contains the message, in config order. */
+        std::vector<std::string> _vmmNames;
+    };
+
     struct MissingSignal
     {
         std::string _reason;
@@ -23,10 +35,15 @@ namespace OptiScan::Core::Database
     class VmmSignalCheck
     {
     public:
+        std::vector<DuplicateMessage> _duplicateMessages;
         std::vector<SelectedSignal> _foundSignals;
         std::vector<MissingSignal> _missingSignals;
 
         VmmSignalCheck();
+        /** For every message of the found can signals: collects the dbcs of the bus
+         *  that contain a message with the same name. Requires @ref checkCanSignals. */
+        void checkCanMessageDuplicates(const std::vector<Config::CanBusObject> & canBusses,
+            const std::vector<CanDatabase> & canDatabases);
         /** Looks up message and signal in the dbc. */
         void checkCanSignals(const std::vector<SelectedSignal> & selectedSignals, const std::vector<CanDatabase> & canDatabases);
         /** Looks up frame and signal in the ldf. */
@@ -47,6 +64,8 @@ namespace OptiScan::Core::Database
         /** @return the database named @p vmmName or nullptr. */
         template<typename TDatabase>
         static const TDatabase * findDatabase(const std::vector<TDatabase> & databases, const std::string & vmmName);
+        /** @return the message named @p messageName or nullptr. */
+        static const Parser::Dbc::DbcMessage * findMessage(const CanDatabase & canDatabase, const std::string & messageName);
         /** Splits "name[3]" into "name" and 3.
          *  @return false if @p signalName is no array access. */
         static bool toArrayAccess(const std::string & signalName, std::string & arrayName, uint32_t & index);

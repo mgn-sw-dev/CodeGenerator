@@ -16,6 +16,7 @@ namespace OptiScan::Core::Database
 		: _canDatabases()
 		, _canSelectionTable()
 		, _configDatabase()
+		, _ignoreSignalErrors(false)
 		, _linDatabases()
 		, _linSelectionTable()
 		, _logHandler(nullptr)
@@ -97,11 +98,25 @@ namespace OptiScan::Core::Database
 		this->_vmmSignalCheck.checkCanSignals(this->_canSelectionTable._selectedSignals, this->_canDatabases);
 		this->_vmmSignalCheck.checkLinSignals(this->_linSelectionTable._selectedSignals, this->_linDatabases);
 		this->_vmmSignalCheck.checkXcpSignals(this->_xcpSelectionTable._selectedSignals, this->_xcpDatabases);
+		if (this->_configDatabase._canObject.has_value())
+		{
+			// check selected messages duplicates in all dbcs in one can bus
+			this->_vmmSignalCheck.checkCanMessageDuplicates(this->_configDatabase._canObject->_busses, this->_canDatabases);
+		}
 		this->logVmmSignalCheck();
 		if (this->_vmmSignalCheck.hasMissingSignals())
 		{
-			throw runtime_error("SystemDatabase::checkSignalsInVmms: "
-				+ to_string(this->_vmmSignalCheck._missingSignals.size()) + " signal(s) not found in their vmm.");
+			if (this->_ignoreSignalErrors)
+			{
+				this->removeMissingSignals(this->_canSelectionTable, SelectedSignalType::Can);
+				this->removeMissingSignals(this->_linSelectionTable, SelectedSignalType::Lin);
+				this->removeMissingSignals(this->_xcpSelectionTable, SelectedSignalType::Xcp);
+			}
+			else
+			{
+				throw runtime_error("SystemDatabase::checkSignalsInVmms: "
+					+ to_string(this->_vmmSignalCheck._missingSignals.size()) + " signal(s) not found in their vmm.");
+			}
 		}
 	}
 
@@ -366,6 +381,36 @@ namespace OptiScan::Core::Database
 		}
 		this->logInfo(foundMessage);
 
+		if (!this->_vmmSignalCheck._duplicateMessages.empty())
+		{
+			string duplicateMessage = "Messages found in more than one dbc of their bus: "
+				+ to_string(this->_vmmSignalCheck._duplicateMessages.size());
+			string currentBusName;
+			for (const DuplicateMessage & duplicate : this->_vmmSignalCheck._duplicateMessages)
+			{
+				if (duplicate._busName != currentBusName)
+				{
+					currentBusName = duplicate._busName;
+					duplicateMessage += "\n\t" + currentBusName;
+				}
+				string vmmNames;
+				for (const string & vmmName : duplicate._vmmNames)
+				{
+					if (!vmmNames.empty())
+					{
+						vmmNames += ", ";
+					}
+					vmmNames += vmmName;
+				}
+				duplicateMessage += "\n\t\t" + duplicate._messageName + " in: " + vmmNames;
+				for (const string & signalName : duplicate._signalNames)
+				{
+					duplicateMessage += "\n\t\t\t- " + signalName;
+				}
+			}
+			this->logWarning(duplicateMessage);
+		}
+
 		if (this->_vmmSignalCheck.hasMissingSignals())
 		{
 			// Bus name -> vmm name -> "signal: reason"
@@ -388,7 +433,14 @@ namespace OptiScan::Core::Database
 					}
 				}
 			}
-			this->logError(missingMessage);
+			if (this->_ignoreSignalErrors)
+			{
+				this->logWarning(missingMessage + "\nSignal errors are ignored, these signals will not be sampled.");
+			}
+			else
+			{
+				this->logError(missingMessage);
+			}
 		}
 	}
 
@@ -398,6 +450,24 @@ namespace OptiScan::Core::Database
 		{
 			this->_logHandler->logWarning(message);
 		}
+	}
+
+	void SystemDatabase::removeMissingSignals(SelectionTable & selectionTable, SelectedSignalType signalType)
+	{
+		vector<SelectedSignal> foundSignals;
+		for (const SelectedSignal & signal : this->_vmmSignalCheck._foundSignals)
+		{
+			if (signal._signalType == signalType)
+			{
+				foundSignals.push_back(signal);
+			}
+		}
+		selectionTable._selectedSignals = foundSignals;
+	}
+
+	void SystemDatabase::setIgnoreSignalErrors(bool ignoreSignalErrors)
+	{
+		this->_ignoreSignalErrors = ignoreSignalErrors;
 	}
 
 	void SystemDatabase::setLogHandler(LogHandler * logHandler)
