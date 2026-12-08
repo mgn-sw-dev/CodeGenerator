@@ -8,9 +8,8 @@
 
 namespace OptiScan::Core::Database
 {
-	template<typename TFileName, typename TAssign>
-	void SystemDatabase::assignSignals(SelectionTable & selectionTable, const std::string & tableName,
-		TFileName fileName, TAssign assign)
+	template<typename TAssign>
+	void SystemDatabase::assignSignals(SelectionTable & selectionTable, const std::string & tableName, TAssign assign)
 	{
 		std::map<std::string, std::vector<std::string>> unassigned;
 		std::vector<SelectedSignal> assigned;
@@ -23,7 +22,7 @@ namespace OptiScan::Core::Database
 			}
 			else
 			{
-				unassigned[fileName(signal)].push_back(signal._signalName);
+				unassigned[signal._vmmName].push_back(signal._signalName);
 			}
 		}
 		selectionTable._selectedSignals = std::move(assigned);

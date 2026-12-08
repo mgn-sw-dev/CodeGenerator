@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+#include <optional>
 #include <string>
 
 namespace OptiScan::Core::Database
@@ -16,20 +18,20 @@ namespace OptiScan::Core::Database
     class SelectedSignal
     {
     public:
-        std::string _a2lName;
-        std::string _busId;
-        std::string _dbcName;
+        /** Name of the bus from the config the signal is assigned to. */
+        std::string _busName;
         std::string _displayName;
+        /** Can and lin only, xcp signals have no frame. */
+        std::optional<uint32_t> _frameId;
+        /** Can and lin only, xcp signals have no frame. */
         std::string _frameName;
-        std::string _frameId;
         uint8_t _hardwareId;
-        std::string _ldfName;
-        std::string _messageId;
-        std::string _messageName;
-        std::string _nodeName;
         double _sampleFrequency_Hz;
         std::string _signalName;
         SelectedSignalType _signalType;
+        /** Name of the referenced dbc, ldf or a2l without extension. The file type
+         *  follows from @ref _signalType. */
+        std::string _vmmName;
         bool _xcpPlus;
 
         SelectedSignal();

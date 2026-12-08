@@ -53,11 +53,9 @@ namespace OptiScan::Core::Database
         void assignLinSignals();
         /** Removes every signal of @p selectionTable that @p assign could not assign to
          *  a bus and logs them as warning, grouped by the referenced file.
-         *  @param fileName returns the file the signal references.
-         *  @param assign returns false if no bus in the config references that file. */
-        template<typename TFileName, typename TAssign>
-        void assignSignals(SelectionTable & selectionTable, const std::string & tableName,
-            TFileName fileName, TAssign assign);
+         *  @param assign returns false if no bus in the config references the vmm of the signal. */
+        template<typename TAssign>
+        void assignSignals(SelectionTable & selectionTable, const std::string & tableName, TAssign assign);
         /** Same as @ref assignCanSignals for xcp signals, matched by A2lName.
          *  XcpPlus is taken from the bus type, the signal list does not carry it. */
         void assignXcpSignals();

@@ -30,16 +30,15 @@ namespace OptiScan::Core::Database
 	{
 		const vector<CanBusObject> & busses = this->_configDatabase._canObject->_busses;
 		this->assignSignals(this->_canSelectionTable, "Can",
-			[](const SelectedSignal & signal) { return signal._dbcName; },
 			[&busses](SelectedSignal & signal)
 			{
 				bool isAssigned = false;
 				for (auto bus = busses.cbegin(); !isAssigned && bus != busses.cend(); bus++)
 				{
 					if ((bus->_type == CanBusType::Standard || bus->_type == CanBusType::Fd)
-						&& find(bus->_dbcNames.cbegin(), bus->_dbcNames.cend(), signal._dbcName) != bus->_dbcNames.cend())
+						&& find(bus->_dbcNames.cbegin(), bus->_dbcNames.cend(), signal._vmmName) != bus->_dbcNames.cend())
 					{
-						signal._busId = bus->_name;
+						signal._busName = bus->_name;
 						signal._hardwareId = bus->_hardwareId;
 						isAssigned = true;
 					}
@@ -52,15 +51,14 @@ namespace OptiScan::Core::Database
 	{
 		const vector<LinBusObject> & busses = this->_configDatabase._linObject->_busses;
 		this->assignSignals(this->_linSelectionTable, "Lin",
-			[](const SelectedSignal & signal) { return signal._ldfName; },
 			[&busses](SelectedSignal & signal)
 			{
 				bool isAssigned = false;
 				for (auto bus = busses.cbegin(); !isAssigned && bus != busses.cend(); bus++)
 				{
-					if (bus->_ldfName == signal._ldfName)
+					if (bus->_ldfName == signal._vmmName)
 					{
-						signal._busId = bus->_name;
+						signal._busName = bus->_name;
 						signal._hardwareId = bus->_hardwareId;
 						isAssigned = true;
 					}
@@ -73,16 +71,15 @@ namespace OptiScan::Core::Database
 	{
 		const vector<CanBusObject> & busses = this->_configDatabase._canObject->_busses;
 		this->assignSignals(this->_xcpSelectionTable, "Xcp",
-			[](const SelectedSignal & signal) { return signal._a2lName; },
 			[&busses](SelectedSignal & signal)
 			{
 				bool isAssigned = false;
 				for (auto bus = busses.cbegin(); !isAssigned && bus != busses.cend(); bus++)
 				{
 					if ((bus->_type == CanBusType::Xcp || bus->_type == CanBusType::XcpPlus)
-						&& bus->_a2lName == signal._a2lName)
+						&& bus->_a2lName == signal._vmmName)
 					{
-						signal._busId = bus->_name;
+						signal._busName = bus->_name;
 						signal._hardwareId = bus->_hardwareId;
 						signal._xcpPlus = (bus->_type == CanBusType::XcpPlus);
 						isAssigned = true;
