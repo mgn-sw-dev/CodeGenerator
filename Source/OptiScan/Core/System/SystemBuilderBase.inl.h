@@ -1,6 +1,6 @@
 #pragma once
 
-#include <OptiScan/Core/System/SystemBuilder.h>
+#include <OptiScan/Core/System/SystemBuilderBase.h>
 #include <algorithm>
 #include <stdexcept>
 #include <string>
@@ -9,11 +9,11 @@
 namespace OptiScan::Core::System
 {
 	template<typename TInterval, typename TSignalRef>
-	void SystemBuilder::addSignalToInterval(std::vector<TInterval> & intervals, const TSignalRef & signalRef, double frequency_Hz)
+	void SystemBuilderBase::addSignalToInterval(std::vector<TInterval> & intervals, const TSignalRef & signalRef, double frequency_Hz)
 	{
 		if (!(frequency_Hz > 0.0))
 		{
-			throw std::runtime_error("SystemBuilder::addSignalToInterval: sample frequency "
+			throw std::runtime_error("SystemBuilderBase::addSignalToInterval: sample frequency "
 				+ std::to_string(frequency_Hz) + " Hz is not greater than 0 Hz");
 		}
 		auto interval = std::find_if(intervals.begin(), intervals.end(),
@@ -32,13 +32,13 @@ namespace OptiScan::Core::System
 	}
 
 	template<typename TInterval>
-	void SystemBuilder::assignIntervalIds(std::vector<TInterval> & intervals, uint8_t minimumId, uint8_t maximumId,
+	void SystemBuilderBase::assignIntervalIds(std::vector<TInterval> & intervals, uint8_t minimumId, uint8_t maximumId,
 		const std::string & intervalType)
 	{
 		const size_t idCount = static_cast<size_t>(maximumId) - minimumId + 1;
 		if (intervals.size() > idCount)
 		{
-			throw std::runtime_error("SystemBuilder::assignIntervalIds: " + std::to_string(intervals.size()) + " "
+			throw std::runtime_error("SystemBuilderBase::assignIntervalIds: " + std::to_string(intervals.size()) + " "
 				+ intervalType + " intervals, but only " + std::to_string(idCount) + " ids ("
 				+ std::to_string(minimumId) + " - " + std::to_string(maximumId) + ") available");
 		}
@@ -49,7 +49,7 @@ namespace OptiScan::Core::System
 	}
 
 	template<typename TInterval>
-	void SystemBuilder::sortIntervalsByFrequency(std::vector<TInterval> & intervals)
+	void SystemBuilderBase::sortIntervalsByFrequency(std::vector<TInterval> & intervals)
 	{
 		std::stable_sort(intervals.begin(), intervals.end(), [](const TInterval & a, const TInterval & b)
 		{

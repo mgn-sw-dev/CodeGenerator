@@ -10,8 +10,9 @@ using namespace std;
 namespace OptiScan::Core::System
 {
 	SystemBuilder::SystemBuilder()
-		: _system()
-		, _logHandler(nullptr)
+		: SystemBuilderBase()
+		, _system()
+		, _canBuilder()
 	{
 	}
 
@@ -19,6 +20,9 @@ namespace OptiScan::Core::System
 	{
 		this->_system.clear();
 		this->buildGeneral(systemDatabase.configDatabase());
+		this->_canBuilder.setLogHandler(this->_logHandler);
+		this->_canBuilder.build(systemDatabase.configDatabase(), systemDatabase._canDatabases,
+			systemDatabase._canSelectionTable._selectedSignals, this->_system);
 		this->logSummary();
 	}
 
@@ -98,14 +102,6 @@ namespace OptiScan::Core::System
 		return result;
 	}
 
-	void SystemBuilder::logInfo(const string & message) const
-	{
-		if (this->_logHandler != nullptr)
-		{
-			this->_logHandler->logInfo(message);
-		}
-	}
-
 	void SystemBuilder::logSummary() const
 	{
 		const GeneratorSystem & system = this->_system;
@@ -117,12 +113,29 @@ namespace OptiScan::Core::System
 			+ "\n\t- Gps altitude sources:" + SystemBuilder::gpsSourcesToString(system._gpsSources._altitude)
 			+ "\n\t- Gps latitude sources:" + SystemBuilder::gpsSourcesToString(system._gpsSources._latitude)
 			+ "\n\t- Gps longitude sources:" + SystemBuilder::gpsSourcesToString(system._gpsSources._longitude)
-			+ "\n\t- Include VIN: " + LogHandler::boolToString(system._includeVin);
+			+ "\n\t- Include VIN: " + LogHandler::boolToString(system._includeVin)
+			+ "\n\t- Can busses: " + to_string(system._canBusses.size());
+		for (const CanBus & bus : system._canBusses)
+		{
+			size_t signalCount = 0;
+			size_t multiplexedCount = 0;
+			for (const CanMessage & message : bus._messages)
+			{
+				signalCount += message._signals.size();
+				if (message._multiplexorIndex.has_value())
+				{
+					multiplexedCount++;
+				}
+			}
+			message += "\n\t\t- " + bus.hardwareName() + " " + bus._name + ": " + to_string(bus._messages.size()) + " messages ("
+				+ to_string(multiplexedCount) + " multiplexed), " + to_string(signalCount) + " signals";
+		}
+		message += "\n\t- Can intervals: " + to_string(system._canIntervals.size());
+		for (const CanTraceInterval & interval : system._canIntervals)
+		{
+			message += "\n\t\t- id " + to_string(interval._id) + ": " + LogHandler::doubleToString(interval._frequency_Hz)
+				+ " Hz, " + to_string(interval._signals.size()) + " signals";
+		}
 		this->logInfo(message);
-	}
-
-	void SystemBuilder::setLogHandler(LogHandler * logHandler)
-	{
-		this->_logHandler = logHandler;
 	}
 }

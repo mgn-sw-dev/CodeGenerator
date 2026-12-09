@@ -1,0 +1,80 @@
+#pragma once
+
+#include <OptiScan/Core/Config/ConfigDatabase.h>
+#include <OptiScan/Core/Database/CanDatabase.h>
+#include <OptiScan/Core/Database/SelectedSignal.h>
+#include <OptiScan/Core/System/GeneratorSystem.h>
+#include <OptiScan/Core/System/SystemBuilderBase.h>
+#include <cstddef>
+#include <map>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace OptiScan::Core::System
+{
+
+    /** Builds the can part of the @ref GeneratorSystem: busses, messages, signals,
+     *  multiplexors and can intervals. */
+    class SystemBuilderCan : public SystemBuilderBase
+    {
+    public:
+        SystemBuilderCan();
+        /** Creates a bus for every can bus in the config, also without selected signals
+         *  and adds the messages of the selected can signals.
+         *  A message is taken from the dbc of its first selected signal, each signal from
+         *  its own dbc. Messages with multiplexed signals get their multiplexor, also if
+         *  it is not selected. Busses are sorted by hardware id, messages by id, signals
+         *  by start bit, interval signals by bus, message and signal.
+         *  Requires that every selected signal exists in its dbc.
+         *  @throw runtime_error if a signal cannot be built. */
+        void build(const Config::ConfigDatabase & configDatabase, const std::vector<Database::CanDatabase> & canDatabases,
+            const std::vector<Database::SelectedSignal> & selectedSignals, GeneratorSystem & system);
+    private:
+        /** Selected signal that is added to its interval once the busses are sorted. */
+        struct IntervalSignal
+        {
+            size_t _busIndex = 0;
+            double _frequency_Hz = 0.0;
+            std::string _messageName;
+            std::string _signalName;
+        };
+        /** (bus index, message name) */
+        using MessageKey = std::pair<size_t, std::string>;
+
+        std::vector<IntervalSignal> _intervalSignals;
+        /** Dbc each message is taken from. */
+        std::map<MessageKey, const Database::CanDatabase *> _messageDatabases;
+        /** Name of the multiplexor of each message with multiplexed signals. */
+        std::map<MessageKey, std::string> _multiplexorNames;
+
+        /** Adds the multiplexor of every message with multiplexed signals.
+         *  @throw runtime_error if the dbc has no or an invalid multiplexor for it. */
+        void addMultiplexors(GeneratorSystem & system);
+        /** Adds @p selectedSignal and, if new, its message to its bus.
+         *  @throw runtime_error if bus, dbc, message or signal is not found. */
+        void addSelectedSignal(const Database::SelectedSignal & selectedSignal,
+            const std::vector<Database::CanDatabase> & canDatabases, GeneratorSystem & system);
+        /** Adds the selected signals to the intervals, limited to @p frequencyMax_Hz. */
+        void buildIntervals(const std::optional<double> & frequencyMax_Hz, GeneratorSystem & system) const;
+        /** Busses of type Standard and Fd, sorted by hardware id, without messages. */
+        static std::vector<CanBus> createBusses(const Config::ConfigDatabase & configDatabase);
+        /** Message without signals. */
+        static CanMessage createMessage(const Parser::Dbc::DbcMessage & dbcMessage, const Parser::Dbc::DbcDatabase & dbcDatabase);
+        /** @throw runtime_error if the signal uses extended multiplexing. */
+        static CanSignal createSignal(const Parser::Dbc::DbcMessage & dbcMessage, const Parser::Dbc::DbcSignal & dbcSignal,
+            const Parser::Dbc::DbcDatabase & dbcDatabase, const std::string & displayName);
+        /** @throw runtime_error if no bus has @p busName. */
+        static size_t findBusIndex(const std::vector<CanBus> & busses, const std::string & busName);
+        /** Index of the message named @p messageName in @p bus, size of the messages if not found. */
+        static size_t findMessageIndex(const CanBus & bus, const std::string & messageName);
+        /** Index of the signal named @p signalName in @p message, size of the signals if not found. */
+        static size_t findSignalIndex(const CanMessage & message, const std::string & signalName);
+        /** Sorts messages by id and signals by start bit, then sets the multiplexor indexes. */
+        void sortMessages(GeneratorSystem & system) const;
+        /** By bus, message and signal index. */
+        static void sortIntervalSignals(std::vector<CanTraceInterval> & intervals);
+    };
+
+}

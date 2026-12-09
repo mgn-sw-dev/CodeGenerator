@@ -64,7 +64,11 @@ set(OptiScanCore_SOURCES
     System/LinBus.h
     System/SystemBuilder.cpp
     System/SystemBuilder.h
-    System/SystemBuilder.inl.h
+    System/SystemBuilderBase.cpp
+    System/SystemBuilderBase.h
+    System/SystemBuilderBase.inl.h
+    System/SystemBuilderCan.cpp
+    System/SystemBuilderCan.h
     System/SystemConstants.h
     System/TraceInterval.cpp
     System/TraceInterval.h
