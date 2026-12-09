@@ -13,6 +13,7 @@ namespace OptiScan::Core::System
 		: SystemBuilderBase()
 		, _system()
 		, _canBuilder()
+		, _linBuilder()
 	{
 	}
 
@@ -23,6 +24,9 @@ namespace OptiScan::Core::System
 		this->_canBuilder.setLogHandler(this->_logHandler);
 		this->_canBuilder.build(systemDatabase.configDatabase(), systemDatabase._canDatabases,
 			systemDatabase._canSelectionTable._selectedSignals, this->_system);
+		this->_linBuilder.setLogHandler(this->_logHandler);
+		this->_linBuilder.build(systemDatabase.configDatabase(), systemDatabase._linDatabases,
+			systemDatabase._linSelectionTable._selectedSignals, this->_system);
 		this->logSummary();
 	}
 
@@ -132,6 +136,23 @@ namespace OptiScan::Core::System
 		}
 		message += "\n\t- Can intervals: " + to_string(system._canIntervals.size());
 		for (const CanTraceInterval & interval : system._canIntervals)
+		{
+			message += "\n\t\t- id " + to_string(interval._id) + ": " + LogHandler::doubleToString(interval._frequency_Hz)
+				+ " Hz, " + to_string(interval._signals.size()) + " signals";
+		}
+		message += "\n\t- Lin busses: " + to_string(system._linBusses.size());
+		for (const LinBus & bus : system._linBusses)
+		{
+			size_t signalCount = 0;
+			for (const LinFrame & frame : bus._frames)
+			{
+				signalCount += frame._signals.size();
+			}
+			message += "\n\t\t- " + bus.hardwareName() + " " + bus._name + ": " + to_string(bus._baudRate) + " Bd, "
+				+ to_string(bus._frames.size()) + " frames, " + to_string(signalCount) + " signals";
+		}
+		message += "\n\t- Lin intervals: " + to_string(system._linIntervals.size());
+		for (const LinTraceInterval & interval : system._linIntervals)
 		{
 			message += "\n\t\t- id " + to_string(interval._id) + ": " + LogHandler::doubleToString(interval._frequency_Hz)
 				+ " Hz, " + to_string(interval._signals.size()) + " signals";

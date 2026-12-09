@@ -5,6 +5,7 @@
 #include <OptiScan/Core/System/GeneratorSystem.h>
 #include <OptiScan/Core/System/SystemBuilderBase.h>
 #include <OptiScan/Core/System/SystemBuilderCan.h>
+#include <OptiScan/Core/System/SystemBuilderLin.h>
 #include <string>
 #include <vector>
 
@@ -25,6 +26,7 @@ namespace OptiScan::Core::System
         void build(const Database::SystemDatabase & systemDatabase);
     private:
         SystemBuilderCan _canBuilder;
+        SystemBuilderLin _linBuilder;
 
         /** Project info, the fixed intervals, gps sources and vin. */
         void buildGeneral(const Config::ConfigDatabase & configDatabase);
