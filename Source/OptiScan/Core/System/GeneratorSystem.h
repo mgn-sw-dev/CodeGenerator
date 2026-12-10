@@ -4,6 +4,7 @@
 #include <OptiScan/Core/System/CanBus.h>
 #include <OptiScan/Core/System/LinBus.h>
 #include <OptiScan/Core/System/TraceInterval.h>
+#include <OptiScan/Core/System/XcpBus.h>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -50,6 +51,9 @@ namespace OptiScan::Core::System
         /** Sorted by frequency, fastest first. */
         std::vector<LinTraceInterval> _linIntervals;
         Config::ConfigProjectInfos _projectInfo;
+        std::vector<XcpBus> _xcpBusses;
+        /** Sorted by frequency, fastest first. */
+        std::vector<XcpTraceInterval> _xcpIntervals;
 
         GeneratorSystem();
         /** @throw out_of_range if @p signalRef does not reference a bus of @ref _canBusses. */
@@ -66,6 +70,12 @@ namespace OptiScan::Core::System
         const LinFrame & linFrame(const LinSignalRef & signalRef) const;
         /** @throw out_of_range if @p signalRef does not reference a signal of @ref _linBusses. */
         const LinSignal & linSignal(const LinSignalRef & signalRef) const;
+        /** @throw out_of_range if @p odtRef does not reference a bus of @ref _xcpBusses. */
+        const XcpBus & xcpBus(const XcpOdtRef & odtRef) const;
+        /** @throw out_of_range if @p odtRef does not reference an odt of @ref _xcpBusses. */
+        const XcpOdt & xcpOdt(const XcpOdtRef & odtRef) const;
+        /** @throw out_of_range if @p odtRef does not reference a poll list of @ref _xcpBusses. */
+        const XcpPollList & xcpPollList(const XcpOdtRef & odtRef) const;
     };
 
 }

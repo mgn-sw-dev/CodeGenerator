@@ -11,24 +11,7 @@ namespace OptiScan::Core::System
 	template<typename TInterval, typename TSignalRef>
 	void SystemBuilderBase::addSignalToInterval(std::vector<TInterval> & intervals, const TSignalRef & signalRef, double frequency_Hz)
 	{
-		if (!(frequency_Hz > 0.0))
-		{
-			throw std::runtime_error("SystemBuilderBase::addSignalToInterval: sample frequency "
-				+ std::to_string(frequency_Hz) + " Hz is not greater than 0 Hz");
-		}
-		auto interval = std::find_if(intervals.begin(), intervals.end(),
-			[frequency_Hz](const TInterval & candidate)
-			{
-				return candidate._frequency_Hz == frequency_Hz;
-			});
-		if (interval == intervals.end())
-		{
-			TInterval newInterval;
-			newInterval._frequency_Hz = frequency_Hz;
-			intervals.push_back(newInterval);
-			interval = intervals.end() - 1;
-		}
-		interval->_signals.push_back(signalRef);
+		SystemBuilderBase::findOrCreateInterval(intervals, frequency_Hz)._signals.push_back(signalRef);
 	}
 
 	template<typename TInterval>
@@ -46,6 +29,29 @@ namespace OptiScan::Core::System
 		{
 			intervals[index]._id = static_cast<uint8_t>(minimumId + index);
 		}
+	}
+
+	template<typename TInterval>
+	TInterval & SystemBuilderBase::findOrCreateInterval(std::vector<TInterval> & intervals, double frequency_Hz)
+	{
+		if (!(frequency_Hz > 0.0))
+		{
+			throw std::runtime_error("SystemBuilderBase::findOrCreateInterval: sample frequency "
+				+ std::to_string(frequency_Hz) + " Hz is not greater than 0 Hz");
+		}
+		auto interval = std::find_if(intervals.begin(), intervals.end(),
+			[frequency_Hz](const TInterval & candidate)
+			{
+				return candidate._frequency_Hz == frequency_Hz;
+			});
+		if (interval == intervals.end())
+		{
+			TInterval newInterval;
+			newInterval._frequency_Hz = frequency_Hz;
+			intervals.push_back(newInterval);
+			interval = intervals.end() - 1;
+		}
+		return *interval;
 	}
 
 	template<typename TInterval>

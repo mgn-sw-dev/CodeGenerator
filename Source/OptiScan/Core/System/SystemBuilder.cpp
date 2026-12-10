@@ -14,6 +14,7 @@ namespace OptiScan::Core::System
 		, _system()
 		, _canBuilder()
 		, _linBuilder()
+		, _xcpBuilder()
 	{
 	}
 
@@ -27,6 +28,9 @@ namespace OptiScan::Core::System
 		this->_linBuilder.setLogHandler(this->_logHandler);
 		this->_linBuilder.build(systemDatabase.configDatabase(), systemDatabase._linDatabases,
 			systemDatabase._linSelectionTable._selectedSignals, this->_system);
+		this->_xcpBuilder.setLogHandler(this->_logHandler);
+		this->_xcpBuilder.build(systemDatabase.configDatabase(), systemDatabase._xcpDatabases,
+			systemDatabase._xcpSelectionTable._selectedSignals, this->_system);
 		this->logSummary();
 	}
 
@@ -156,6 +160,24 @@ namespace OptiScan::Core::System
 		{
 			message += "\n\t\t- id " + to_string(interval._id) + ": " + LogHandler::doubleToString(interval._frequency_Hz)
 				+ " Hz, " + to_string(interval._signals.size()) + " signals";
+		}
+		message += "\n\t- Xcp busses: " + to_string(system._xcpBusses.size());
+		for (const XcpBus & bus : system._xcpBusses)
+		{
+			size_t odtCount = 0;
+			for (const XcpPollList & pollList : bus._pollLists)
+			{
+				odtCount += pollList._odts.size();
+			}
+			message += "\n\t\t- " + bus.hardwareName() + " " + bus._name + ": " + to_string(bus._baudRate) + " Bd, "
+				+ to_string(bus._pollLists.size()) + " poll lists, " + to_string(bus._signals.size()) + " signals, "
+				+ to_string(odtCount) + " odts";
+		}
+		message += "\n\t- Xcp intervals: " + to_string(system._xcpIntervals.size());
+		for (const XcpTraceInterval & interval : system._xcpIntervals)
+		{
+			message += "\n\t\t- id " + to_string(interval._id) + ": " + LogHandler::doubleToString(interval._frequency_Hz)
+				+ " Hz, " + to_string(interval._odts.size()) + " odts";
 		}
 		this->logInfo(message);
 	}

@@ -18,6 +18,8 @@ namespace OptiScan::Core::System
 		, _linBusses()
 		, _linIntervals()
 		, _projectInfo()
+		, _xcpBusses()
+		, _xcpIntervals()
 	{
 	}
 
@@ -54,5 +56,20 @@ namespace OptiScan::Core::System
 	const LinSignal & GeneratorSystem::linSignal(const LinSignalRef & signalRef) const
 	{
 		return this->linFrame(signalRef)._signals.at(signalRef._signalIndex);
+	}
+
+	const XcpBus & GeneratorSystem::xcpBus(const XcpOdtRef & odtRef) const
+	{
+		return this->_xcpBusses.at(odtRef._busIndex);
+	}
+
+	const XcpOdt & GeneratorSystem::xcpOdt(const XcpOdtRef & odtRef) const
+	{
+		return this->xcpPollList(odtRef)._odts.at(odtRef._odtIndex);
+	}
+
+	const XcpPollList & GeneratorSystem::xcpPollList(const XcpOdtRef & odtRef) const
+	{
+		return this->xcpBus(odtRef)._pollLists.at(odtRef._pollListIndex);
 	}
 }

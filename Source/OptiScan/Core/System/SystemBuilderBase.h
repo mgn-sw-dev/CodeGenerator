@@ -19,8 +19,7 @@ namespace OptiScan::Core::System
         LogHandler * _logHandler;
 
         SystemBuilderBase();
-        /** Adds @p signalRef to the interval of @p frequency_Hz, the interval is created
-         *  if there is none yet. Frequencies are compared exactly.
+        /** Adds @p signalRef to the interval of @p frequency_Hz, see @ref findOrCreateInterval.
          *  @throw runtime_error if @p frequency_Hz is not greater than 0. */
         template<typename TInterval, typename TSignalRef>
         static void addSignalToInterval(std::vector<TInterval> & intervals, const TSignalRef & signalRef, double frequency_Hz);
@@ -29,6 +28,11 @@ namespace OptiScan::Core::System
         template<typename TInterval>
         static void assignIntervalIds(std::vector<TInterval> & intervals, uint8_t minimumId, uint8_t maximumId,
             const std::string & intervalType);
+        /** Interval of @p frequency_Hz, it is created if there is none yet. Frequencies are
+         *  compared exactly.
+         *  @throw runtime_error if @p frequency_Hz is not greater than 0. */
+        template<typename TInterval>
+        static TInterval & findOrCreateInterval(std::vector<TInterval> & intervals, double frequency_Hz);
         /** */
         void logInfo(const std::string & message) const;
         /** */

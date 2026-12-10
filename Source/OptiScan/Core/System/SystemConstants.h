@@ -49,6 +49,9 @@ namespace OptiScan::Core::System
         };
 
         static inline const std::string GpsSourceNameEstinoEdge = "EstinoEdge";
+        /** Maximum size of an xcp odt: a short upload answer in a can message of 8 bytes
+         *  carries 7 data bytes. Larger signals are split into several odts. */
+        static constexpr uint8_t XcpOdtSizeMax_Byte = 7;
     };
 
 }

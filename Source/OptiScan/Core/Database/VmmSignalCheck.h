@@ -86,6 +86,8 @@ namespace OptiScan::Core::Database
         void checkXcpSignals(const std::vector<SelectedSignal> & selectedSignals, const std::vector<XcpDatabase> & xcpDatabases);
         /** */
         void clear();
+        /** Number of elements of a one dimensional array measurement, 0 if it is no such array. */
+        static uint32_t arraySize(const Parser::A2l::Mcd::McdMeasurement & measurement);
         /** @return the database named @p vmmName or nullptr. */
         template<typename TDatabase>
         static const TDatabase * findDatabase(const std::vector<TDatabase> & databases, const std::string & vmmName);
@@ -95,6 +97,9 @@ namespace OptiScan::Core::Database
         static const Parser::Dbc::DbcSignal * findSignal(const Parser::Dbc::DbcMessage & message, const std::string & signalName);
         /** */
         bool hasMissingSignals() const;
+        /** Splits "name[3]" into "name" and 3.
+         *  @return false if @p signalName is no array access. */
+        static bool toArrayAccess(const std::string & signalName, std::string & arrayName, uint32_t & index);
 
     private:
         /** Adds @p signal to the found signals if @p reason is empty, otherwise to the missing ones. */
@@ -103,8 +108,6 @@ namespace OptiScan::Core::Database
         template<typename TValue>
         static void addDifference(std::vector<std::string> & differences, const std::string & property,
             const TValue & usedValue, const TValue & otherValue);
-        /** Number of elements of a one dimensional array measurement, 0 if it is no such array. */
-        static uint32_t arraySize(const Parser::A2l::Mcd::McdMeasurement & measurement);
         /** Compares id and length. */
         static std::vector<std::string> compareMessages(const Parser::Dbc::DbcMessage & usedMessage,
             const Parser::Dbc::DbcMessage & otherMessage);
@@ -115,9 +118,6 @@ namespace OptiScan::Core::Database
         static std::string idToString(const Parser::Dbc::DbcMessage & message);
         /** Multiplexor role and switch value, e.g. "multiplexed 3". */
         static std::string multiplexingToString(const Parser::Dbc::DbcSignal & signal);
-        /** Splits "name[3]" into "name" and 3.
-         *  @return false if @p signalName is no array access. */
-        static bool toArrayAccess(const std::string & signalName, std::string & arrayName, uint32_t & index);
     };
 
 }

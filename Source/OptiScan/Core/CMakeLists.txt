@@ -71,9 +71,14 @@ set(OptiScanCore_SOURCES
     System/SystemBuilderCan.h
     System/SystemBuilderLin.cpp
     System/SystemBuilderLin.h
+    System/SystemBuilderXcp.cpp
+    System/SystemBuilderXcp.h
+    System/SystemBuilderXcp.inl.h
     System/SystemConstants.h
     System/TraceInterval.cpp
     System/TraceInterval.h
+    System/XcpBus.cpp
+    System/XcpBus.h
 )
 
 target_sources(OptiScanCore PRIVATE ${OptiScanCore_SOURCES})
