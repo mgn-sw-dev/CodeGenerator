@@ -174,7 +174,8 @@ namespace OptiScan::Core::Database
 			else
 			{
 				throw runtime_error("SystemDatabase::checkSignalsInVmms: "
-					+ to_string(this->_vmmSignalCheck._missingSignals.size()) + " signal(s) not found in their vmm.");
+					+ to_string(this->_vmmSignalCheck._missingSignals.size())
+					+ " signal(s) not found in their vmm or defined differently in other dbcs of their bus.");
 			}
 		}
 	}
@@ -511,26 +512,8 @@ namespace OptiScan::Core::Database
 
 		if (!this->_vmmSignalCheck._messageDeviations.empty())
 		{
-			// One line per other dbc: "<dbc>: <property>: <used> / <other>; ..."
-			auto appendDifferences = [](string & text, const vector<DbcDifference> & dbcDifferences)
-			{
-				for (const DbcDifference & dbcDifference : dbcDifferences)
-				{
-					string differences;
-					for (const string & difference : dbcDifference._differences)
-					{
-						if (!differences.empty())
-						{
-							differences += "; ";
-						}
-						differences += difference;
-					}
-					text += "\n\t\t\t\t" + dbcDifference._vmmName + ": " + differences;
-				}
-			};
-
-			string deviationMessage = "Messages of selected signals defined differently in other dbcs of their bus: "
-				+ to_string(this->_vmmSignalCheck._messageDeviations.size())
+			string deviationMessage = "Messages of selected signals defined differently in other dbcs of their bus, "
+				"the selected signals are decoded equally: " + to_string(this->_vmmSignalCheck._messageDeviations.size())
 				+ "\nValues are given as <used dbc> / <other dbc>, the used dbc is taken.";
 			string currentBusName;
 			for (const MessageDeviation & deviation : this->_vmmSignalCheck._messageDeviations)
@@ -541,15 +524,13 @@ namespace OptiScan::Core::Database
 					deviationMessage += "\n\t" + currentBusName;
 				}
 				deviationMessage += "\n\t\t" + deviation._messageName + " (used: " + deviation._vmmName + ")";
-				if (!deviation._dbcDifferences.empty())
+				for (const DbcDifference & dbcDifference : deviation._dbcDifferences)
 				{
-					deviationMessage += "\n\t\t\tMessage";
-					appendDifferences(deviationMessage, deviation._dbcDifferences);
-				}
-				for (const SignalDeviation & signalDeviation : deviation._signalDeviations)
-				{
-					deviationMessage += "\n\t\t\t" + signalDeviation._signalName;
-					appendDifferences(deviationMessage, signalDeviation._dbcDifferences);
+					deviationMessage += "\n\t\t\t" + dbcDifference._vmmName;
+					for (const string & difference : dbcDifference._differences)
+					{
+						deviationMessage += "\n\t\t\t\t- " + difference;
+					}
 				}
 			}
 			this->logWarning(deviationMessage);
@@ -564,7 +545,8 @@ namespace OptiScan::Core::Database
 				const SelectedSignal & signal = missingSignal._signal;
 				missingByBus[signal._busName][signal._vmmName].push_back(signal._signalName + ": " + missingSignal._reason);
 			}
-			string missingMessage = "Signals not found in vmms: " + to_string(this->_vmmSignalCheck._missingSignals.size());
+			string missingMessage = "Signals not found in their vmm or defined differently in other dbcs of their bus: "
+				+ to_string(this->_vmmSignalCheck._missingSignals.size());
 			for (const auto & [busName, missingByVmm] : missingByBus)
 			{
 				missingMessage += "\n\t" + busName;

@@ -7,6 +7,7 @@
 #include <OptiScan/Core/Database/XcpDatabase.h>
 #include <OptiScan/Parser/A2l/Mcd/McdMeasurement.h>
 #include <cstdint>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -16,28 +17,21 @@ namespace OptiScan::Core::Database
     /** Differences of one other dbc of the bus against the used dbc. */
     struct DbcDifference
     {
-        /** One entry per differing property: "<property>: <used value> / <other value>". */
+        /** One entry per difference, e.g. "length [byte]: <used value> / <other value>". */
         std::vector<std::string> _differences;
         /** Name of the other dbc. */
         std::string _vmmName;
     };
 
-    /** A selected can signal that another dbc of the bus defines differently or not at all. */
-    struct SignalDeviation
-    {
-        std::vector<DbcDifference> _dbcDifferences;
-        std::string _signalName;
-    };
-
-    /** A message of selected can signals that another dbc of the bus defines differently. */
+    /** A message of selected can signals that another dbc of the bus defines differently
+     *  without affecting the decoding of the selected signals: other name or length,
+     *  other ranges, other unselected signals, or the same name with another id.
+     *  Logged as warning. */
     struct MessageDeviation
     {
         std::string _busName;
-        /** Differences of id and length per other dbc. */
         std::vector<DbcDifference> _dbcDifferences;
         std::string _messageName;
-        /** Only selected signals with differences. */
-        std::vector<SignalDeviation> _signalDeviations;
         /** Dbc the message and its signals are taken from, as given by the signal list. */
         std::string _vmmName;
     };
@@ -68,9 +62,13 @@ namespace OptiScan::Core::Database
         std::vector<UnusedVmm> _unusedVmms;
 
         VmmSignalCheck();
-        /** For every message of the found can signals: compares the message and its
-         *  selected signals with every other dbc of the bus that contains a message
-         *  with the same name. Only messages with differences are kept.
+        /** For every message of the found can signals: compares it with the messages of
+         *  the same id in every other dbc of the bus, because on the bus only the id
+         *  identifies a message.
+         *  A selected signal that is missing in such a message or defined differently
+         *  (position, coding, scaling, unit) is moved from @ref _foundSignals to
+         *  @ref _missingSignals. All other differences, also a message of the same name
+         *  with another id, are kept in @ref _messageDeviations.
          *  Requires @ref checkCanSignals. */
         void checkCanMessageDeviations(const std::vector<Config::CanBusObject> & canBusses,
             const std::vector<CanDatabase> & canDatabases);
@@ -108,11 +106,17 @@ namespace OptiScan::Core::Database
         template<typename TValue>
         static void addDifference(std::vector<std::string> & differences, const std::string & property,
             const TValue & usedValue, const TValue & otherValue);
-        /** Compares id and length. */
+        /** Compares name, length, the ranges of the signals in @p selectedSignalNames and
+         *  all other signals completely.
+         *  The ids are equal. */
         static std::vector<std::string> compareMessages(const Parser::Dbc::DbcMessage & usedMessage,
-            const Parser::Dbc::DbcMessage & otherMessage);
-        /** Compares position and the meta data needed to decode the signal. */
-        static std::vector<std::string> compareSignals(const Parser::Dbc::DbcSignal & usedSignal,
+            const Parser::Dbc::DbcMessage & otherMessage, const std::set<std::string> & selectedSignalNames);
+        /** Compares position and the meta data needed to decode the signal, without the range. */
+        static std::vector<std::string> compareSignalCodings(const Parser::Dbc::DbcSignal & usedSignal,
+            const Parser::Dbc::DbcSignal & otherSignal);
+        /** Compares minimum and maximum. They do not affect the decoding, a range of [0|0]
+         *  usually means that no range is given. */
+        static std::vector<std::string> compareSignalRanges(const Parser::Dbc::DbcSignal & usedSignal,
             const Parser::Dbc::DbcSignal & otherSignal);
         /** Hex id, extended ids marked with "x", e.g. "0x18FEF100x". */
         static std::string idToString(const Parser::Dbc::DbcMessage & message);
