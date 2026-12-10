@@ -15,7 +15,8 @@ namespace OptiScan::Core::Database
 {
 
 	SystemDatabase::SystemDatabase()
-		: _canDatabases()
+		: _acceptDbcDeviations(false)
+		, _canDatabases()
 		, _canSelectionTable()
 		, _checkSignalMetaData(true)
 		, _configDatabase()
@@ -159,7 +160,9 @@ namespace OptiScan::Core::Database
 		if (this->_configDatabase._canObject.has_value())
 		{
 			// compare messages of selected signals with the other dbcs of their can bus
-			this->_vmmSignalCheck.checkCanMessageDeviations(this->_configDatabase._canObject->_busses, this->_canDatabases);
+			this->_vmmSignalCheck.checkCanMessageDeviations(this->_configDatabase._canObject->_busses, this->_canDatabases,
+				this->_acceptDbcDeviations);
+			this->_vmmSignalCheck.checkCanSignalOverlaps(this->_canDatabases);
 		}
 		this->_vmmSignalCheck.checkUnusedVmms(this->_configDatabase);
 		this->logVmmSignalCheck();
@@ -512,8 +515,8 @@ namespace OptiScan::Core::Database
 
 		if (!this->_vmmSignalCheck._messageDeviations.empty())
 		{
-			string deviationMessage = "Messages of selected signals defined differently in other dbcs of their bus, "
-				"the selected signals are decoded equally: " + to_string(this->_vmmSignalCheck._messageDeviations.size())
+			string deviationMessage = "Messages of selected signals defined differently in other dbcs of their bus: "
+				+ to_string(this->_vmmSignalCheck._messageDeviations.size())
 				+ "\nValues are given as <used dbc> / <other dbc>, the used dbc is taken.";
 			string currentBusName;
 			for (const MessageDeviation & deviation : this->_vmmSignalCheck._messageDeviations)
@@ -589,6 +592,11 @@ namespace OptiScan::Core::Database
 			}
 		}
 		selectionTable._selectedSignals = foundSignals;
+	}
+
+	void SystemDatabase::setAcceptDbcDeviations(bool acceptDbcDeviations)
+	{
+		this->_acceptDbcDeviations = acceptDbcDeviations;
 	}
 
 	void SystemDatabase::setCheckSignalMetaData(bool checkSignalMetaData)

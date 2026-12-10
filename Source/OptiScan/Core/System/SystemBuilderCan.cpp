@@ -33,7 +33,7 @@ namespace OptiScan::Core::System
 				});
 				if (isMultiplexed)
 				{
-					const MessageKey messageKey(busIndex, message._name);
+					const MessageKey messageKey(busIndex, message._id, message._idIsExtended);
 					const CanDatabase & canDatabase = *this->_messageDatabases.at(messageKey);
 					const DbcMessage & dbcMessage = *VmmSignalCheck::findMessage(canDatabase, message._name);
 					const DbcSignal * multiplexor = nullptr;
@@ -95,11 +95,15 @@ namespace OptiScan::Core::System
 			throw runtime_error("SystemBuilderCan::addSelectedSignal: " + location + " not found");
 		}
 
-		size_t messageIndex = SystemBuilderCan::findMessageIndex(bus, selectedSignal._frameName);
+		// Signals of the same message id from different dbcs share one message, it is taken
+		// from the dbc of the first signal.
+		const uint32_t messageId = dbcMessage->extendedCanId();
+		const bool messageIdIsExtended = dbcMessage->isExtendedCanId();
+		const size_t messageIndex = SystemBuilderCan::findMessageIndex(bus, messageId, messageIdIsExtended);
 		if (messageIndex == bus._messages.size())
 		{
 			bus._messages.push_back(SystemBuilderCan::createMessage(*dbcMessage, canDatabase->_dbcDatabase));
-			this->_messageDatabases[MessageKey(busIndex, selectedSignal._frameName)] = canDatabase;
+			this->_messageDatabases[MessageKey(busIndex, messageId, messageIdIsExtended)] = canDatabase;
 		}
 		CanMessage & message = bus._messages[messageIndex];
 		if (SystemBuilderCan::findSignalIndex(message, selectedSignal._signalName) != message._signals.size())
@@ -112,7 +116,8 @@ namespace OptiScan::Core::System
 		IntervalSignal intervalSignal;
 		intervalSignal._busIndex = busIndex;
 		intervalSignal._frequency_Hz = selectedSignal._sampleFrequency_Hz;
-		intervalSignal._messageName = selectedSignal._frameName;
+		intervalSignal._messageId = messageId;
+		intervalSignal._messageIdIsExtended = messageIdIsExtended;
 		intervalSignal._signalName = selectedSignal._signalName;
 		this->_intervalSignals.push_back(intervalSignal);
 	}
@@ -151,7 +156,8 @@ namespace OptiScan::Core::System
 			const CanBus & bus = system._canBusses[intervalSignal._busIndex];
 			CanSignalRef signalRef;
 			signalRef._busIndex = intervalSignal._busIndex;
-			signalRef._messageIndex = SystemBuilderCan::findMessageIndex(bus, intervalSignal._messageName);
+			signalRef._messageIndex = SystemBuilderCan::findMessageIndex(bus, intervalSignal._messageId,
+				intervalSignal._messageIdIsExtended);
 			signalRef._signalIndex = SystemBuilderCan::findSignalIndex(bus._messages[signalRef._messageIndex], intervalSignal._signalName);
 
 			double frequency_Hz = intervalSignal._frequency_Hz;
@@ -309,12 +315,12 @@ namespace OptiScan::Core::System
 		return result;
 	}
 
-	size_t SystemBuilderCan::findMessageIndex(const CanBus & bus, const string & messageName)
+	size_t SystemBuilderCan::findMessageIndex(const CanBus & bus, uint32_t id, bool idIsExtended)
 	{
 		size_t result = bus._messages.size();
 		for (size_t index = 0; result == bus._messages.size() && index < bus._messages.size(); index++)
 		{
-			if (bus._messages[index]._name == messageName)
+			if (bus._messages[index]._id == id && bus._messages[index]._idIsExtended == idIsExtended)
 			{
 				result = index;
 			}
@@ -361,7 +367,8 @@ namespace OptiScan::Core::System
 				{
 					return a._startBit < b._startBit;
 				});
-				const auto multiplexorName = this->_multiplexorNames.find(MessageKey(busIndex, message._name));
+				const auto multiplexorName = this->_multiplexorNames.find(MessageKey(busIndex, message._id,
+					message._idIsExtended));
 				if (multiplexorName != this->_multiplexorNames.end())
 				{
 					message._multiplexorIndex = SystemBuilderCan::findSignalIndex(message, multiplexorName->second);

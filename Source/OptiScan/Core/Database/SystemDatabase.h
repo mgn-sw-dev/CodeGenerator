@@ -32,12 +32,15 @@ namespace OptiScan::Core::Database
          *  warning. Skipped if disabled by @ref setCheckSignalMetaData.
          *  Requires @ref checkSignalsInVmms. */
         void checkSignalMetaData();
-        /** Checks that every selected signal exists in its vmm and warns about can
-         *  messages whose selected signals another dbc of the bus defines differently. Requires
-         *  @ref loadSelectionTables and @ref loadVmms.
-         *  Missing signals are logged per bus and vmm. With @ref setIgnoreSignalErrors
-         *  they are removed from the selection tables, otherwise an error is thrown.
-         *  @throw runtime_error if signals are missing and signal errors are not ignored. */
+        /** Checks that every selected signal exists in its vmm and compares the can
+         *  messages of the selected signals with the messages of the same id in the other
+         *  dbcs of the bus. Requires @ref loadSelectionTables and @ref loadVmms.
+         *  Signal errors: signals missing in their vmm, selected can signals whose bits
+         *  overlap in the same message id, and selected can signals that another dbc of the
+         *  bus defines differently, unless @ref setAcceptDbcDeviations is set.
+         *  They are logged per bus and vmm. With @ref setIgnoreSignalErrors they are
+         *  removed from the selection tables, otherwise an error is thrown.
+         *  @throw runtime_error if there are signal errors and they are not ignored. */
         void checkSignalsInVmms();
         /** Resets everything that was loaded. The log handler is kept. */
         void clear();
@@ -58,14 +61,20 @@ namespace OptiScan::Core::Database
         /** Load Vmms for can, lin and xcp.
           * Supported file types: dbc, a2l, ldf. */
         void loadVmms();
+        /** If set, selected can signals that another dbc of the bus defines differently or
+         *  not at all are taken as defined in the dbc of the signal list and logged as
+         *  warning. Overlapping selected signals stay errors. Kept by @ref clear.
+         *  Default: false. */
+        void setAcceptDbcDeviations(bool acceptDbcDeviations);
         /** If not set, @ref checkSignalMetaData is skipped. Kept by @ref clear. Default: true. */
         void setCheckSignalMetaData(bool checkSignalMetaData);
-        /** If set, signals not found in their vmm are logged and dropped instead of
-         *  stopping the generator. Kept by @ref clear. Default: false. */
+        /** If set, signals with signal errors (see @ref checkSignalsInVmms) are logged and
+         *  dropped instead of stopping the generator. Kept by @ref clear. Default: false. */
         void setIgnoreSignalErrors(bool ignoreSignalErrors);
         /** */
         void setLogHandler(LogHandler * logHandler);
     private:
+        bool _acceptDbcDeviations;
         bool _checkSignalMetaData;
         Config::ConfigDatabase _configDatabase;
         bool _ignoreSignalErrors;

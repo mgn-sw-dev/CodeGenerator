@@ -9,6 +9,7 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -37,11 +38,12 @@ namespace OptiScan::Core::System
         {
             size_t _busIndex = 0;
             double _frequency_Hz = 0.0;
-            std::string _messageName;
+            uint32_t _messageId = 0;
+            bool _messageIdIsExtended = false;
             std::string _signalName;
         };
-        /** (bus index, message name) */
-        using MessageKey = std::pair<size_t, std::string>;
+        /** (bus index, message id without extended flag, id is extended) */
+        using MessageKey = std::tuple<size_t, uint32_t, bool>;
 
         std::vector<IntervalSignal> _intervalSignals;
         /** Dbc each message is taken from. */
@@ -67,8 +69,9 @@ namespace OptiScan::Core::System
             const Parser::Dbc::DbcDatabase & dbcDatabase, const std::string & displayName);
         /** @throw runtime_error if no bus has @p busName. */
         static size_t findBusIndex(const std::vector<CanBus> & busses, const std::string & busName);
-        /** Index of the message named @p messageName in @p bus, size of the messages if not found. */
-        static size_t findMessageIndex(const CanBus & bus, const std::string & messageName);
+        /** Index of the message with @p id in @p bus, size of the messages if not found. On the
+         *  bus a message is identified by its id only, the name may differ between dbcs. */
+        static size_t findMessageIndex(const CanBus & bus, uint32_t id, bool idIsExtended);
         /** Index of the signal named @p signalName in @p message, size of the signals if not found. */
         static size_t findSignalIndex(const CanMessage & message, const std::string & signalName);
         /** Sorts messages by id and signals by start bit, then sets the multiplexor indexes. */

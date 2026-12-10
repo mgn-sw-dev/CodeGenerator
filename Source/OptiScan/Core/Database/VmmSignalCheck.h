@@ -6,7 +6,9 @@
 #include <OptiScan/Core/Database/SelectedSignal.h>
 #include <OptiScan/Core/Database/XcpDatabase.h>
 #include <OptiScan/Parser/A2l/Mcd/McdMeasurement.h>
+#include <cstddef>
 #include <cstdint>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -67,11 +69,17 @@ namespace OptiScan::Core::Database
          *  identifies a message.
          *  A selected signal that is missing in such a message or defined differently
          *  (position, coding, scaling, unit) is moved from @ref _foundSignals to
-         *  @ref _missingSignals. All other differences, also a message of the same name
-         *  with another id, are kept in @ref _messageDeviations.
+         *  @ref _missingSignals, with @p acceptDbcDeviations it is kept as defined in its
+         *  dbc and the difference is a warning. All other differences, also a message of
+         *  the same name with another id, are kept in @ref _messageDeviations.
          *  Requires @ref checkCanSignals. */
         void checkCanMessageDeviations(const std::vector<Config::CanBusObject> & canBusses,
-            const std::vector<CanDatabase> & canDatabases);
+            const std::vector<CanDatabase> & canDatabases, bool acceptDbcDeviations);
+        /** Moves selected can signals of the same bus and message id whose bits overlap,
+         *  as defined in their own dbc, from @ref _foundSignals to @ref _missingSignals.
+         *  Multiplexed signals with different switch values may overlap.
+         *  Requires @ref checkCanSignals. */
+        void checkCanSignalOverlaps(const std::vector<CanDatabase> & canDatabases);
         /** Looks up message and signal in the dbc. */
         void checkCanSignals(const std::vector<SelectedSignal> & selectedSignals, const std::vector<CanDatabase> & canDatabases);
         /** Looks up frame and signal in the ldf. */
@@ -120,8 +128,14 @@ namespace OptiScan::Core::Database
             const Parser::Dbc::DbcSignal & otherSignal);
         /** Hex id, extended ids marked with "x", e.g. "0x18FEF100x". */
         static std::string idToString(const Parser::Dbc::DbcMessage & message);
+        /** Moves the signals of @ref _foundSignals with an index in @p signalErrors to
+         *  @ref _missingSignals, the reason is @p reasonPrefix and the errors. */
+        void moveToMissingSignals(const std::map<size_t, std::vector<std::string>> & signalErrors,
+            const std::string & reasonPrefix);
         /** Multiplexor role and switch value, e.g. "multiplexed 3". */
         static std::string multiplexingToString(const Parser::Dbc::DbcSignal & signal);
+        /** Bit positions of @p signal in the message, in dbc numbering. */
+        static std::set<uint32_t> occupiedBits(const Parser::Dbc::DbcSignal & signal);
     };
 
 }
