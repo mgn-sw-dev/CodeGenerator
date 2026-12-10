@@ -424,6 +424,14 @@
         },
         "Version": {
           "$ref": "#/definitions/NotSemanticVersion"
+        },
+        "Variant": {
+          "type": "string",
+          "enum": [
+            "V1",
+            "V2"
+          ],
+          "description": "The hardware variant of the plugged VoiceToCan device; the generated firmware files depend on it."
         }
       },
       "required": [
