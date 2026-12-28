@@ -36,11 +36,22 @@ namespace OptiScan::Core::Generator
          *  overwritten. The files start with a byte order mark, like in the old generator.
          *  @throw runtime_error if a file cannot be written. */
         void writeFiles(const std::filesystem::path & directory) const;
+        /** Writes Log<name>Gen<generation>-<version>-<yyyy-MM-dd>.txt to @p directory, in the same
+         *  way as @ref writeFiles. To be called last, so the log is complete.
+         *  @param log everything logged so far.
+         *  @throw runtime_error if the file cannot be written. */
+        void writeLogFile(const System::GeneratorSystem & system, const Common::DateTime & time, const std::string & log,
+            const std::filesystem::path & directory) const;
     private:
+        static inline const std::string LogFileExtension = ".txt";
+        static inline const std::string LogFileNamePrefix = "Log";
+
         LogHandler * _logHandler;
 
         /** */
         void addFile(const std::string & name, const std::string & content);
+        /** @throw runtime_error if the file cannot be written. */
+        void writeFile(const GeneratedFile & file, const std::filesystem::path & directory) const;
     };
 
 }

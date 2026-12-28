@@ -53,24 +53,39 @@ namespace OptiScan::Core::Generator
 		}
 	}
 
-	void SystemGenerator::writeFiles(const filesystem::path & directory) const
+	void SystemGenerator::writeFile(const GeneratedFile & file, const filesystem::path & directory) const
 	{
 		const string byteOrderMark = "\xEF\xBB\xBF";
 		filesystem::create_directories(directory);
+		const filesystem::path filePath = directory / file._name;
+		ofstream stream(filePath, ios::binary | ios::trunc);
+		stream << byteOrderMark << file._content;
+		stream.close();
+		if (stream.fail())
+		{
+			throw runtime_error("SystemGenerator::writeFile: " + filePath.string() + " cannot be written");
+		}
+		if (this->_logHandler != nullptr)
+		{
+			this->_logHandler->logInfo("File generated: " + filePath.string());
+		}
+	}
+
+	void SystemGenerator::writeFiles(const filesystem::path & directory) const
+	{
 		for (const GeneratedFile & file : this->_files)
 		{
-			const filesystem::path filePath = directory / file._name;
-			ofstream stream(filePath, ios::binary | ios::trunc);
-			stream << byteOrderMark << file._content;
-			stream.close();
-			if (stream.fail())
-			{
-				throw runtime_error("SystemGenerator::writeFiles: " + filePath.string() + " cannot be written");
-			}
-			if (this->_logHandler != nullptr)
-			{
-				this->_logHandler->logInfo("File generated: " + filePath.string());
-			}
+			this->writeFile(file, directory);
 		}
+	}
+
+	void SystemGenerator::writeLogFile(const GeneratorSystem & system, const DateTime & time, const string & log,
+		const filesystem::path & directory) const
+	{
+		GeneratedFile file;
+		file._content = log;
+		file._name = SystemGenerator::LogFileNamePrefix + system._projectInfo.systemNameWithGeneration() + "-"
+			+ system._projectInfo._systemVersion.toString() + "-" + time._date.toString() + SystemGenerator::LogFileExtension;
+		this->writeFile(file, directory);
 	}
 }

@@ -92,6 +92,8 @@ set(OptiScanCore_SOURCES
     Json/JsonWriter.h
     LogHandler.cpp
     LogHandler.h
+    LogRecorder.cpp
+    LogRecorder.h
     System/CanBus.cpp
     System/CanBus.h
     System/GeneratorSystem.cpp

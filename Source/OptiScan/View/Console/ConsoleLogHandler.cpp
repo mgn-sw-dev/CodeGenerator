@@ -13,16 +13,16 @@ namespace OptiScan::View::Console
 
 	void ConsoleLogHandler::logError(const string & message)
 	{
-		cerr << "[ERROR] " << message << endl;
+		cerr << LogHandler::ErrorPrefix << message << endl;
 	}
 
 	void ConsoleLogHandler::logInfo(const string & message)
 	{
-		cout << "[INFO] " << message << endl;
+		cout << LogHandler::InfoPrefix << message << endl;
 	}
 
 	void ConsoleLogHandler::logWarning(const string & message)
 	{
-		cout << "[WARNING] " << message << endl;
+		cout << LogHandler::WarningPrefix << message << endl;
 	}
 }
