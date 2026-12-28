@@ -24,7 +24,6 @@ namespace OptiScan::Core::Database
 		, _linDatabases()
 		, _linSelectionTable()
 		, _logHandler(nullptr)
-		, _mapping()
 		, _signalMetaCheck()
 		, _systemConfig()
 		, _systemPath()
@@ -190,7 +189,6 @@ namespace OptiScan::Core::Database
 		this->_configDatabase.clear();
 		this->_linDatabases.clear();
 		this->_linSelectionTable.clear();
-		this->_mapping.clear();
 		this->_signalMetaCheck.clear();
 		this->_systemConfig = SystemConfig();
 		this->_systemPath.clear();
@@ -276,49 +274,6 @@ namespace OptiScan::Core::Database
 			throw;
 		}
 		this->_linDatabases.push_back(linDatabase);
-	}
-
-	void SystemDatabase::loadMapping()
-	{
-		if (this->_configDatabase.hasValue())
-		{
-			this->_mapping.clear();
-			if (this->_configDatabase._canObject.has_value())
-			{
-				for (const CanBusObject & canBus : this->_configDatabase._canObject.value()._busses)
-				{
-					MappingCanObject mapping;
-					mapping._busName = canBus._name;
-					switch (canBus._type)
-					{
-					case CanBusType::Standard:
-					case CanBusType::Fd:
-						mapping._vmmNames = canBus._dbcNames;
-						break;
-					case CanBusType::Xcp:
-					case CanBusType::XcpPlus:
-						mapping._vmmNames = { canBus._a2lName };
-						break;
-					case CanBusType::VoiceToCan:
-					case CanBusType::Unknown:
-					default:
-						break;
-					}
-					this->_mapping.setCanMapping(canBus._hardwareId, mapping);
-				}
-			}
-			if (this->_configDatabase._linObject.has_value())
-			{
-				for (const LinBusObject & linBus : this->_configDatabase._linObject.value()._busses)
-				{
-					MappingLinObject mapping;
-					mapping._busName = linBus._name;
-					mapping._ldfName = linBus._ldfName;
-					this->_mapping.setLinMapping(linBus._hardwareId, mapping);
-				}
-			}
-			this->logInfo("System mapping loaded");
-		}
 	}
 
 	void SystemDatabase::loadSelectionTables()

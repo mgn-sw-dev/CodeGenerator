@@ -5,7 +5,6 @@
 #include <OptiScan/Core/Database/LinDatabase.h>
 #include <OptiScan/Core/Database/SelectionTable.h>
 #include <OptiScan/Core/Database/SignalMetaCheck.h>
-#include <OptiScan/Core/Database/SystemMapping.h>
 #include <OptiScan/Core/Database/VmmSignalCheck.h>
 #include <OptiScan/Core/Database/XcpDatabase.h>
 #include <filesystem>
@@ -20,7 +19,6 @@ namespace OptiScan::Core::Database
         CanSelectionTable _canSelectionTable;
         std::vector<LinDatabase> _linDatabases;
         LinSelectionTable _linSelectionTable;
-        SystemMapping _mapping;
         SignalMetaCheck _signalMetaCheck;
         VmmSignalCheck _vmmSignalCheck;
         std::vector<XcpDatabase> _xcpDatabases;
@@ -48,8 +46,6 @@ namespace OptiScan::Core::Database
         const Config::ConfigDatabase & configDatabase() const;
         /** */
         void loadFromConfigFile(const std::string & configPath);
-        /** */
-        void loadMapping();
         /** Load Json selection tables for can, lin and xcp if
          *  signallist is set in config.
          *  Signals referencing a file that no bus in the config uses are not

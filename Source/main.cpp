@@ -41,7 +41,6 @@ int main()
 		systemDatabase.loadVmms();
 		systemDatabase.checkSignalsInVmms();
 		systemDatabase.checkSignalMetaData();
-		systemDatabase.loadMapping();
 		systemBuilder.build(systemDatabase);
 	}
 	catch (const std::exception & error)
