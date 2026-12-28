@@ -7,9 +7,9 @@
 #ifndef SYSTEM_DEF_LIN_INTERVAL_LIST_END
 #	define SYSTEM_DEF_LIN_INTERVAL_LIST_END()
 #endif
-SYSTEM_DEF_LIN_INTERVAL_LIST({{ length(linIntervals) }})
-{% for interval in linIntervals %}
-	SYSTEM_DEF_LIN_INTERVAL({{ interval.id }}, {{ interval.frequency_Hz }})
+SYSTEM_DEF_LIN_INTERVAL_LIST({{ length(LinIntervals) }})
+{% for interval in LinIntervals %}
+	SYSTEM_DEF_LIN_INTERVAL({{ interval.Id }}, {{ interval.Frequency_Hz }})
 {% endfor %}
 SYSTEM_DEF_LIN_INTERVAL_LIST_END()
 #undef SYSTEM_DEF_LIN_INTERVAL_LIST
@@ -25,9 +25,9 @@ SYSTEM_DEF_LIN_INTERVAL_LIST_END()
 #ifndef SYSTEM_DEF_LIN_BUS_LIST_END
 #	define SYSTEM_DEF_LIN_BUS_LIST_END()
 #endif
-SYSTEM_DEF_LIN_BUS_LIST({{ length(linBusses) }})
-{% for bus in linBusses %}
-	SYSTEM_DEF_LIN_BUS({{ bus.name }}, {{ bus.hardware }}, {{ bus.baudRate }})
+SYSTEM_DEF_LIN_BUS_LIST({{ length(LinBusses) }})
+{% for bus in LinBusses %}
+	SYSTEM_DEF_LIN_BUS({{ bus.Name }}, {{ bus.Hardware }}, {{ bus.BaudRate }})
 {% endfor %}
 SYSTEM_DEF_LIN_BUS_LIST_END()
 #undef SYSTEM_DEF_LIN_BUS_LIST
@@ -43,10 +43,10 @@ SYSTEM_DEF_LIN_BUS_LIST_END()
 #ifndef SYSTEM_DEF_LIN_INTERVAL_FRAME_MAP_END
 #	define SYSTEM_DEF_LIN_INTERVAL_FRAME_MAP_END()
 #endif
-{% for interval in linIntervals %}
-SYSTEM_DEF_LIN_INTERVAL_FRAME_MAP({{ interval.id }}, {{ length(interval.frames) }}, {{ interval.frameDataSize }})
-	{% for frame in interval.frames %}
-	SYSTEM_DEF_LIN_INTERVAL_FRAME({{ frame.offset }}, {{ frame.busName }}, {{ frame.name }}, {{ frame.id }}, {{ frame.byteLength }})
+{% for interval in LinIntervals %}
+SYSTEM_DEF_LIN_INTERVAL_FRAME_MAP({{ interval.Id }}, {{ length(interval.Frames) }}, {{ interval.FrameDataSize }})
+	{% for frame in interval.Frames %}
+	SYSTEM_DEF_LIN_INTERVAL_FRAME({{ frame.Offset }}, {{ frame.BusName }}, {{ frame.Name }}, {{ frame.Id }}, {{ frame.ByteLength }})
 	{% endfor %}
 SYSTEM_DEF_LIN_INTERVAL_FRAME_MAP_END()
 {% endfor %}

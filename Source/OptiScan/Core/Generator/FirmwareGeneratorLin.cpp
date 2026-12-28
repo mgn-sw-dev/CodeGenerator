@@ -1,5 +1,6 @@
 #include <OptiScan/Core/Generator/FirmwareGeneratorLin.h>
 #include <OptiScan/Core/Generator/IntervalLayout.h>
+#include <OptiScan/Core/Generator/SystemGeneratorConstants.h>
 #include <OptiScan/Core/Generator/TemplateRenderer.h>
 
 using namespace OptiScan::Core::System;
@@ -14,9 +15,9 @@ namespace OptiScan::Core::Generator
 		for (const LinBus & bus : system._linBusses)
 		{
 			json busData;
-			busData["baudRate"] = bus._baudRate;
-			busData["hardware"] = bus.hardwareName();
-			busData["name"] = bus._name;
+			busData[SystemGeneratorConstants::BaudRate] = bus._baudRate;
+			busData[SystemGeneratorConstants::Hardware] = bus.hardwareName();
+			busData[SystemGeneratorConstants::Name] = bus._name;
 			result.push_back(busData);
 		}
 		return result;
@@ -29,21 +30,21 @@ namespace OptiScan::Core::Generator
 		{
 			const LinIntervalLayout layout(system, interval);
 			json intervalData;
-			intervalData["frameDataSize"] = layout._dataSize_byte;
-			intervalData["frames"] = json::array();
-			intervalData["frequency_Hz"] = TemplateRenderer::numberToString(interval._frequency_Hz);
-			intervalData["id"] = interval._id;
+			intervalData[SystemGeneratorConstants::FrameDataSize] = layout._dataSize_byte;
+			intervalData[SystemGeneratorConstants::Frames] = json::array();
+			intervalData[SystemGeneratorConstants::Frequency_Hz] = TemplateRenderer::numberToString(interval._frequency_Hz);
+			intervalData[SystemGeneratorConstants::Id] = interval._id;
 			for (const LinIntervalFrame & intervalFrame : layout._frames)
 			{
 				const LinBus & bus = system._linBusses.at(intervalFrame._busIndex);
 				const LinFrame & frame = bus._frames.at(intervalFrame._frameIndex);
 				json frameData;
-				frameData["busName"] = bus._name;
-				frameData["byteLength"] = frame._byteLength;
-				frameData["id"] = frame._id;
-				frameData["name"] = frame._name;
-				frameData["offset"] = intervalFrame._offset;
-				intervalData["frames"].push_back(frameData);
+				frameData[SystemGeneratorConstants::BusName] = bus._name;
+				frameData[SystemGeneratorConstants::ByteLength] = frame._byteLength;
+				frameData[SystemGeneratorConstants::Id] = frame._id;
+				frameData[SystemGeneratorConstants::Name] = frame._name;
+				frameData[SystemGeneratorConstants::Offset] = intervalFrame._offset;
+				intervalData[SystemGeneratorConstants::Frames].push_back(frameData);
 			}
 			result.push_back(intervalData);
 		}

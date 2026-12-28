@@ -64,6 +64,7 @@ set(OptiScanCore_SOURCES
     Generator/IntervalLayout.h
     Generator/SystemGenerator.cpp
     Generator/SystemGenerator.h
+    Generator/SystemGeneratorConstants.h
     Generator/TemplateRenderer.cpp
     Generator/TemplateRenderer.h
     Json/JsonFile.cpp

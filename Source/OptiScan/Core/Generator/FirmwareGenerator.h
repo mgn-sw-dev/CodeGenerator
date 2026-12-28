@@ -25,7 +25,7 @@ namespace OptiScan::Core::Generator
 
         /** Values of the templates. */
         static nlohmann::json createData(const System::GeneratorSystem & system, const Common::Date & date);
-        /** Sources of a coordinate without the internal gps, it is known to the firmware. */
+        /** Sources without the internal gps, it is known to the firmware. */
         static nlohmann::json createGpsSourceData(const std::vector<System::GpsSource> & gpsSources);
         /** Id and frequency. */
         static nlohmann::json createIntervalData(const System::TimedTraceInterval & interval);

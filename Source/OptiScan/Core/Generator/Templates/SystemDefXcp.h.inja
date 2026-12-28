@@ -7,9 +7,9 @@
 #ifndef SYSTEM_DEF_XCP_INTERVAL_LIST_END
 #	define SYSTEM_DEF_XCP_INTERVAL_LIST_END()
 #endif
-SYSTEM_DEF_XCP_INTERVAL_LIST({{ length(xcpIntervals) }})
-{% for interval in xcpIntervals %}
-	SYSTEM_DEF_XCP_INTERVAL({{ interval.id }}, {{ interval.frequency_Hz }})
+SYSTEM_DEF_XCP_INTERVAL_LIST({{ length(XcpIntervals) }})
+{% for interval in XcpIntervals %}
+	SYSTEM_DEF_XCP_INTERVAL({{ interval.Id }}, {{ interval.Frequency_Hz }})
 {% endfor %}
 SYSTEM_DEF_XCP_INTERVAL_LIST_END()
 #undef SYSTEM_DEF_XCP_INTERVAL_LIST
@@ -28,10 +28,10 @@ SYSTEM_DEF_XCP_INTERVAL_LIST_END()
 #ifndef SYSTEM_DEF_XCP_BUS_LIST_END
 #	define SYSTEM_DEF_XCP_BUS_LIST_END()
 #endif
-SYSTEM_DEF_XCP_BUS_LIST({{ length(xcpBusses) }})
-{% for bus in xcpBusses %}
-	SYSTEM_DEF_XCP_BUS({{ bus.name }}, {{ bus.hardware }}, {{ bus.baudRate }}, {{ bus.masterCanId }}, {{ bus.slaveCanId }}, {{ bus.usesSeedAndKey }})
-	SYSTEM_DEF_XCP_BUS_T_ARRAY({{ bus.name }}, {{ bus.t1_ms }}, {{ bus.t2_ms }}, {{ bus.t3_ms }}, {{ bus.t4_ms }}, {{ bus.t5_ms }}, {{ bus.t6_ms }}, {{ bus.t7_ms }})
+SYSTEM_DEF_XCP_BUS_LIST({{ length(XcpBusses) }})
+{% for bus in XcpBusses %}
+	SYSTEM_DEF_XCP_BUS({{ bus.Name }}, {{ bus.Hardware }}, {{ bus.BaudRate }}, {{ bus.MasterCanId }}, {{ bus.SlaveCanId }}, {{ bus.UsesSeedAndKey }})
+	SYSTEM_DEF_XCP_BUS_T_ARRAY({{ bus.Name }}, {{ bus.T1_ms }}, {{ bus.T2_ms }}, {{ bus.T3_ms }}, {{ bus.T4_ms }}, {{ bus.T5_ms }}, {{ bus.T6_ms }}, {{ bus.T7_ms }})
 {% endfor %}
 SYSTEM_DEF_XCP_BUS_LIST_END()
 #undef SYSTEM_DEF_XCP_BUS_LIST
@@ -60,14 +60,14 @@ SYSTEM_DEF_XCP_BUS_LIST_END()
 #ifndef SYSTEM_DEF_XCP_ODT_MAP_END
 #	define SYSTEM_DEF_XCP_ODT_MAP_END()
 #endif
-{% for bus in xcpBusses %}
-SYSTEM_DEF_XCP_ODT_MAP({{ bus.name }}, {{ length(bus.pollLists) }})
-	{% for pollList in bus.pollLists %}
-	SYSTEM_DEF_XCP_ODT_POLL_LIST({{ loop.index }}, {{ pollList.intervalTime_ms }}, {{ length(pollList.odts) }})
-		{% for odt in pollList.odts %}
-		SYSTEM_DEF_XCP_ODT({{ loop.index }}, {{ odt.ecuAddress }}, {{ odt.size }}, {{ length(odt.entries) }}, {{ odt.intervalIndex }}, {{ odt.intervalOffset }})
-			{% for entry in odt.entries %}
-			SYSTEM_DEF_XCP_ODT_ENTRY({{ loop.index }}, {{ entry.size }}, {{ entry.signalName }}, {{ entry.signalEcuAddress }}, {{ entry.signalOffset }})
+{% for bus in XcpBusses %}
+SYSTEM_DEF_XCP_ODT_MAP({{ bus.Name }}, {{ length(bus.PollLists) }})
+	{% for pollList in bus.PollLists %}
+	SYSTEM_DEF_XCP_ODT_POLL_LIST({{ loop.index }}, {{ pollList.IntervalTime_ms }}, {{ length(pollList.Odts) }})
+		{% for odt in pollList.Odts %}
+		SYSTEM_DEF_XCP_ODT({{ loop.index }}, {{ odt.EcuAddress }}, {{ odt.Size }}, {{ length(odt.Entries) }}, {{ odt.IntervalIndex }}, {{ odt.IntervalOffset }})
+			{% for entry in odt.Entries %}
+			SYSTEM_DEF_XCP_ODT_ENTRY({{ loop.index }}, {{ entry.Size }}, {{ entry.SignalName }}, {{ entry.SignalEcuAddress }}, {{ entry.SignalOffset }})
 			{% endfor %}
 		SYSTEM_DEF_XCP_ODT_END()
 		{% endfor %}
@@ -92,10 +92,10 @@ SYSTEM_DEF_XCP_ODT_MAP_END()
 #ifndef SYSTEM_DEF_XCP_INTERVAL_ODT_MAP_END
 #	define SYSTEM_DEF_XCP_INTERVAL_ODT_MAP_END()
 #endif
-{% for interval in xcpIntervals %}
-SYSTEM_DEF_XCP_INTERVAL_ODT_MAP({{ interval.id }}, {{ length(interval.odts) }}, {{ interval.odtDataSize }})
-	{% for odt in interval.odts %}
-	SYSTEM_DEF_XCP_INTERVAL_ODT({{ odt.offset }}, {{ odt.busName }}, {{ odt.ecuAddress }}, {{ odt.size }})
+{% for interval in XcpIntervals %}
+SYSTEM_DEF_XCP_INTERVAL_ODT_MAP({{ interval.Id }}, {{ length(interval.Odts) }}, {{ interval.OdtDataSize }})
+	{% for odt in interval.Odts %}
+	SYSTEM_DEF_XCP_INTERVAL_ODT({{ odt.Offset }}, {{ odt.BusName }}, {{ odt.EcuAddress }}, {{ odt.Size }})
 	{% endfor %}
 SYSTEM_DEF_XCP_INTERVAL_ODT_MAP_END()
 {% endfor %}

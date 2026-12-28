@@ -2,6 +2,7 @@
 #include <OptiScan/Core/Generator/FirmwareGeneratorCan.h>
 #include <OptiScan/Core/Generator/FirmwareGeneratorLin.h>
 #include <OptiScan/Core/Generator/FirmwareGeneratorXcp.h>
+#include <OptiScan/Core/Generator/SystemGeneratorConstants.h>
 #include <OptiScan/Core/Generator/TemplateRenderer.h>
 #include <OptiScan/Core/System/SystemConstants.h>
 
@@ -15,34 +16,33 @@ namespace OptiScan::Core::Generator
 	json FirmwareGenerator::createData(const GeneratorSystem & system, const Date & date)
 	{
 		json data;
-		data["canBusLoadInterval"] = FirmwareGenerator::createIntervalData(system._canBusLoadInterval);
-		data["canBusses"] = FirmwareGeneratorCan::createBusData(system);
-		data["canIntervals"] = FirmwareGeneratorCan::createIntervalData(system);
-		data["date"]["day"] = date._day;
-		data["date"]["month"] = date._month;
-		data["date"]["year"] = date._year;
-		data["debugInterval"] = FirmwareGenerator::createIntervalData(system._debugInterval);
-		data["dm1Interval"] = FirmwareGenerator::createIntervalData(system._dm1Interval);
-		data["gpsInterval"] = FirmwareGenerator::createIntervalData(system._gpsInterval);
-		data["gpsSources"]["altitude"] = FirmwareGenerator::createGpsSourceData(system._gpsSources._altitude);
-		data["gpsSources"]["latitude"] = FirmwareGenerator::createGpsSourceData(system._gpsSources._latitude);
-		data["gpsSources"]["longitude"] = FirmwareGenerator::createGpsSourceData(system._gpsSources._longitude);
-		data["hasCanBusLoadInterval"] = system._hasCanBusLoadInterval;
-		data["hasDm1Interval"] = system._hasDm1Interval;
-		data["hasGpsSources"] = system._hasGpsSources;
-		data["hasStandardTrace"] = system._standardTrace.has_value();
-		data["linBusses"] = FirmwareGeneratorLin::createBusData(system);
-		data["linIntervals"] = FirmwareGeneratorLin::createIntervalData(system);
+		data[SystemGeneratorConstants::CanBusLoadInterval] = FirmwareGenerator::createIntervalData(system._canBusLoadInterval);
+		data[SystemGeneratorConstants::CanBusses] = FirmwareGeneratorCan::createBusData(system);
+		data[SystemGeneratorConstants::CanIntervals] = FirmwareGeneratorCan::createIntervalData(system);
+		data[SystemGeneratorConstants::Date][SystemGeneratorConstants::Day] = date._day;
+		data[SystemGeneratorConstants::Date][SystemGeneratorConstants::Month] = date._month;
+		data[SystemGeneratorConstants::Date][SystemGeneratorConstants::Year] = date._year;
+		data[SystemGeneratorConstants::DebugInterval] = FirmwareGenerator::createIntervalData(system._debugInterval);
+		data[SystemGeneratorConstants::Dm1Interval] = FirmwareGenerator::createIntervalData(system._dm1Interval);
+		data[SystemGeneratorConstants::GpsInterval] = FirmwareGenerator::createIntervalData(system._gpsInterval);
+		data[SystemGeneratorConstants::GpsSources] = FirmwareGenerator::createGpsSourceData(system._gpsSources);
+		data[SystemGeneratorConstants::HasCanBusLoadInterval] = system._hasCanBusLoadInterval;
+		data[SystemGeneratorConstants::HasDm1Interval] = system._hasDm1Interval;
+		data[SystemGeneratorConstants::HasGpsSources] = system._hasGpsSources;
+		data[SystemGeneratorConstants::HasStandardTrace] = system._standardTrace.has_value();
+		data[SystemGeneratorConstants::LinBusses] = FirmwareGeneratorLin::createBusData(system);
+		data[SystemGeneratorConstants::LinIntervals] = FirmwareGeneratorLin::createIntervalData(system);
 		if (system._standardTrace.has_value())
 		{
-			data["standardTrace"]["interval"] = FirmwareGenerator::createIntervalData(system._standardTrace->_interval);
-			data["standardTrace"]["version"] = FirmwareGenerator::createVersionData(system._standardTrace->_version);
+			json & standardTrace = data[SystemGeneratorConstants::StandardTrace];
+			standardTrace[SystemGeneratorConstants::Interval] = FirmwareGenerator::createIntervalData(system._standardTrace->_interval);
+			standardTrace[SystemGeneratorConstants::Version] = FirmwareGenerator::createVersionData(system._standardTrace->_version);
 		}
-		data["systemName"] = system._projectInfo.systemNameWithGeneration();
-		data["traceFileName"] = system._projectInfo.systemNameWithGeneration() + "Trace";
-		data["version"] = FirmwareGenerator::createVersionData(system._projectInfo._systemVersion);
-		data["xcpBusses"] = FirmwareGeneratorXcp::createBusData(system);
-		data["xcpIntervals"] = FirmwareGeneratorXcp::createIntervalData(system);
+		data[SystemGeneratorConstants::SystemName] = system._projectInfo.systemNameWithGeneration();
+		data[SystemGeneratorConstants::TraceFileName] = system._projectInfo.systemNameWithGeneration() + "Trace";
+		data[SystemGeneratorConstants::Version] = FirmwareGenerator::createVersionData(system._projectInfo._systemVersion);
+		data[SystemGeneratorConstants::XcpBusses] = FirmwareGeneratorXcp::createBusData(system);
+		data[SystemGeneratorConstants::XcpIntervals] = FirmwareGeneratorXcp::createIntervalData(system);
 		return data;
 	}
 
@@ -54,8 +54,8 @@ namespace OptiScan::Core::Generator
 			if (gpsSource._id != SystemConstants::GpsSourceId::EstinoEdge)
 			{
 				json source;
-				source["id"] = gpsSource._id;
-				source["name"] = gpsSource._name;
+				source[SystemGeneratorConstants::Id] = gpsSource._id;
+				source[SystemGeneratorConstants::Name] = gpsSource._name;
 				result.push_back(source);
 			}
 		}
@@ -65,16 +65,16 @@ namespace OptiScan::Core::Generator
 	json FirmwareGenerator::createIntervalData(const TimedTraceInterval & interval)
 	{
 		json result;
-		result["frequency_Hz"] = TemplateRenderer::numberToString(interval._frequency_Hz);
-		result["id"] = interval._id;
+		result[SystemGeneratorConstants::Frequency_Hz] = TemplateRenderer::numberToString(interval._frequency_Hz);
+		result[SystemGeneratorConstants::Id] = interval._id;
 		return result;
 	}
 
 	json FirmwareGenerator::createVersionData(const Version & version)
 	{
 		json result;
-		result["major"] = version.getMajor();
-		result["minor"] = version.getMinor();
+		result[SystemGeneratorConstants::Major] = version.getMajor();
+		result[SystemGeneratorConstants::Minor] = version.getMinor();
 		return result;
 	}
 

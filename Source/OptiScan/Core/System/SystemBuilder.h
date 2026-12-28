@@ -34,17 +34,21 @@ namespace OptiScan::Core::System
         SystemBuilderVoiceToCan _voiceToCanBuilder;
         SystemBuilderXcp _xcpBuilder;
 
+        /** Adds the senders of @p messageSignals that are not in the gps sources yet.
+         *  @throw runtime_error if a sender provides the coordinate more than once. */
+        void addGpsSources(const std::string & busName, const std::vector<Config::CanMessageSignalMap> & messageSignals,
+            const std::string & coordinateName);
         /** Project info, the fixed intervals, gps sources and vin. */
         void buildGeneral(const Config::ConfigDatabase & configDatabase);
-        /** Builds the source lists of altitude, latitude and longitude. */
+        /** Internal gps and the senders of the gps messages in the config. The order in the
+         *  config sets the ids: by bus, then latitude, longitude and altitude. */
         void buildGpsSources(const Config::ConfigDatabase & configDatabase);
-        /** @throw runtime_error if a message provides @p coordinate more than once. */
-        static std::vector<GpsSource> buildGpsSourceList(const Config::ConfigDatabase & configDatabase,
-            std::vector<Config::CanMessageSignalMap> Config::CanGpsSignalObject::* coordinate,
-            const std::string & coordinateName);
         /** Can (including xcp and VoiceToCan) and lin busses are numbered independently.
          *  @throw runtime_error listing every hardware id used by more than one bus. */
         static void checkHardwareIds(const Config::ConfigDatabase & configDatabase);
+        /** Bus name and the sender at the end of the message name: BbIntCan and VP_TCC result in
+         *  BbIntCanTcc. A message name without underscore is used completely. */
+        static std::string gpsSourceName(const std::string & busName, const std::string & messageName);
         /** " name (id)" per source. */
         static std::string gpsSourcesToString(const std::vector<GpsSource> & gpsSources);
         /** Logs the content of @ref _system as info. */
