@@ -51,7 +51,7 @@ namespace OptiScan::Core::Config
         /** Required properties: Busses.
          *  Optional properties: StandardTrace, FrequencyMax_Hz, SelectionTable, XcpFrequencyMax_Hz, XcpSelectionTable.*/
         void parseCanObject(ConfigDatabase & configDatabase);
-    	/** Required properties: Bus, DbcName, MessageId, SignalName.*/
+    	/** Required properties: Bus, DbcName, SignalName and either MessageId or MessageName. */
     	static void parseCanSignals(const nlohmann::json & signalsElement, CanTriggerSignal & canTriggerSignal);
     	/** Required properties: BudRate, HardwareId, Name
     	 *  Optional properties: Termination, Transmitting. */
@@ -76,14 +76,19 @@ namespace OptiScan::Core::Config
     	/** Required properties: DbcNames
     	 *  Optional properties: HandledMessages. */
     	static void parseStandardCanBusFields(const nlohmann::json & busElement, CanBusObject & canBusObject);
-    	/** Required properties: Frequency_Hz, PrefetchTime_s, RecordTime_s, Version, Trigger. */
-    	static void parseStandardTrace(const nlohmann::json & busElement, StandardTrace & standardTrace);
+    	/** Required properties: Busses, Frequency_Hz, PrefetchTime_s, RecordTime_s, Version, Trigger.
+    	 *  @throw runtime_error if the time window exceeds @ref StandardTrace::TimeWindowMax_s. */
+    	void parseStandardTrace(const nlohmann::json & busElement, StandardTrace & standardTrace) const;
     	/** Required properties: selected by trigger type
     	 * Optional properties: Signals
     	 * @throw runtime_error if trigger is invalid. */
     	static void parseTrigger(const nlohmann::json & triggerElement, Trigger & trigger);
+    	/** @throw runtime_error if @p variant is neither V1 nor V2. */
+    	static VoiceToCanVariant parseVoiceToCanVariant(const std::string & variant);
         /** */
         void reset();
+        /** Name of a can bus referenced in the config with the suffix of the bus names. */
+        static std::string toCanBusName(const std::string & busReference);
         /** */
         void validateAgainstSchema() const;
         /** A dbc, a2l or ldf may only be assigned to one bus, otherwise the bus of a

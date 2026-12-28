@@ -1,0 +1,46 @@
+#pragma once
+
+#include <OptiScan/Core/Common/Version.h>
+#include <OptiScan/Core/Config/ConfigDatabaseTrigger.h>
+#include <OptiScan/Core/System/TraceInterval.h>
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+namespace OptiScan::Core::System
+{
+
+    /** Can bus recorded by the standard trace. */
+    struct StandardTraceBus
+    {
+        /** Index in @ref GeneratorSystem::_canBusses. */
+        size_t _busIndex = 0;
+        /** Sum over all cyclic messages of the bus, event messages are not included. */
+        uint32_t _expectedMessagesPerSecond = 0;
+    };
+
+    /** Standard trace: all messages of some can busses, saved around a trigger. */
+    class StandardTraceSetup
+    {
+    public:
+        std::vector<StandardTraceBus> _busses;
+        TimedTraceInterval _interval;
+        /** Time recorded before the trigger. */
+        uint8_t _prefetchTime_s;
+        /** Time recorded after the trigger, called fetch time in the firmware. */
+        uint8_t _recordTime_s;
+        std::vector<Config::Trigger> _triggers;
+        Common::Version _version;
+
+        StandardTraceSetup();
+        /** Size of the core 0 buffer that holds prefetch and record time of all busses. */
+        uint64_t core0BufferSize_byte() const;
+        /** Sum over all busses. */
+        uint64_t expectedMessagesPerSecond() const;
+        /** Number of entries (not bytes) of the shared buffer between can core and core 0. */
+        uint64_t sharedCapacity() const;
+        /** Size of the shared buffer. */
+        uint64_t sharedSize_byte() const;
+    };
+
+}

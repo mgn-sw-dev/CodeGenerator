@@ -6,7 +6,10 @@
 #include <OptiScan/Core/Database/SelectedSignal.h>
 #include <OptiScan/Core/Database/XcpDatabase.h>
 #include <OptiScan/Parser/A2l/Mcd/McdMeasurement.h>
+#include <cstddef>
 #include <cstdint>
+#include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -16,28 +19,21 @@ namespace OptiScan::Core::Database
     /** Differences of one other dbc of the bus against the used dbc. */
     struct DbcDifference
     {
-        /** One entry per differing property: "<property>: <used value> / <other value>". */
+        /** One entry per difference, e.g. "length [byte]: <used value> / <other value>". */
         std::vector<std::string> _differences;
         /** Name of the other dbc. */
         std::string _vmmName;
     };
 
-    /** A selected can signal that another dbc of the bus defines differently or not at all. */
-    struct SignalDeviation
-    {
-        std::vector<DbcDifference> _dbcDifferences;
-        std::string _signalName;
-    };
-
-    /** A message of selected can signals that another dbc of the bus defines differently. */
+    /** A message of selected can signals that another dbc of the bus defines differently
+     *  without affecting the decoding of the selected signals: other name or length,
+     *  other ranges, other unselected signals, or the same name with another id.
+     *  Logged as warning. */
     struct MessageDeviation
     {
         std::string _busName;
-        /** Differences of id and length per other dbc. */
         std::vector<DbcDifference> _dbcDifferences;
         std::string _messageName;
-        /** Only selected signals with differences. */
-        std::vector<SignalDeviation> _signalDeviations;
         /** Dbc the message and its signals are taken from, as given by the signal list. */
         std::string _vmmName;
     };
@@ -68,12 +64,22 @@ namespace OptiScan::Core::Database
         std::vector<UnusedVmm> _unusedVmms;
 
         VmmSignalCheck();
-        /** For every message of the found can signals: compares the message and its
-         *  selected signals with every other dbc of the bus that contains a message
-         *  with the same name. Only messages with differences are kept.
+        /** For every message of the found can signals: compares it with the messages of
+         *  the same id in every other dbc of the bus, because on the bus only the id
+         *  identifies a message.
+         *  A selected signal that is missing in such a message or defined differently
+         *  (position, coding, scaling, unit) is moved from @ref _foundSignals to
+         *  @ref _missingSignals, with @p acceptDbcDeviations it is kept as defined in its
+         *  dbc and the difference is a warning. All other differences, also a message of
+         *  the same name with another id, are kept in @ref _messageDeviations.
          *  Requires @ref checkCanSignals. */
         void checkCanMessageDeviations(const std::vector<Config::CanBusObject> & canBusses,
-            const std::vector<CanDatabase> & canDatabases);
+            const std::vector<CanDatabase> & canDatabases, bool acceptDbcDeviations);
+        /** Moves selected can signals of the same bus and message id whose bits overlap,
+         *  as defined in their own dbc, from @ref _foundSignals to @ref _missingSignals.
+         *  Multiplexed signals with different switch values may overlap.
+         *  Requires @ref checkCanSignals. */
+        void checkCanSignalOverlaps(const std::vector<CanDatabase> & canDatabases);
         /** Looks up message and signal in the dbc. */
         void checkCanSignals(const std::vector<SelectedSignal> & selectedSignals, const std::vector<CanDatabase> & canDatabases);
         /** Looks up frame and signal in the ldf. */
@@ -86,6 +92,8 @@ namespace OptiScan::Core::Database
         void checkXcpSignals(const std::vector<SelectedSignal> & selectedSignals, const std::vector<XcpDatabase> & xcpDatabases);
         /** */
         void clear();
+        /** Number of elements of a one dimensional array measurement, 0 if it is no such array. */
+        static uint32_t arraySize(const Parser::A2l::Mcd::McdMeasurement & measurement);
         /** @return the database named @p vmmName or nullptr. */
         template<typename TDatabase>
         static const TDatabase * findDatabase(const std::vector<TDatabase> & databases, const std::string & vmmName);
@@ -95,6 +103,9 @@ namespace OptiScan::Core::Database
         static const Parser::Dbc::DbcSignal * findSignal(const Parser::Dbc::DbcMessage & message, const std::string & signalName);
         /** */
         bool hasMissingSignals() const;
+        /** Splits "name[3]" into "name" and 3.
+         *  @return false if @p signalName is no array access. */
+        static bool toArrayAccess(const std::string & signalName, std::string & arrayName, uint32_t & index);
 
     private:
         /** Adds @p signal to the found signals if @p reason is empty, otherwise to the missing ones. */
@@ -103,21 +114,28 @@ namespace OptiScan::Core::Database
         template<typename TValue>
         static void addDifference(std::vector<std::string> & differences, const std::string & property,
             const TValue & usedValue, const TValue & otherValue);
-        /** Number of elements of a one dimensional array measurement, 0 if it is no such array. */
-        static uint32_t arraySize(const Parser::A2l::Mcd::McdMeasurement & measurement);
-        /** Compares id and length. */
+        /** Compares name, length, the ranges of the signals in @p selectedSignalNames and
+         *  all other signals completely.
+         *  The ids are equal. */
         static std::vector<std::string> compareMessages(const Parser::Dbc::DbcMessage & usedMessage,
-            const Parser::Dbc::DbcMessage & otherMessage);
-        /** Compares position and the meta data needed to decode the signal. */
-        static std::vector<std::string> compareSignals(const Parser::Dbc::DbcSignal & usedSignal,
+            const Parser::Dbc::DbcMessage & otherMessage, const std::set<std::string> & selectedSignalNames);
+        /** Compares position and the meta data needed to decode the signal, without the range. */
+        static std::vector<std::string> compareSignalCodings(const Parser::Dbc::DbcSignal & usedSignal,
+            const Parser::Dbc::DbcSignal & otherSignal);
+        /** Compares minimum and maximum. They do not affect the decoding, a range of [0|0]
+         *  usually means that no range is given. */
+        static std::vector<std::string> compareSignalRanges(const Parser::Dbc::DbcSignal & usedSignal,
             const Parser::Dbc::DbcSignal & otherSignal);
         /** Hex id, extended ids marked with "x", e.g. "0x18FEF100x". */
         static std::string idToString(const Parser::Dbc::DbcMessage & message);
+        /** Moves the signals of @ref _foundSignals with an index in @p signalErrors to
+         *  @ref _missingSignals, the reason is @p reasonPrefix and the errors. */
+        void moveToMissingSignals(const std::map<size_t, std::vector<std::string>> & signalErrors,
+            const std::string & reasonPrefix);
         /** Multiplexor role and switch value, e.g. "multiplexed 3". */
         static std::string multiplexingToString(const Parser::Dbc::DbcSignal & signal);
-        /** Splits "name[3]" into "name" and 3.
-         *  @return false if @p signalName is no array access. */
-        static bool toArrayAccess(const std::string & signalName, std::string & arrayName, uint32_t & index);
+        /** Bit positions of @p signal in the message, in dbc numbering. */
+        static std::set<uint32_t> occupiedBits(const Parser::Dbc::DbcSignal & signal);
     };
 
 }

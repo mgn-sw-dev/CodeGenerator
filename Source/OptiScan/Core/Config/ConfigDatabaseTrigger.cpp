@@ -30,7 +30,6 @@ namespace OptiScan::Core::Config
 			result = this->_bus.size() > 0 &&
 					this->_messageId > 0 &&
 					this->_triggerValue > 0 &&
-					this->_triggerValueOffset > 0 &&
 					this->_triggerValueSize > 0;
 			break;
 		case TriggerType::Unknown:
@@ -48,7 +47,7 @@ namespace OptiScan::Core::Config
 	void Trigger::setTriggerType(const std::string & typeString)
 	{
 		TriggerType type;
-		if (typeString == "VoiceToCanButton")
+		if (typeString == "Voice2CanButton")
 		{
 			type = TriggerType::VoiceToCanButton;
 		}

@@ -176,6 +176,11 @@ namespace OptiScan::Core::Config
 			SystemConfig::parseStandardCanBusFields(busElement, canBusObject);
 			break;
 		case CanBusType::VoiceToCan:
+			if (busElement.contains(SystemConfigConstants::Variant))
+			{
+				canBusObject._voiceToCanVariant = SystemConfig::parseVoiceToCanVariant(
+					busElement.at(SystemConfigConstants::Variant).get<string>());
+			}
 			canBusObject._voiceToCanVersion = Version::fromString(busElement.at(SystemConfigConstants::Version).get<string>());
 			break;
 		case CanBusType::Xcp:
@@ -211,11 +216,6 @@ namespace OptiScan::Core::Config
 		{
 			configDatabase._canObject->_standardTrace.emplace();
 			this->parseStandardTrace(canObject.at(SystemConfigConstants::StandardTrace), *configDatabase._canObject->_standardTrace);
-			this->log("\t- Standard Trace:"
-				"\n\t\t- Busses: " + to_string(configDatabase._canObject->_standardTrace->_busses.size())
-				+"\n\t\t- PrefetchTime: " + to_string(configDatabase._canObject->_standardTrace->_prefetchTime_s)
-				+"\n\t\t- RecordTime: " + to_string(configDatabase._canObject->_standardTrace->_recordTime_s)
-				+"\n\t\t- Trigger: " + to_string(configDatabase._canObject->_standardTrace->_triggers.size()));
 		}
 		SystemConfig::parseOptionalValue<double>(canObject, SystemConfigConstants::FrequencyMax_Hz, configDatabase._canObject->_frequencyMax_Hz);
 		SystemConfig::parseOptionalValue<string>(canObject, SystemConfigConstants::SelectionTable, configDatabase._canObject->_selectionTable);
@@ -242,9 +242,17 @@ namespace OptiScan::Core::Config
 
 	void SystemConfig::parseCanSignals(const json & signalsElement, CanTriggerSignal & canTriggerSignal)
 	{
-		canTriggerSignal._bus = signalsElement.at(SystemConfigConstants::Bus).get<string>();
+		canTriggerSignal._bus = SystemConfig::toCanBusName(signalsElement.at(SystemConfigConstants::Bus).get<string>());
 		canTriggerSignal._dbcName = signalsElement.at(SystemConfigConstants::DbcName).get<string>();
-		canTriggerSignal._messageId = SystemConfig::parseHexStringAsUInt32(signalsElement.at(SystemConfigConstants::MessageId).get<string>());
+		if (signalsElement.contains(SystemConfigConstants::MessageId))
+		{
+			canTriggerSignal._messageId = SystemConfig::parseHexStringAsUInt32(
+				signalsElement.at(SystemConfigConstants::MessageId).get<string>());
+		}
+		else
+		{
+			canTriggerSignal._messageName = signalsElement.at(SystemConfigConstants::MessageName).get<string>();
+		}
 		canTriggerSignal._signalName = signalsElement.at(SystemConfigConstants::SignalName).get<string>();
 	}
 
@@ -253,7 +261,7 @@ namespace OptiScan::Core::Config
 		canBusObject._baudRate = busElement.at(SystemConfigConstants::BaudRate).get<uint32_t>();
 		canBusObject._hardwareId = busElement.at(SystemConfigConstants::Hardware).get<uint8_t>();
 		canBusObject._name = busElement.at(SystemConfigConstants::Id).get<string>();
-		canBusObject.setIdSuffix("Can");
+		canBusObject.setIdSuffix(SystemConfigConstants::Can);
 		SystemConfig::parseOptionalValue<bool>(busElement, SystemConfigConstants::Termination, canBusObject._termination);
 		SystemConfig::parseOptionalValue<bool>(busElement, SystemConfigConstants::Transmitting, canBusObject._transmitting);
 	}
@@ -332,14 +340,35 @@ namespace OptiScan::Core::Config
 		}
 	}
 
-	void SystemConfig::parseStandardTrace(const json & busElement, StandardTrace & standardTrace)
+	void SystemConfig::parseStandardTrace(const json & busElement, StandardTrace & standardTrace) const
 	{
 		SystemConfig::parseArrayAs<string>(busElement.at(SystemConfigConstants::Busses), standardTrace._busses);
-		standardTrace._frequency_Hz = busElement.at(SystemConfigConstants::Frequency_Hz).get<double>();
-		standardTrace._prefetchTime_s = busElement.at(SystemConfigConstants::PrefetchTime_s).get<uint8_t>();
-		standardTrace._recordTime_s = busElement.at(SystemConfigConstants::RecordTime_s).get<uint8_t>();
+		for (string & busName : standardTrace._busses)
+		{
+			busName = SystemConfig::toCanBusName(busName);
+		}
+		// Checked before the times are narrowed to uint8_t.
+		uint64_t prefetchTime_s = busElement.at(SystemConfigConstants::PrefetchTime_s).get<uint64_t>();
+		uint64_t recordTime_s = busElement.at(SystemConfigConstants::RecordTime_s).get<uint64_t>();
+		if (prefetchTime_s > UINT8_MAX)
+		{
+			prefetchTime_s = UINT8_MAX;
+			this->logInfo("StandardTrace: Prefetch time bigger then UInt8 max. Is cast to UInt8 max.");
+		}
+		if (recordTime_s > UINT8_MAX)
+		{
+			recordTime_s = UINT8_MAX;
+			this->logInfo("StandardTrace: Record time bigger then UInt8 max. Is cast to UInt8 max.");
+		}
+		standardTrace._prefetchTime_s = static_cast<uint8_t>(prefetchTime_s);
+		standardTrace._recordTime_s = static_cast<uint8_t>(recordTime_s);
 		standardTrace._version = Version::fromString(busElement.at(SystemConfigConstants::Version).get<string>());
 		SystemConfig::parseArrayWith(busElement.at(SystemConfigConstants::Trigger), standardTrace._triggers, &SystemConfig::parseTrigger);
+		this->log("\t- Standard Trace:"
+				"\n\t\t- Busses: " + to_string(standardTrace._busses.size())
+				+"\n\t\t- PrefetchTime: " + to_string(standardTrace._prefetchTime_s)
+				+"\n\t\t- RecordTime: " + to_string(standardTrace._recordTime_s)
+				+"\n\t\t- Trigger: " + to_string(standardTrace._triggers.size()));
 	}
 
 	void SystemConfig::parseTrigger(const json & triggerElement, Trigger & trigger)
@@ -354,14 +383,14 @@ namespace OptiScan::Core::Config
 		{
 		case TriggerType::MessageIdPrefixPartialMatch:
 			{
-				trigger._bus = triggerElement.at(SystemConfigConstants::Bus).get<string>();
+				trigger._bus = SystemConfig::toCanBusName(triggerElement.at(SystemConfigConstants::Bus).get<string>());
 				trigger._messageId = SystemConfig::parseHexStringAsUInt32(triggerElement.at(SystemConfigConstants::MessageIdMask).get<string>());
 			}
 			break;
 		case TriggerType::MessagePayloadPartialMatch:
 		case TriggerType::MessageDtcRotmeldungMatch:
 			{
-				trigger._bus = triggerElement.at(SystemConfigConstants::Bus).get<string>();
+				trigger._bus = SystemConfig::toCanBusName(triggerElement.at(SystemConfigConstants::Bus).get<string>());
 				trigger._messageId = SystemConfig::parseHexStringAsUInt32(triggerElement.at(SystemConfigConstants::MessageIdMask).get<string>());
 				trigger._triggerValue = SystemConfig::parseHexStringAsUInt32(triggerElement.at(SystemConfigConstants::TriggerValue).get<string>());
 				trigger._triggerValueOffset = triggerElement.at(SystemConfigConstants::TriggerValueOffset).get<uint32_t>();
@@ -379,6 +408,20 @@ namespace OptiScan::Core::Config
 		}
 	}
 
+	VoiceToCanVariant SystemConfig::parseVoiceToCanVariant(const string & variant)
+	{
+		VoiceToCanVariant result = VoiceToCanVariant::V2;
+		if (variant == "V1")
+		{
+			result = VoiceToCanVariant::V1;
+		}
+		else if (variant != "V2")
+		{
+			throw runtime_error("SystemConfig::parseVoiceToCanVariant: unknown variant " + variant + ", expected V1 or V2");
+		}
+		return result;
+	}
+
 	void SystemConfig::reset()
 	{
 		this->_jsonRootObject = json();
@@ -387,6 +430,14 @@ namespace OptiScan::Core::Config
 	void SystemConfig::setLogHandler(LogHandler * logHandler)
 	{
 		this->_logHandler = logHandler;
+	}
+
+	string SystemConfig::toCanBusName(const string & busReference)
+	{
+		CanBusObject canBusObject;
+		canBusObject._name = busReference;
+		canBusObject.setIdSuffix(SystemConfigConstants::Can);
+		return canBusObject._name;
 	}
 
 	void SystemConfig::validateAgainstSchema() const

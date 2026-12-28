@@ -54,6 +54,7 @@ namespace OptiScan::Core::Config
         static inline const std::string TriggerValue = "TriggerValue";
         static inline const std::string TriggerValueOffset = "TriggerValueOffset";
         static inline const std::string TriggerValueSize = "TriggerValueSize";
+        static inline const std::string Variant = "Variant";
         static inline const std::string Version = "Version";
         static inline const std::string Vin = "Vin";
         static inline const std::string Type = "Type";

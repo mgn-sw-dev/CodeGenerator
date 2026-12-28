@@ -62,24 +62,28 @@ namespace OptiScan::Core::Database
 		return result;
 	}
 
-	void VmmSignalCheck::checkCanMessageDeviations(const vector<CanBusObject> & canBusses, const vector<CanDatabase> & canDatabases)
+	void VmmSignalCheck::checkCanMessageDeviations(const vector<CanBusObject> & canBusses, const vector<CanDatabase> & canDatabases,
+		bool acceptDbcDeviations)
 	{
-		// (bus name, message name, used dbc) -> selected signals of that message
-		map<tuple<string, string, string>, set<string>> signalsByMessage;
-		for (const SelectedSignal & signal : this->_foundSignals)
+		// (bus name, used dbc, message name) -> indices of the selected signals in _foundSignals
+		map<tuple<string, string, string>, vector<size_t>> signalsByMessage;
+		for (size_t index = 0; index < this->_foundSignals.size(); index++)
 		{
+			const SelectedSignal & signal = this->_foundSignals[index];
 			if (signal._signalType == SelectedSignalType::Can)
 			{
-				signalsByMessage[make_tuple(signal._busName, signal._frameName, signal._vmmName)].insert(signal._signalName);
+				signalsByMessage[make_tuple(signal._busName, signal._vmmName, signal._frameName)].push_back(index);
 			}
 		}
 
-		for (const auto & [messageKey, signalNames] : signalsByMessage)
+		// index in _foundSignals -> reasons why the signal cannot be taken
+		map<size_t, vector<string>> signalErrors;
+		for (const auto & [messageKey, signalIndices] : signalsByMessage)
 		{
 			MessageDeviation deviation;
 			deviation._busName = get<0>(messageKey);
-			deviation._messageName = get<1>(messageKey);
-			deviation._vmmName = get<2>(messageKey);
+			deviation._vmmName = get<1>(messageKey);
+			deviation._messageName = get<2>(messageKey);
 
 			const CanBusObject * canBus = nullptr;
 			for (auto it = canBusses.cbegin(); canBus == nullptr && it != canBusses.cend(); it++)
@@ -95,9 +99,12 @@ namespace OptiScan::Core::Database
 			{
 				usedMessage = VmmSignalCheck::findMessage(*usedDatabase, deviation._messageName);
 			}
+			set<string> selectedSignalNames;
+			for (size_t signalIndex : signalIndices)
+			{
+				selectedSignalNames.insert(this->_foundSignals[signalIndex]._signalName);
+			}
 
-			// Every other dbc of the bus that contains a message with the same name
-			vector<pair<string, const DbcMessage *>> otherMessages;
 			if (canBus != nullptr && usedMessage != nullptr)
 			{
 				for (const string & dbcName : canBus->_dbcNames)
@@ -105,63 +112,142 @@ namespace OptiScan::Core::Database
 					const CanDatabase * otherDatabase = VmmSignalCheck::findDatabase(canDatabases, dbcName);
 					if (dbcName != deviation._vmmName && otherDatabase != nullptr)
 					{
-						const DbcMessage * otherMessage = VmmSignalCheck::findMessage(*otherDatabase, deviation._messageName);
-						if (otherMessage != nullptr)
+						DbcDifference difference;
+						difference._vmmName = dbcName;
+						for (const DbcMessage & otherMessage : otherDatabase->_dbcDatabase._messages)
 						{
-							otherMessages.emplace_back(dbcName, otherMessage);
+							if (otherMessage._id == usedMessage->_id)
+							{
+								const vector<string> messageDifferences = VmmSignalCheck::compareMessages(*usedMessage,
+									otherMessage, selectedSignalNames);
+								difference._differences.insert(difference._differences.end(), messageDifferences.cbegin(),
+									messageDifferences.cend());
+								const string otherLocation = dbcName + ", message " + otherMessage._name + " ("
+									+ VmmSignalCheck::idToString(otherMessage) + ")";
+								for (size_t signalIndex : signalIndices)
+								{
+									const string & signalName = this->_foundSignals[signalIndex]._signalName;
+									const DbcSignal * usedSignal = VmmSignalCheck::findSignal(*usedMessage, signalName);
+									const DbcSignal * otherSignal = VmmSignalCheck::findSignal(otherMessage, signalName);
+									string problem;
+									if (otherSignal == nullptr)
+									{
+										problem = "not in " + otherLocation;
+									}
+									else if (usedSignal != nullptr)
+									{
+										string signalDifferences;
+										const vector<string> codingDifferences = VmmSignalCheck::compareSignalCodings(*usedSignal,
+											*otherSignal);
+										for (const string & signalDifference : codingDifferences)
+										{
+											if (!signalDifferences.empty())
+											{
+												signalDifferences += "; ";
+											}
+											signalDifferences += signalDifference;
+										}
+										if (!signalDifferences.empty())
+										{
+											problem = "defined differently in " + otherLocation + ": " + signalDifferences;
+										}
+									}
+									if (!problem.empty())
+									{
+										if (acceptDbcDeviations)
+										{
+											difference._differences.push_back("selected signal " + signalName + ": " + problem
+												+ ", taken as defined in the signal list");
+										}
+										else
+										{
+											signalErrors[signalIndex].push_back("signal " + problem);
+										}
+									}
+								}
+							}
+							else if (otherMessage._name == usedMessage->_name)
+							{
+								difference._differences.push_back("message of the same name with other id "
+									+ VmmSignalCheck::idToString(otherMessage) + " instead of "
+									+ VmmSignalCheck::idToString(*usedMessage));
+							}
+						}
+						if (!difference._differences.empty())
+						{
+							deviation._dbcDifferences.push_back(difference);
 						}
 					}
 				}
 			}
-
-			for (const auto & [otherName, otherMessage] : otherMessages)
-			{
-				DbcDifference difference;
-				difference._vmmName = otherName;
-				difference._differences = VmmSignalCheck::compareMessages(*usedMessage, *otherMessage);
-				if (!difference._differences.empty())
-				{
-					deviation._dbcDifferences.push_back(difference);
-				}
-			}
-			for (const string & signalName : signalNames)
-			{
-				SignalDeviation signalDeviation;
-				signalDeviation._signalName = signalName;
-				const DbcSignal * usedSignal = nullptr;
-				if (usedMessage != nullptr)
-				{
-					usedSignal = VmmSignalCheck::findSignal(*usedMessage, signalName);
-				}
-				for (const auto & [otherName, otherMessage] : otherMessages)
-				{
-					DbcDifference difference;
-					difference._vmmName = otherName;
-					const DbcSignal * otherSignal = VmmSignalCheck::findSignal(*otherMessage, signalName);
-					if (otherSignal == nullptr)
-					{
-						difference._differences.push_back("signal not in message");
-					}
-					else if (usedSignal != nullptr)
-					{
-						difference._differences = VmmSignalCheck::compareSignals(*usedSignal, *otherSignal);
-					}
-					if (!difference._differences.empty())
-					{
-						signalDeviation._dbcDifferences.push_back(difference);
-					}
-				}
-				if (!signalDeviation._dbcDifferences.empty())
-				{
-					deviation._signalDeviations.push_back(signalDeviation);
-				}
-			}
-
-			if (!deviation._dbcDifferences.empty() || !deviation._signalDeviations.empty())
+			if (!deviation._dbcDifferences.empty())
 			{
 				this->_messageDeviations.push_back(deviation);
 			}
 		}
+
+		this->moveToMissingSignals(signalErrors, "Message with the same id in other dbc of the bus: ");
+	}
+
+	void VmmSignalCheck::checkCanSignalOverlaps(const vector<CanDatabase> & canDatabases)
+	{
+		// (bus name, dbc message id) -> found can signals with their dbc definition
+		map<pair<string, uint32_t>, vector<pair<size_t, const DbcSignal *>>> signalsById;
+		for (size_t index = 0; index < this->_foundSignals.size(); index++)
+		{
+			const SelectedSignal & signal = this->_foundSignals[index];
+			const CanDatabase * canDatabase = nullptr;
+			if (signal._signalType == SelectedSignalType::Can)
+			{
+				canDatabase = VmmSignalCheck::findDatabase(canDatabases, signal._vmmName);
+			}
+			const DbcMessage * message = nullptr;
+			if (canDatabase != nullptr)
+			{
+				message = VmmSignalCheck::findMessage(*canDatabase, signal._frameName);
+			}
+			if (message != nullptr)
+			{
+				const DbcSignal * dbcSignal = VmmSignalCheck::findSignal(*message, signal._signalName);
+				if (dbcSignal != nullptr)
+				{
+					signalsById[make_pair(signal._busName, message->_id)].emplace_back(index, dbcSignal);
+				}
+			}
+		}
+
+		map<size_t, vector<string>> signalErrors;
+		for (const auto & [messageKey, signals] : signalsById)
+		{
+			for (size_t first = 0; first < signals.size(); first++)
+			{
+				const set<uint32_t> firstBits = VmmSignalCheck::occupiedBits(*signals[first].second);
+				for (size_t second = first + 1; second < signals.size(); second++)
+				{
+					const DbcSignal & firstSignal = *signals[first].second;
+					const DbcSignal & secondSignal = *signals[second].second;
+					// Multiplexed signals with different switch values never occur at the same time.
+					const bool areExclusive = firstSignal._multiplexorIndicators.testFlag(DbcMultiplexorIndicator::MultiplexedSignal)
+						&& secondSignal._multiplexorIndicators.testFlag(DbcMultiplexorIndicator::MultiplexedSignal)
+						&& firstSignal._multiplexorSwitchValue != secondSignal._multiplexorSwitchValue;
+					const set<uint32_t> secondBits = VmmSignalCheck::occupiedBits(secondSignal);
+					const bool overlaps = any_of(secondBits.cbegin(), secondBits.cend(), [&firstBits](uint32_t bit)
+					{
+						return firstBits.count(bit) > 0;
+					});
+					if (overlaps && !areExclusive)
+					{
+						const SelectedSignal & firstSelected = this->_foundSignals[signals[first].first];
+						const SelectedSignal & secondSelected = this->_foundSignals[signals[second].first];
+						signalErrors[signals[first].first].push_back("bits overlap with selected signal "
+							+ secondSelected._signalName + " (" + secondSelected._vmmName + ", message " + secondSelected._frameName + ")");
+						signalErrors[signals[second].first].push_back("bits overlap with selected signal "
+							+ firstSelected._signalName + " (" + firstSelected._vmmName + ", message " + firstSelected._frameName + ")");
+					}
+				}
+			}
+		}
+		this->moveToMissingSignals(signalErrors, "Selected signals in the same message id: ");
 	}
 
 	void VmmSignalCheck::checkCanSignals(const vector<SelectedSignal> & selectedSignals, const vector<CanDatabase> & canDatabases)
@@ -343,15 +429,52 @@ namespace OptiScan::Core::Database
 		this->_unusedVmms.clear();
 	}
 
-	vector<string> VmmSignalCheck::compareMessages(const DbcMessage & usedMessage, const DbcMessage & otherMessage)
+	vector<string> VmmSignalCheck::compareMessages(const DbcMessage & usedMessage, const DbcMessage & otherMessage,
+		const set<string> & selectedSignalNames)
 	{
 		vector<string> result;
-		VmmSignalCheck::addDifference(result, "id", VmmSignalCheck::idToString(usedMessage), VmmSignalCheck::idToString(otherMessage));
+		VmmSignalCheck::addDifference(result, "message name", usedMessage._name, otherMessage._name);
 		VmmSignalCheck::addDifference(result, "length [byte]", usedMessage._size_byte, otherMessage._size_byte);
+		for (const DbcSignal & usedSignal : usedMessage._signals)
+		{
+			const DbcSignal * otherSignal = VmmSignalCheck::findSignal(otherMessage, usedSignal._name);
+			if (selectedSignalNames.count(usedSignal._name) > 0)
+			{
+				// Missing selected signals and other codings are errors, checked by the caller.
+				if (otherSignal != nullptr)
+				{
+					for (const string & difference : VmmSignalCheck::compareSignalRanges(usedSignal, *otherSignal))
+					{
+						result.push_back("selected signal " + usedSignal._name + ": " + difference);
+					}
+				}
+			}
+			else if (otherSignal == nullptr)
+			{
+				result.push_back("unselected signal " + usedSignal._name + ": not in other dbc");
+			}
+			else
+			{
+				vector<string> differences = VmmSignalCheck::compareSignalCodings(usedSignal, *otherSignal);
+				const vector<string> rangeDifferences = VmmSignalCheck::compareSignalRanges(usedSignal, *otherSignal);
+				differences.insert(differences.end(), rangeDifferences.cbegin(), rangeDifferences.cend());
+				for (const string & difference : differences)
+				{
+					result.push_back("unselected signal " + usedSignal._name + ": " + difference);
+				}
+			}
+		}
+		for (const DbcSignal & otherSignal : otherMessage._signals)
+		{
+			if (VmmSignalCheck::findSignal(usedMessage, otherSignal._name) == nullptr)
+			{
+				result.push_back("signal " + otherSignal._name + ": only in other dbc");
+			}
+		}
 		return result;
 	}
 
-	vector<string> VmmSignalCheck::compareSignals(const DbcSignal & usedSignal, const DbcSignal & otherSignal)
+	vector<string> VmmSignalCheck::compareSignalCodings(const DbcSignal & usedSignal, const DbcSignal & otherSignal)
 	{
 		vector<string> result;
 		VmmSignalCheck::addDifference(result, "start bit", usedSignal._startBit, otherSignal._startBit);
@@ -362,9 +485,15 @@ namespace OptiScan::Core::Database
 			VmmSignalCheck::multiplexingToString(otherSignal));
 		VmmSignalCheck::addDifference(result, "factor", usedSignal._factor, otherSignal._factor);
 		VmmSignalCheck::addDifference(result, "offset", usedSignal._offset, otherSignal._offset);
+		VmmSignalCheck::addDifference(result, "unit", "'" + usedSignal._unit + "'", "'" + otherSignal._unit + "'");
+		return result;
+	}
+
+	vector<string> VmmSignalCheck::compareSignalRanges(const DbcSignal & usedSignal, const DbcSignal & otherSignal)
+	{
+		vector<string> result;
 		VmmSignalCheck::addDifference(result, "minimum", usedSignal._minimum, otherSignal._minimum);
 		VmmSignalCheck::addDifference(result, "maximum", usedSignal._maximum, otherSignal._maximum);
-		VmmSignalCheck::addDifference(result, "unit", "'" + usedSignal._unit + "'", "'" + otherSignal._unit + "'");
 		return result;
 	}
 
@@ -411,6 +540,36 @@ namespace OptiScan::Core::Database
 		return text.str();
 	}
 
+	void VmmSignalCheck::moveToMissingSignals(const map<size_t, vector<string>> & signalErrors, const string & reasonPrefix)
+	{
+		vector<SelectedSignal> foundSignals;
+		for (size_t index = 0; index < this->_foundSignals.size(); index++)
+		{
+			const auto errors = signalErrors.find(index);
+			if (errors == signalErrors.cend())
+			{
+				foundSignals.push_back(this->_foundSignals[index]);
+			}
+			else
+			{
+				string reason = reasonPrefix;
+				for (size_t errorIndex = 0; errorIndex < errors->second.size(); errorIndex++)
+				{
+					if (errorIndex > 0)
+					{
+						reason += " | ";
+					}
+					reason += errors->second[errorIndex];
+				}
+				MissingSignal missingSignal;
+				missingSignal._reason = reason;
+				missingSignal._signal = this->_foundSignals[index];
+				this->_missingSignals.push_back(missingSignal);
+			}
+		}
+		this->_foundSignals = foundSignals;
+	}
+
 	string VmmSignalCheck::multiplexingToString(const DbcSignal & signal)
 	{
 		string result;
@@ -429,6 +588,31 @@ namespace OptiScan::Core::Database
 		if (result.empty())
 		{
 			result = "none";
+		}
+		return result;
+	}
+
+	set<uint32_t> VmmSignalCheck::occupiedBits(const DbcSignal & signal)
+	{
+		set<uint32_t> result;
+		uint32_t bit = signal._startBit;
+		for (uint32_t count = 0; count < signal._size_bit; count++)
+		{
+			result.insert(bit);
+			if (!signal._isBigEndian)
+			{
+				bit++;
+			}
+			else if (bit % 8 == 0)
+			{
+				// Motorola: the start bit is the most significant bit, continue with the
+				// most significant bit of the next byte.
+				bit += 15;
+			}
+			else
+			{
+				bit--;
+			}
 		}
 		return result;
 	}

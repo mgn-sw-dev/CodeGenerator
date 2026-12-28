@@ -1,0 +1,32 @@
+#include <OptiScan/Core/System/SystemBuilderBase.h>
+
+using namespace std;
+
+namespace OptiScan::Core::System
+{
+	SystemBuilderBase::SystemBuilderBase()
+		: _logHandler(nullptr)
+	{
+	}
+
+	void SystemBuilderBase::logInfo(const string & message) const
+	{
+		if (this->_logHandler != nullptr)
+		{
+			this->_logHandler->logInfo(message);
+		}
+	}
+
+	void SystemBuilderBase::logWarning(const string & message) const
+	{
+		if (this->_logHandler != nullptr)
+		{
+			this->_logHandler->logWarning(message);
+		}
+	}
+
+	void SystemBuilderBase::setLogHandler(LogHandler * logHandler)
+	{
+		this->_logHandler = logHandler;
+	}
+}

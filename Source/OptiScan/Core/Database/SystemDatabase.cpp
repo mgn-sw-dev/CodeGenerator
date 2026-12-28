@@ -15,7 +15,8 @@ namespace OptiScan::Core::Database
 {
 
 	SystemDatabase::SystemDatabase()
-		: _canDatabases()
+		: _acceptDbcDeviations(false)
+		, _canDatabases()
 		, _canSelectionTable()
 		, _checkSignalMetaData(true)
 		, _configDatabase()
@@ -23,7 +24,6 @@ namespace OptiScan::Core::Database
 		, _linDatabases()
 		, _linSelectionTable()
 		, _logHandler(nullptr)
-		, _mapping()
 		, _signalMetaCheck()
 		, _systemConfig()
 		, _systemPath()
@@ -159,7 +159,9 @@ namespace OptiScan::Core::Database
 		if (this->_configDatabase._canObject.has_value())
 		{
 			// compare messages of selected signals with the other dbcs of their can bus
-			this->_vmmSignalCheck.checkCanMessageDeviations(this->_configDatabase._canObject->_busses, this->_canDatabases);
+			this->_vmmSignalCheck.checkCanMessageDeviations(this->_configDatabase._canObject->_busses, this->_canDatabases,
+				this->_acceptDbcDeviations);
+			this->_vmmSignalCheck.checkCanSignalOverlaps(this->_canDatabases);
 		}
 		this->_vmmSignalCheck.checkUnusedVmms(this->_configDatabase);
 		this->logVmmSignalCheck();
@@ -174,7 +176,8 @@ namespace OptiScan::Core::Database
 			else
 			{
 				throw runtime_error("SystemDatabase::checkSignalsInVmms: "
-					+ to_string(this->_vmmSignalCheck._missingSignals.size()) + " signal(s) not found in their vmm.");
+					+ to_string(this->_vmmSignalCheck._missingSignals.size())
+					+ " signal(s) not found in their vmm or defined differently in other dbcs of their bus.");
 			}
 		}
 	}
@@ -186,13 +189,17 @@ namespace OptiScan::Core::Database
 		this->_configDatabase.clear();
 		this->_linDatabases.clear();
 		this->_linSelectionTable.clear();
-		this->_mapping.clear();
 		this->_signalMetaCheck.clear();
 		this->_systemConfig = SystemConfig();
 		this->_systemPath.clear();
 		this->_vmmSignalCheck.clear();
 		this->_xcpDatabases.clear();
 		this->_xcpSelectionTable.clear();
+	}
+
+	const ConfigDatabase & SystemDatabase::configDatabase() const
+	{
+		return this->_configDatabase;
 	}
 
 	void SystemDatabase::loadA2lDatabase(const CanBusObject & canBus)
@@ -267,49 +274,6 @@ namespace OptiScan::Core::Database
 			throw;
 		}
 		this->_linDatabases.push_back(linDatabase);
-	}
-
-	void SystemDatabase::loadMapping()
-	{
-		if (this->_configDatabase.hasValue())
-		{
-			this->_mapping.clear();
-			if (this->_configDatabase._canObject.has_value())
-			{
-				for (const CanBusObject & canBus : this->_configDatabase._canObject.value()._busses)
-				{
-					MappingCanObject mapping;
-					mapping._busName = canBus._name;
-					switch (canBus._type)
-					{
-					case CanBusType::Standard:
-					case CanBusType::Fd:
-						mapping._vmmNames = canBus._dbcNames;
-						break;
-					case CanBusType::Xcp:
-					case CanBusType::XcpPlus:
-						mapping._vmmNames = { canBus._a2lName };
-						break;
-					case CanBusType::VoiceToCan:
-					case CanBusType::Unknown:
-					default:
-						break;
-					}
-					this->_mapping.setCanMapping(canBus._hardwareId, mapping);
-				}
-			}
-			if (this->_configDatabase._linObject.has_value())
-			{
-				for (const LinBusObject & linBus : this->_configDatabase._linObject.value()._busses)
-				{
-					MappingLinObject mapping;
-					mapping._busName = linBus._name;
-					mapping._ldfName = linBus._ldfName;
-					this->_mapping.setLinMapping(linBus._hardwareId, mapping);
-				}
-			}
-			this->logInfo("System mapping loaded");
-		}
 	}
 
 	void SystemDatabase::loadSelectionTables()
@@ -506,24 +470,6 @@ namespace OptiScan::Core::Database
 
 		if (!this->_vmmSignalCheck._messageDeviations.empty())
 		{
-			// One line per other dbc: "<dbc>: <property>: <used> / <other>; ..."
-			auto appendDifferences = [](string & text, const vector<DbcDifference> & dbcDifferences)
-			{
-				for (const DbcDifference & dbcDifference : dbcDifferences)
-				{
-					string differences;
-					for (const string & difference : dbcDifference._differences)
-					{
-						if (!differences.empty())
-						{
-							differences += "; ";
-						}
-						differences += difference;
-					}
-					text += "\n\t\t\t\t" + dbcDifference._vmmName + ": " + differences;
-				}
-			};
-
 			string deviationMessage = "Messages of selected signals defined differently in other dbcs of their bus: "
 				+ to_string(this->_vmmSignalCheck._messageDeviations.size())
 				+ "\nValues are given as <used dbc> / <other dbc>, the used dbc is taken.";
@@ -536,15 +482,13 @@ namespace OptiScan::Core::Database
 					deviationMessage += "\n\t" + currentBusName;
 				}
 				deviationMessage += "\n\t\t" + deviation._messageName + " (used: " + deviation._vmmName + ")";
-				if (!deviation._dbcDifferences.empty())
+				for (const DbcDifference & dbcDifference : deviation._dbcDifferences)
 				{
-					deviationMessage += "\n\t\t\tMessage";
-					appendDifferences(deviationMessage, deviation._dbcDifferences);
-				}
-				for (const SignalDeviation & signalDeviation : deviation._signalDeviations)
-				{
-					deviationMessage += "\n\t\t\t" + signalDeviation._signalName;
-					appendDifferences(deviationMessage, signalDeviation._dbcDifferences);
+					deviationMessage += "\n\t\t\t" + dbcDifference._vmmName;
+					for (const string & difference : dbcDifference._differences)
+					{
+						deviationMessage += "\n\t\t\t\t- " + difference;
+					}
 				}
 			}
 			this->logWarning(deviationMessage);
@@ -559,7 +503,8 @@ namespace OptiScan::Core::Database
 				const SelectedSignal & signal = missingSignal._signal;
 				missingByBus[signal._busName][signal._vmmName].push_back(signal._signalName + ": " + missingSignal._reason);
 			}
-			string missingMessage = "Signals not found in vmms: " + to_string(this->_vmmSignalCheck._missingSignals.size());
+			string missingMessage = "Signals not found in their vmm or defined differently in other dbcs of their bus: "
+				+ to_string(this->_vmmSignalCheck._missingSignals.size());
 			for (const auto & [busName, missingByVmm] : missingByBus)
 			{
 				missingMessage += "\n\t" + busName;
@@ -602,6 +547,11 @@ namespace OptiScan::Core::Database
 			}
 		}
 		selectionTable._selectedSignals = foundSignals;
+	}
+
+	void SystemDatabase::setAcceptDbcDeviations(bool acceptDbcDeviations)
+	{
+		this->_acceptDbcDeviations = acceptDbcDeviations;
 	}
 
 	void SystemDatabase::setCheckSignalMetaData(bool checkSignalMetaData)
