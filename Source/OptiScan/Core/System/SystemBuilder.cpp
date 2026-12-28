@@ -1,5 +1,6 @@
 #include <OptiScan/Core/System/SystemBuilder.h>
 #include <OptiScan/Core/System/SystemConstants.h>
+#include <map>
 #include <set>
 #include <stdexcept>
 
@@ -23,6 +24,7 @@ namespace OptiScan::Core::System
 	void SystemBuilder::build(const SystemDatabase & systemDatabase)
 	{
 		this->_system.clear();
+		SystemBuilder::checkHardwareIds(systemDatabase.configDatabase());
 		this->buildGeneral(systemDatabase.configDatabase());
 		this->_canBuilder.setLogHandler(this->_logHandler);
 		this->_canBuilder.build(systemDatabase.configDatabase(), systemDatabase._canDatabases,
@@ -104,6 +106,42 @@ namespace OptiScan::Core::System
 				+ " gps sources are not unique, each message may provide one " + coordinateName + " only:" + duplicates);
 		}
 		return result;
+	}
+
+	void SystemBuilder::checkHardwareIds(const ConfigDatabase & configDatabase)
+	{
+		// Hardware name -> names of the busses using it
+		map<string, vector<string>> busNames;
+		if (configDatabase._canObject.has_value())
+		{
+			for (const CanBusObject & canBus : configDatabase._canObject->_busses)
+			{
+				busNames["Can" + to_string(canBus._hardwareId)].push_back(canBus._name);
+			}
+		}
+		if (configDatabase._linObject.has_value())
+		{
+			for (const LinBusObject & linBus : configDatabase._linObject->_busses)
+			{
+				busNames["Lin" + to_string(linBus._hardwareId)].push_back(linBus._name);
+			}
+		}
+		string duplicates;
+		for (const auto & [hardwareName, names] : busNames)
+		{
+			if (names.size() > 1)
+			{
+				duplicates += "\n\t- " + hardwareName + ":";
+				for (const string & name : names)
+				{
+					duplicates += " " + name;
+				}
+			}
+		}
+		if (!duplicates.empty())
+		{
+			throw runtime_error("SystemBuilder::checkHardwareIds: hardware ids are used by more than one bus:" + duplicates);
+		}
 	}
 
 	string SystemBuilder::gpsSourcesToString(const vector<GpsSource> & gpsSources)

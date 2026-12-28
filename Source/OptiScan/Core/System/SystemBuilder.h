@@ -42,6 +42,9 @@ namespace OptiScan::Core::System
         static std::vector<GpsSource> buildGpsSourceList(const Config::ConfigDatabase & configDatabase,
             std::vector<Config::CanMessageSignalMap> Config::CanGpsSignalObject::* coordinate,
             const std::string & coordinateName);
+        /** Can (including xcp and VoiceToCan) and lin busses are numbered independently.
+         *  @throw runtime_error listing every hardware id used by more than one bus. */
+        static void checkHardwareIds(const Config::ConfigDatabase & configDatabase);
         /** " name (id)" per source. */
         static std::string gpsSourcesToString(const std::vector<GpsSource> & gpsSources);
         /** Logs the content of @ref _system as info. */
