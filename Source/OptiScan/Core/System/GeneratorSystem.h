@@ -3,9 +3,12 @@
 #include <OptiScan/Core/Config/ConfigDatabase.h>
 #include <OptiScan/Core/System/CanBus.h>
 #include <OptiScan/Core/System/LinBus.h>
+#include <OptiScan/Core/System/StandardTraceSetup.h>
 #include <OptiScan/Core/System/TraceInterval.h>
+#include <OptiScan/Core/System/VoiceToCanSetup.h>
 #include <OptiScan/Core/System/XcpBus.h>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -51,6 +54,8 @@ namespace OptiScan::Core::System
         /** Sorted by frequency, fastest first. */
         std::vector<LinTraceInterval> _linIntervals;
         Config::ConfigProjectInfos _projectInfo;
+        std::optional<StandardTraceSetup> _standardTrace;
+        std::optional<VoiceToCanSetup> _voiceToCan;
         std::vector<XcpBus> _xcpBusses;
         /** Sorted by frequency, fastest first. */
         std::vector<XcpTraceInterval> _xcpIntervals;

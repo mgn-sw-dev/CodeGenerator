@@ -18,6 +18,8 @@ namespace OptiScan::Core::System
 		, _linBusses()
 		, _linIntervals()
 		, _projectInfo()
+		, _standardTrace()
+		, _voiceToCan()
 		, _xcpBusses()
 		, _xcpIntervals()
 	{

@@ -11,6 +11,8 @@ namespace OptiScan::Core::System
     {
     public:
         static constexpr double CanBusLoadIntervalFrequency_Hz = 1.0;
+        /** Dbc attribute with the cycle time of a message in ms, 0 or not set for event messages. */
+        static inline const std::string CycleTimeAttributeName = "GenMsgCycleTime";
         static constexpr double Dm1IntervalFrequency_Hz = 1.0;
         /** Ids of the gps sources, see @ref GeneratorSystem::_gpsSources. */
         struct GpsSourceId
@@ -49,6 +51,32 @@ namespace OptiScan::Core::System
         };
 
         static inline const std::string GpsSourceNameEstinoEdge = "EstinoEdge";
+        /** Memory of the standard trace in the firmware. */
+        struct StandardTraceMemory
+        {
+            /** Size of CanSampleRaw, also for messages with less than 64 bytes. */
+            static constexpr uint32_t CanSampleSize_byte = 76;
+            /** The 24 MiB ram of Gen2 with some headroom for other data. */
+            // static constexpr uint32_t Core0BufferSizeMax_byte = 20 * 1024 * 1024;
+            /** Size of SharedStandardTraceEntry: kind and CanSampleRaw. */
+            static constexpr uint32_t SharedEntrySize_byte = 80;
+            /** Time the shared buffer between can core and core 0 has to cover. */
+            static constexpr uint32_t SharedInterval_ms = 200;
+            /** The 256 KiB lmu ram of the aurix with some headroom for other data. */
+            static constexpr uint32_t SharedRamSizeMax_byte = 200 * 1024;
+        };
+
+        /** Voice samples written by the firmware. */
+        struct VoiceToCanSample
+        {
+            static constexpr uint8_t BitLength = 16;
+            static constexpr uint8_t ChannelCount = 1;
+            static constexpr bool IsSigned = true;
+            static constexpr double RateV1_Hz = 22'050.0;
+            static constexpr double RateV2_Hz = 24'000.0;
+            static constexpr uint32_t RecordingTime_s = 30;
+        };
+
         /** Maximum size of an xcp odt: a short upload answer in a can message of 8 bytes
          *  carries 7 data bytes. Larger signals are split into several odts. */
         static constexpr uint8_t XcpOdtSizeMax_Byte = 7;
