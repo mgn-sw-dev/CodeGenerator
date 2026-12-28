@@ -347,7 +347,6 @@ namespace OptiScan::Core::Config
 		{
 			busName = SystemConfig::toCanBusName(busName);
 		}
-		standardTrace._frequency_Hz = busElement.at(SystemConfigConstants::Frequency_Hz).get<double>();
 		// Checked before the times are narrowed to uint8_t.
 		uint64_t prefetchTime_s = busElement.at(SystemConfigConstants::PrefetchTime_s).get<uint64_t>();
 		uint64_t recordTime_s = busElement.at(SystemConfigConstants::RecordTime_s).get<uint64_t>();

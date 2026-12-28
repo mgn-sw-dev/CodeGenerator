@@ -1,0 +1,46 @@
+#pragma once
+
+#include <OptiScan/Core/Config/ConfigDatabase.h>
+#include <OptiScan/Core/Database/CanDatabase.h>
+#include <OptiScan/Core/System/GeneratorSystem.h>
+#include <OptiScan/Core/System/SystemBuilderBase.h>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+namespace OptiScan::Core::System
+{
+
+    /** Builds the standard trace of the @ref GeneratorSystem from config and dbcs. */
+    class SystemBuilderStandardTrace : public SystemBuilderBase
+    {
+    public:
+        SystemBuilderStandardTrace();
+        /** Sets @ref GeneratorSystem::_standardTrace if the config has a standard trace.
+         *  Requires the can busses of @p system.
+         *  @throw runtime_error if a referenced bus or trigger signal does not exist.
+         *  @throw runtime_error if the trace does not fit in the memory of the firmware. */
+        void build(const Config::ConfigDatabase & configDatabase, const std::vector<Database::CanDatabase> & canDatabases,
+            GeneratorSystem & system) const;
+    private:
+        /** @throw runtime_error if a buffer exceeds its maximum. */
+        void checkMemory(const StandardTraceSetup & standardTrace) const;
+        /** Checks the busses and signals of the triggers.
+         *  @throw runtime_error listing everything that is not found. */
+        static void checkTriggers(const std::vector<Config::Trigger> & triggers,
+            const std::vector<Config::CanBusObject> & canBusses, const std::vector<Database::CanDatabase> & canDatabases);
+        /** Problem of the trigger signal, empty if it exists in its dbc. */
+        static std::string checkTriggerSignal(const Config::CanTriggerSignal & signal,
+            const std::vector<Config::CanBusObject> & canBusses, const std::vector<Database::CanDatabase> & canDatabases);
+        /** Cycle time in ms, 0 if the attribute is not a number. */
+        static double cycleTime_ms(const Parser::Dbc::DbcAttributeValue & value);
+        /** Cyclic messages of all dbcs of the bus, rounded up. A message id defined in several
+         *  dbcs is one message on the bus: it counts once, with its shortest cycle time. */
+        static uint32_t expectedMessagesPerSecond(const Config::CanBusObject & canBus,
+            const std::vector<Database::CanDatabase> & canDatabases);
+        /** Bus of type Standard or Fd named @p busName, nullptr if there is none. */
+        static const Config::CanBusObject * findDbcBus(const std::vector<Config::CanBusObject> & canBusses,
+            const std::string & busName);
+    };
+
+}

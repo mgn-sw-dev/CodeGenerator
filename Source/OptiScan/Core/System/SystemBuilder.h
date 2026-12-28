@@ -6,6 +6,8 @@
 #include <OptiScan/Core/System/SystemBuilderBase.h>
 #include <OptiScan/Core/System/SystemBuilderCan.h>
 #include <OptiScan/Core/System/SystemBuilderLin.h>
+#include <OptiScan/Core/System/SystemBuilderStandardTrace.h>
+#include <OptiScan/Core/System/SystemBuilderVoiceToCan.h>
 #include <OptiScan/Core/System/SystemBuilderXcp.h>
 #include <string>
 #include <vector>
@@ -28,6 +30,8 @@ namespace OptiScan::Core::System
     private:
         SystemBuilderCan _canBuilder;
         SystemBuilderLin _linBuilder;
+        SystemBuilderStandardTrace _standardTraceBuilder;
+        SystemBuilderVoiceToCan _voiceToCanBuilder;
         SystemBuilderXcp _xcpBuilder;
 
         /** Project info, the fixed intervals, gps sources and vin. */

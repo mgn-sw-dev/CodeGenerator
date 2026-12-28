@@ -62,6 +62,8 @@ set(OptiScanCore_SOURCES
     System/GeneratorSystem.h
     System/LinBus.cpp
     System/LinBus.h
+    System/StandardTraceSetup.cpp
+    System/StandardTraceSetup.h
     System/SystemBuilder.cpp
     System/SystemBuilder.h
     System/SystemBuilderBase.cpp
@@ -71,12 +73,18 @@ set(OptiScanCore_SOURCES
     System/SystemBuilderCan.h
     System/SystemBuilderLin.cpp
     System/SystemBuilderLin.h
+    System/SystemBuilderStandardTrace.cpp
+    System/SystemBuilderStandardTrace.h
+    System/SystemBuilderVoiceToCan.cpp
+    System/SystemBuilderVoiceToCan.h
     System/SystemBuilderXcp.cpp
     System/SystemBuilderXcp.h
     System/SystemBuilderXcp.inl.h
     System/SystemConstants.h
     System/TraceInterval.cpp
     System/TraceInterval.h
+    System/VoiceToCanSetup.cpp
+    System/VoiceToCanSetup.h
     System/XcpBus.cpp
     System/XcpBus.h
 )

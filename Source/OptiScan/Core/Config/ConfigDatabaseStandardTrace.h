@@ -11,7 +11,6 @@ namespace OptiScan::Core::Config
 	{
 	public:
 		std::vector<std::string> _busses;
-		double _frequency_Hz = 0.0;
 		uint8_t _prefetchTime_s = 0;
 		uint8_t _recordTime_s = 0;
 		std::vector<Trigger> _triggers;

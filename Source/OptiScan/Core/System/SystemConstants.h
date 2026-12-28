@@ -11,8 +11,6 @@ namespace OptiScan::Core::System
     {
     public:
         static constexpr double CanBusLoadIntervalFrequency_Hz = 1.0;
-        /** Dbc attribute with the cycle time of a message in ms, 0 or not set for event messages. */
-        static inline const std::string CycleTimeAttributeName = "GenMsgCycleTime";
         static constexpr double Dm1IntervalFrequency_Hz = 1.0;
         /** Ids of the gps sources, see @ref GeneratorSystem::_gpsSources. */
         struct GpsSourceId
@@ -51,6 +49,7 @@ namespace OptiScan::Core::System
         };
 
         static inline const std::string GpsSourceNameEstinoEdge = "EstinoEdge";
+        static constexpr double StandardTraceIntervalFrequency = 1.0;
         /** Memory of the standard trace in the firmware. */
         struct StandardTraceMemory
         {

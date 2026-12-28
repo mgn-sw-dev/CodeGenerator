@@ -14,6 +14,8 @@ namespace OptiScan::Core::System
 		, _system()
 		, _canBuilder()
 		, _linBuilder()
+		, _standardTraceBuilder()
+		, _voiceToCanBuilder()
 		, _xcpBuilder()
 	{
 	}
@@ -31,6 +33,10 @@ namespace OptiScan::Core::System
 		this->_xcpBuilder.setLogHandler(this->_logHandler);
 		this->_xcpBuilder.build(systemDatabase.configDatabase(), systemDatabase._xcpDatabases,
 			systemDatabase._xcpSelectionTable._selectedSignals, this->_system);
+		this->_standardTraceBuilder.setLogHandler(this->_logHandler);
+		this->_standardTraceBuilder.build(systemDatabase.configDatabase(), systemDatabase._canDatabases, this->_system);
+		this->_voiceToCanBuilder.setLogHandler(this->_logHandler);
+		this->_voiceToCanBuilder.build(systemDatabase.configDatabase(), this->_system);
 		this->logSummary();
 	}
 
@@ -178,6 +184,30 @@ namespace OptiScan::Core::System
 		{
 			message += "\n\t\t- id " + to_string(interval._id) + ": " + LogHandler::doubleToString(interval._frequency_Hz)
 				+ " Hz, " + to_string(interval._odts.size()) + " odts";
+		}
+		if (system._standardTrace.has_value())
+		{
+			const StandardTraceSetup & standardTrace = *system._standardTrace;
+			message += "\n\t- Standard trace " + standardTrace._version.toString() + ": id " + to_string(standardTrace._interval._id)
+				+ ", " + LogHandler::doubleToString(standardTrace._interval._frequency_Hz) + " Hz, prefetch "
+				+ to_string(standardTrace._prefetchTime_s) + " s, record " + to_string(standardTrace._recordTime_s) + " s, "
+				+ to_string(standardTrace._triggers.size()) + " triggers";
+			for (const StandardTraceBus & bus : standardTrace._busses)
+			{
+				message += "\n\t\t- " + system._canBusses.at(bus._busIndex)._name + ": "
+					+ to_string(bus._expectedMessagesPerSecond) + " messages/s expected";
+			}
+			message += "\n\t\t- Shared buffer: " + to_string(standardTrace.sharedCapacity()) + " entries, "
+				+ to_string(standardTrace.sharedSize_byte()) + " bytes"
+				+ "\n\t\t- Core 0 buffer: " + to_string(standardTrace.core0BufferSize_byte()) + " bytes";
+		}
+		if (system._voiceToCan.has_value())
+		{
+			const VoiceToCanSetup & voiceToCan = *system._voiceToCan;
+			message += "\n\t- VoiceToCan V" + to_string(static_cast<uint32_t>(voiceToCan._variant)) + " "
+				+ voiceToCan._version.toString() + " on " + system._canBusses.at(voiceToCan._busIndex)._name
+				+ ": id " + to_string(voiceToCan._interval._id) + ", "
+				+ LogHandler::doubleToString(voiceToCan._interval._sampleRate_Hz) + " Hz";
 		}
 		this->logInfo(message);
 	}
