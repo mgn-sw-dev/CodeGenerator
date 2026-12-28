@@ -18,6 +18,13 @@ namespace OptiScan::Core::Config
 		VoiceToCan  = 5,
 	};
 
+	/** Variant of the VoiceToCan box. */
+	enum class VoiceToCanVariant : uint8_t
+	{
+		V1 = 1,
+		V2 = 2,
+	};
+
 	struct CanMessageSignalMap
 	{
 		std::string _messageName;
@@ -49,6 +56,8 @@ namespace OptiScan::Core::Config
 		std::optional<bool> _termination;
 		std::optional<bool> _transmitting;
 		std::string _transportLayerInstance;
+		/** Default Variant is V2. */
+		VoiceToCanVariant _voiceToCanVariant;
 		Common::Version _voiceToCanVersion;
 
 		CanBusObject();

@@ -17,6 +17,7 @@ namespace OptiScan::Core::Config
 		, _termination()
 		, _transmitting()
 		, _transportLayerInstance()
+		, _voiceToCanVariant(VoiceToCanVariant::V2)
 		, _voiceToCanVersion()
 	{
 	}
@@ -33,6 +34,7 @@ namespace OptiScan::Core::Config
 		this->_termination .reset();
 		this->_transmitting.reset();
 		this->_transportLayerInstance.clear();
+		this->_voiceToCanVariant = VoiceToCanVariant::V2;
 		this->_voiceToCanVersion = Version();
 	}
 

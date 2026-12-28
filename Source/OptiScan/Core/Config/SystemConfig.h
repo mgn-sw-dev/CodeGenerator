@@ -82,6 +82,8 @@ namespace OptiScan::Core::Config
     	 * Optional properties: Signals
     	 * @throw runtime_error if trigger is invalid. */
     	static void parseTrigger(const nlohmann::json & triggerElement, Trigger & trigger);
+    	/** @throw runtime_error if @p variant is neither V1 nor V2. */
+    	static VoiceToCanVariant parseVoiceToCanVariant(const std::string & variant);
         /** */
         void reset();
         /** */

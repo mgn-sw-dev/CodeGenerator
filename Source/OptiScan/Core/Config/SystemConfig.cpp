@@ -176,6 +176,11 @@ namespace OptiScan::Core::Config
 			SystemConfig::parseStandardCanBusFields(busElement, canBusObject);
 			break;
 		case CanBusType::VoiceToCan:
+			if (busElement.contains(SystemConfigConstants::Variant))
+			{
+				canBusObject._voiceToCanVariant = SystemConfig::parseVoiceToCanVariant(
+					busElement.at(SystemConfigConstants::Variant).get<string>());
+			}
 			canBusObject._voiceToCanVersion = Version::fromString(busElement.at(SystemConfigConstants::Version).get<string>());
 			break;
 		case CanBusType::Xcp:
@@ -253,7 +258,7 @@ namespace OptiScan::Core::Config
 		canBusObject._baudRate = busElement.at(SystemConfigConstants::BaudRate).get<uint32_t>();
 		canBusObject._hardwareId = busElement.at(SystemConfigConstants::Hardware).get<uint8_t>();
 		canBusObject._name = busElement.at(SystemConfigConstants::Id).get<string>();
-		canBusObject.setIdSuffix("Can");
+		canBusObject.setIdSuffix(SystemConfigConstants::Can);
 		SystemConfig::parseOptionalValue<bool>(busElement, SystemConfigConstants::Termination, canBusObject._termination);
 		SystemConfig::parseOptionalValue<bool>(busElement, SystemConfigConstants::Transmitting, canBusObject._transmitting);
 	}
@@ -377,6 +382,20 @@ namespace OptiScan::Core::Config
 		{
 			throw runtime_error("SystemConfig::parseTrigger: Invalid trigger object.");
 		}
+	}
+
+	VoiceToCanVariant SystemConfig::parseVoiceToCanVariant(const string & variant)
+	{
+		VoiceToCanVariant result = VoiceToCanVariant::V2;
+		if (variant == "V1")
+		{
+			result = VoiceToCanVariant::V1;
+		}
+		else if (variant != "V2")
+		{
+			throw runtime_error("SystemConfig::parseVoiceToCanVariant: unknown variant " + variant + ", expected V1 or V2");
+		}
+		return result;
 	}
 
 	void SystemConfig::reset()
