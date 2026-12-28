@@ -49,7 +49,7 @@ namespace OptiScan::Core::System
         };
 
         static inline const std::string GpsSourceNameEstinoEdge = "EstinoEdge";
-        static constexpr double StandardTraceIntervalFrequency = 1.0;
+        static constexpr double StandardTraceIntervalFrequency = 10.0;
         /** Memory of the standard trace in the firmware. */
         struct StandardTraceMemory
         {
