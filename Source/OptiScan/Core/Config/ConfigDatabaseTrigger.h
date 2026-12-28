@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -15,11 +17,14 @@ namespace OptiScan::Core::Config
 		MessageDtcRotmeldungMatch   = 4,
 	};
 
+	/** Signal of a trigger, its message is given either by id or by name. */
 	struct CanTriggerSignal
 	{
 		std::string _bus;
 		std::string _dbcName;
-		uint32_t _messageId;
+		/** Without the extended flag. */
+		std::optional<uint32_t> _messageId;
+		std::optional<std::string> _messageName;
 		std::string _signalName;
 	};
 
