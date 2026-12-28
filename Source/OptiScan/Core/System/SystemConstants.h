@@ -40,8 +40,10 @@ namespace OptiScan::Core::System
             // VoiceToCan V1 80, V2 81
             static constexpr uint8_t VoiceToCanV1 = 0x50;
             static constexpr uint8_t VoiceToCanV2 = 0x51;
-            // StandardTrace 96
-            static constexpr uint8_t StandardTrace = 0x60;
+            // StandardTrace 96, 97, 98
+            // static constexpr uint8_t StandardTrace = 0x60;
+            // static constexpr uint8_t StandardTrace = 0x61;
+            static constexpr uint8_t StandardTrace = 0x62;
             // Dm1 100
             static constexpr uint8_t Dm1 = 0x64;
             // CanBusLoad 101
