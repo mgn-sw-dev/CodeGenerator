@@ -2,6 +2,7 @@
 #include <OptiScan/Core/Generator/SpecificationGenerator.h>
 #include <OptiScan/Core/Generator/SpecificationGeneratorCan.h>
 #include <OptiScan/Core/Generator/SpecificationGeneratorLin.h>
+#include <OptiScan/Core/Generator/SpecificationGeneratorSensor.h>
 #include <OptiScan/Core/Generator/SpecificationGeneratorXcp.h>
 #include <OptiScan/Core/Generator/SystemGeneratorConstants.h>
 #include <OptiScan/Core/Json/JsonWriter.h>
@@ -34,17 +35,6 @@ namespace OptiScan::Core::Generator
 		return result;
 	}
 
-	json SpecificationGenerator::createBytestreamData(const TimedTraceInterval & interval, const string & name,
-		const json & signals)
-	{
-		json result = SpecificationGenerator::createIntervalData(interval, signals);
-		result[SystemGeneratorConstants::IncludeOnlyValidData] = true;
-		result[SystemGeneratorConstants::Name] = name;
-		result[SystemGeneratorConstants::Type] = SpecificationConstants::Type::Bytestream;
-		result[SystemGeneratorConstants::ValidFlagStyle] = SpecificationConstants::ValidFlagStyle::Bool8;
-		return result;
-	}
-
 	json SpecificationGenerator::createCanBusLoadSignals(const GeneratorSystem & system)
 	{
 		map<uint32_t, string> busNames;
@@ -69,10 +59,7 @@ namespace OptiScan::Core::Generator
 				unusedBus._hardwareId = static_cast<uint8_t>(hardwareId);
 				name = unusedBus.hardwareName();
 			}
-			json signal = SpecificationGenerator::createSignalData(name + "Load", SpecificationConstants::Type::UInt8, "%");
-			signal[SystemGeneratorConstants::Offset] = 0;
-			signal[SystemGeneratorConstants::Scale] = 1;
-			result.push_back(signal);
+			result.push_back(SpecificationGenerator::createUnscaledSignalData(name + "Load", SpecificationConstants::Type::UInt8, "%"));
 		}
 		return result;
 	}
@@ -104,6 +91,17 @@ namespace OptiScan::Core::Generator
 		if (!system._linIntervals.empty())
 		{
 			data[SystemGeneratorConstants::LinIntervals] = SpecificationGeneratorLin::createIntervalData(system);
+		}
+		if (system._pressureSensor.has_value())
+		{
+			data[SystemGeneratorConstants::Intervals].push_back(
+				SpecificationGeneratorSensor::createPressureIntervalData(*system._pressureSensor));
+		}
+		if (system._bmiSensor.has_value())
+		{
+			data[SystemGeneratorConstants::BmiSensor] = SpecificationGeneratorSensor::createBmiData(*system._bmiSensor);
+			data[SystemGeneratorConstants::Intervals].push_back(
+				SpecificationGeneratorSensor::createBmiTemperatureIntervalData(*system._bmiSensor));
 		}
 		if (!system._xcpIntervals.empty())
 		{
@@ -204,30 +202,6 @@ namespace OptiScan::Core::Generator
 			result.push_back(SpecificationGenerator::createSignalData(SystemConstants::GpsSourceNameEstinoEdge + name,
 				SpecificationConstants::Type::Float64, unit));
 		}
-		return result;
-	}
-
-	json SpecificationGenerator::createIntervalData(const TimedTraceInterval & interval, const json & signals)
-	{
-		json result;
-		result[SystemGeneratorConstants::Frequency_Hz] = interval._frequency_Hz;
-		result[SystemGeneratorConstants::Id] = interval._id;
-		result[SystemGeneratorConstants::Signals] = signals;
-		return result;
-	}
-
-	json SpecificationGenerator::createSignalData(const string & name, const string & type)
-	{
-		json result;
-		result[SystemGeneratorConstants::Name] = name;
-		result[SystemGeneratorConstants::Type] = type;
-		return result;
-	}
-
-	json SpecificationGenerator::createSignalData(const string & name, const string & type, const string & unit)
-	{
-		json result = SpecificationGenerator::createSignalData(name, type);
-		result[SystemGeneratorConstants::Unit] = unit;
 		return result;
 	}
 

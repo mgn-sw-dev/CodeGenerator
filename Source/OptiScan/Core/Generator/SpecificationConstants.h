@@ -20,8 +20,10 @@ namespace OptiScan::Core::Generator
             static inline const std::string Float64 = "Float64";
             static inline const std::string Int16 = "Int16";
             static inline const std::string Int32 = "Int32";
+            static inline const std::string Int64_us = "Int64[us]";
             static inline const std::string Int8 = "Int8";
             static inline const std::string LinBusStatus = "LinBusStatus";
+            static inline const std::string List = "List";
             static inline const std::string Logical = "Logical";
             static inline const std::string Physical = "Physical";
             static inline const std::string Signed = "Signed";

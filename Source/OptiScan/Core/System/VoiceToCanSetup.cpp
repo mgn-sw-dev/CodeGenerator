@@ -7,10 +7,6 @@ namespace OptiScan::Core::System
 {
 	VoiceToCanInterval::VoiceToCanInterval(VoiceToCanVariant variant)
 		: TraceInterval(SystemConstants::IntervalId::VoiceToCanV2)
-		, _recordingTime_s(SystemConstants::VoiceToCanSample::RecordingTime_s)
-		, _sampleBitLength(SystemConstants::VoiceToCanSample::BitLength)
-		, _sampleChannelCount(SystemConstants::VoiceToCanSample::ChannelCount)
-		, _sampleIsSigned(SystemConstants::VoiceToCanSample::IsSigned)
 		, _sampleRate_Hz(SystemConstants::VoiceToCanSample::RateV2_Hz)
 	{
 		if (variant == VoiceToCanVariant::V1)

@@ -64,13 +64,19 @@ set(OptiScanCore_SOURCES
     Generator/FirmwareGeneratorXcp.h
     Generator/IntervalLayout.cpp
     Generator/IntervalLayout.h
+    Generator/ProjectHeaderGenerator.cpp
+    Generator/ProjectHeaderGenerator.h
     Generator/SpecificationConstants.h
     Generator/SpecificationGenerator.cpp
     Generator/SpecificationGenerator.h
+    Generator/SpecificationGeneratorBase.cpp
+    Generator/SpecificationGeneratorBase.h
     Generator/SpecificationGeneratorCan.cpp
     Generator/SpecificationGeneratorCan.h
     Generator/SpecificationGeneratorLin.cpp
     Generator/SpecificationGeneratorLin.h
+    Generator/SpecificationGeneratorSensor.cpp
+    Generator/SpecificationGeneratorSensor.h
     Generator/SpecificationGeneratorXcp.cpp
     Generator/SpecificationGeneratorXcp.h
     Generator/SystemGenerator.cpp
@@ -92,6 +98,8 @@ set(OptiScanCore_SOURCES
     System/GeneratorSystem.h
     System/LinBus.cpp
     System/LinBus.h
+    System/SensorSetup.cpp
+    System/SensorSetup.h
     System/StandardTraceSetup.cpp
     System/StandardTraceSetup.h
     System/SystemBuilder.cpp
@@ -103,6 +111,8 @@ set(OptiScanCore_SOURCES
     System/SystemBuilderCan.h
     System/SystemBuilderLin.cpp
     System/SystemBuilderLin.h
+    System/SystemBuilderSensor.cpp
+    System/SystemBuilderSensor.h
     System/SystemBuilderStandardTrace.cpp
     System/SystemBuilderStandardTrace.h
     System/SystemBuilderVoiceToCan.cpp
@@ -120,6 +130,9 @@ set(OptiScanCore_SOURCES
 )
 
 set(OptiScanCore_TEMPLATES
+    Generator/Templates/ProjectCanStandardTraceConfig.h.inja
+    Generator/Templates/ProjectSensorParameter.h.inja
+    Generator/Templates/ProjectVoiceToCanConfig.h.inja
     Generator/Templates/SystemDef.h.inja
     Generator/Templates/SystemDefCan.h.inja
     Generator/Templates/SystemDefGpsSources.h.inja

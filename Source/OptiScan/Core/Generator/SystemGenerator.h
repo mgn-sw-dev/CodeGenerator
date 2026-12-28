@@ -18,7 +18,8 @@ namespace OptiScan::Core::Generator
         std::string _name;
     };
 
-    /** Generates all files of a system. */
+    /** Generates all files of a system. The specifications of StandardTrace and VoiceToCan are
+     *  the same for all projects, so they are maintained by hand and not generated. */
     class SystemGenerator
     {
     public:
@@ -37,6 +38,9 @@ namespace OptiScan::Core::Generator
         void writeFiles(const std::filesystem::path & directory) const;
     private:
         LogHandler * _logHandler;
+
+        /** */
+        void addFile(const std::string & name, const std::string & content);
     };
 
 }

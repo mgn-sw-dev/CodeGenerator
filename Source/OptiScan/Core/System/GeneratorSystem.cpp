@@ -4,7 +4,8 @@
 namespace OptiScan::Core::System
 {
 	GeneratorSystem::GeneratorSystem()
-		: _canBusLoadInterval(SystemConstants::IntervalId::CanBusLoad)
+		: _bmiSensor()
+		, _canBusLoadInterval(SystemConstants::IntervalId::CanBusLoad)
 		, _canBusses()
 		, _canIntervals()
 		, _debugInterval(SystemConstants::IntervalId::Debug)
@@ -17,6 +18,7 @@ namespace OptiScan::Core::System
 		, _includeVin(false)
 		, _linBusses()
 		, _linIntervals()
+		, _pressureSensor()
 		, _projectInfo()
 		, _standardTrace()
 		, _voiceToCan()

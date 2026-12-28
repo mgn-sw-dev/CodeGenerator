@@ -13,10 +13,6 @@ namespace OptiScan::Core::System
     class VoiceToCanInterval : public TraceInterval
     {
     public:
-        uint32_t _recordingTime_s;
-        uint8_t _sampleBitLength;
-        uint8_t _sampleChannelCount;
-        bool _sampleIsSigned;
         double _sampleRate_Hz;
 
         /** Interval with the id and sample rate of @p variant. */

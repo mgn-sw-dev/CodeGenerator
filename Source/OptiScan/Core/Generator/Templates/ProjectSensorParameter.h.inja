@@ -1,0 +1,54 @@
+/**
+* Sensor Parameter for {{ SystemName }}
+* This file is generated - do not edit manually
+* Generated: {{ GenerationTime }}
+*/
+#pragma once
+
+#include <FirmwareCfg.h>
+{% if HasBmiSensor %}
+#if defined(CFG_USE_BMI_SENSOR)
+#	include <OptiScan/Sensor/Bmi323Config.h>
+#endif
+{% endif %}
+#include <OptiScan/StdFloat.h>
+#include <stdint.h>
+
+namespace OptiScan {
+namespace Generated
+{
+{% if HasBmiSensor %}
+#if defined(CFG_USE_BMI_SENSOR)
+	/** BMI323: acceleration, angular rate and temperature. */
+	struct Bmi323Parameter
+	{
+		/** Cut-off frequency of acceleration and angular rate: {{ BmiSensor.CutOffFrequency_Hz }} Hz. */
+		static constexpr Sensor::Bmi323Bandwidth Bandwidth = Sensor::Bmi323Bandwidth::HalfOutputDataRate;
+		/** Write frequency of the interval, each interval contains all samples since the last one. */
+		static constexpr float64_t IntervalFrequency_Hz = {{ BmiSensor.Interval.Frequency_Hz }};
+		static constexpr uint8_t IntervalId = {{ BmiSensor.Interval.Id }};
+		/** Sample frequency of acceleration and angular rate. */
+		static constexpr Sensor::Bmi323OutputDataRate OutputDataRate = Sensor::Bmi323OutputDataRate::{{ BmiSensor.OutputDataRate }};
+		/** Time which the shared buffer can hold the samples until they are written. */
+		static constexpr uint32_t SharedBufferTime_s = {{ BmiSensor.SharedBufferTime_s }};
+		static constexpr float64_t TemperatureIntervalFrequency_Hz = {{ BmiSensor.TemperatureInterval.Frequency_Hz }};
+		static constexpr uint8_t TemperatureIntervalId = {{ BmiSensor.TemperatureInterval.Id }};
+	};
+#endif
+{% endif %}
+{% if HasBmiSensor and HasPressureSensor %}
+
+{% endif %}
+{% if HasPressureSensor %}
+#if defined(CFG_USE_PRESSURE_SENSOR)
+	/** LPS27HHTW: absolute pressure. */
+	struct Lps27hhtwParameter
+	{
+		/** Write frequency of the interval, each interval contains the last value. */
+		static constexpr float64_t IntervalFrequency_Hz = {{ PressureSensor.Interval.Frequency_Hz }};
+		static constexpr uint8_t IntervalId = {{ PressureSensor.Interval.Id }};
+		static constexpr float32_t SampleFrequency_Hz = {{ PressureSensor.SampleFrequency_Hz }}f;
+	};
+#endif
+{% endif %}
+}}

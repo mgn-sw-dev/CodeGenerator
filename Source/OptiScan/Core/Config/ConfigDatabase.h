@@ -75,6 +75,8 @@ namespace OptiScan::Core::Config
         ConfigProjectInfos();
         /** */
         void clear();
+        /** Generation of the edge, e.g. Gen2. */
+        std::string generationToString() const;
         /** */
         bool hasValue() const;
         /** System name followed by the generation of the edge, e.g. BevLongHaulGen2. */
@@ -86,10 +88,16 @@ namespace OptiScan::Core::Config
     class ConfigDatabase 
     {
     public:
+        /** Sample frequency of acceleration and angular rate. The system has no bmi sensor
+         *  without value. Not read from the config yet, the schema has no entry for it. */
+        std::optional<double> _bmiSensorFrequency_Hz;
         std::optional<ConfigCanObject> _canObject;
         ConfigDebugObject _debugObject;
         ConfigGpsObject _gpsObject;
         std::optional<ConfigLinObject> _linObject;
+        /** Write frequency of the interval. The system has no pressure sensor without value.
+         *  Not read from the config yet, the schema has no entry for it. */
+        std::optional<double> _pressureSensorFrequency_Hz;
         ConfigProjectInfos _projectInfos;
 
         ConfigDatabase();

@@ -1,4 +1,5 @@
 #include <OptiScan/Core/Generator/FirmwareGenerator.h>
+#include <OptiScan/Core/Generator/ProjectHeaderGenerator.h>
 #include <OptiScan/Core/Generator/SpecificationGenerator.h>
 #include <OptiScan/Core/Generator/SystemGenerator.h>
 #include <fstream>
@@ -16,17 +17,32 @@ namespace OptiScan::Core::Generator
 	{
 	}
 
+	void SystemGenerator::addFile(const string & name, const string & content)
+	{
+		GeneratedFile file;
+		file._content = content;
+		file._name = name;
+		this->_files.push_back(file);
+	}
+
 	void SystemGenerator::generate(const GeneratorSystem & system, const DateTime & time)
 	{
 		this->_files.clear();
-		GeneratedFile firmware;
-		firmware._content = FirmwareGenerator::generateContent(system, time._date);
-		firmware._name = FirmwareGenerator::fileName(system);
-		this->_files.push_back(firmware);
-		GeneratedFile specification;
-		specification._content = SpecificationGenerator::generateContent(system, time);
-		specification._name = SpecificationGenerator::fileName(system, time._date);
-		this->_files.push_back(specification);
+		this->addFile(FirmwareGenerator::fileName(system), FirmwareGenerator::generateContent(system, time._date));
+		this->addFile(SpecificationGenerator::fileName(system, time._date), SpecificationGenerator::generateContent(system, time));
+		if (system._bmiSensor.has_value() || system._pressureSensor.has_value())
+		{
+			this->addFile(ProjectHeaderGenerator::SensorFileName, ProjectHeaderGenerator::generateSensor(system, time));
+		}
+		if (system._standardTrace.has_value())
+		{
+			this->addFile(ProjectHeaderGenerator::StandardTraceFileName,
+				ProjectHeaderGenerator::generateStandardTrace(system, time));
+		}
+		if (system._voiceToCan.has_value())
+		{
+			this->addFile(ProjectHeaderGenerator::VoiceToCanFileName, ProjectHeaderGenerator::generateVoiceToCan(system, time));
+		}
 	}
 
 	void SystemGenerator::setLogHandler(LogHandler * logHandler)

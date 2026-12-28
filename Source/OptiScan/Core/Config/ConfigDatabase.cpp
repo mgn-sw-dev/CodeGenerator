@@ -27,20 +27,24 @@ namespace OptiScan::Core::Config
 	}
 
 	ConfigDatabase::ConfigDatabase()
-		: _canObject()
+		: _bmiSensorFrequency_Hz()
+		, _canObject()
 		, _debugObject()
 		, _gpsObject()
 		, _linObject()
+		, _pressureSensorFrequency_Hz()
 		, _projectInfos()
 	{
 	}
 
 	void ConfigDatabase::clear()
 	{
+		this->_bmiSensorFrequency_Hz.reset();
 		this->_canObject.reset();
 		this->_debugObject.clear();
 		this->_gpsObject.clear();
 		this->_linObject.reset();
+		this->_pressureSensorFrequency_Hz.reset();
 		this->_projectInfos.clear();
 
 	}
@@ -107,6 +111,11 @@ namespace OptiScan::Core::Config
 		this->_systemVersion = Version();
 	}
 
+	string ConfigProjectInfos::generationToString() const
+	{
+		return "Gen" + to_string(this->_generation);
+	}
+
 	bool ConfigProjectInfos::hasValue() const
 	{
 		return this->_customer.size() > 0 &&
@@ -120,7 +129,7 @@ namespace OptiScan::Core::Config
 
 	string ConfigProjectInfos::systemNameWithGeneration() const
 	{
-		return this->_systemName + "Gen" + to_string(this->_generation);
+		return this->_systemName + this->generationToString();
 	}
 
 	string ConfigProjectInfos::traceFileName() const

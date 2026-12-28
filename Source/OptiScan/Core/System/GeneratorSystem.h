@@ -3,6 +3,7 @@
 #include <OptiScan/Core/Config/ConfigDatabase.h>
 #include <OptiScan/Core/System/CanBus.h>
 #include <OptiScan/Core/System/LinBus.h>
+#include <OptiScan/Core/System/SensorSetup.h>
 #include <OptiScan/Core/System/StandardTraceSetup.h>
 #include <OptiScan/Core/System/TraceInterval.h>
 #include <OptiScan/Core/System/VoiceToCanSetup.h>
@@ -29,6 +30,7 @@ namespace OptiScan::Core::System
     class GeneratorSystem
     {
     public:
+        std::optional<BmiSensorSetup> _bmiSensor;
         TimedTraceInterval _canBusLoadInterval;
         std::vector<CanBus> _canBusses;
         /** Sorted by frequency, fastest first. */
@@ -47,6 +49,7 @@ namespace OptiScan::Core::System
         std::vector<LinBus> _linBusses;
         /** Sorted by frequency, fastest first. */
         std::vector<LinTraceInterval> _linIntervals;
+        std::optional<PressureSensorSetup> _pressureSensor;
         Config::ConfigProjectInfos _projectInfo;
         std::optional<StandardTraceSetup> _standardTrace;
         std::optional<VoiceToCanSetup> _voiceToCan;

@@ -17,6 +17,7 @@ namespace OptiScan::Core::System
 		, _system()
 		, _canBuilder()
 		, _linBuilder()
+		, _sensorBuilder()
 		, _standardTraceBuilder()
 		, _voiceToCanBuilder()
 		, _xcpBuilder()
@@ -65,6 +66,8 @@ namespace OptiScan::Core::System
 		this->_xcpBuilder.setLogHandler(this->_logHandler);
 		this->_xcpBuilder.build(systemDatabase.configDatabase(), systemDatabase._xcpDatabases,
 			systemDatabase._xcpSelectionTable._selectedSignals, this->_system);
+		this->_sensorBuilder.setLogHandler(this->_logHandler);
+		this->_sensorBuilder.build(systemDatabase.configDatabase(), this->_system);
 		this->_standardTraceBuilder.setLogHandler(this->_logHandler);
 		this->_standardTraceBuilder.build(systemDatabase.configDatabase(), systemDatabase._canDatabases, this->_system);
 		this->_voiceToCanBuilder.setLogHandler(this->_logHandler);
@@ -234,6 +237,16 @@ namespace OptiScan::Core::System
 		{
 			message += "\n\t\t- id " + to_string(interval._id) + ": " + LogHandler::doubleToString(interval._frequency_Hz)
 				+ " Hz, " + to_string(interval._odts.size()) + " odts";
+		}
+		if (system._bmiSensor.has_value())
+		{
+			message += "\n\t- Bmi sensor: id " + to_string(system._bmiSensor->_interval._id) + ", "
+				+ LogHandler::doubleToString(system._bmiSensor->_sampleFrequency_Hz) + " Hz";
+		}
+		if (system._pressureSensor.has_value())
+		{
+			message += "\n\t- Pressure sensor: id " + to_string(system._pressureSensor->_interval._id) + ", "
+				+ LogHandler::doubleToString(system._pressureSensor->_interval._frequency_Hz) + " Hz";
 		}
 		if (system._standardTrace.has_value())
 		{

@@ -35,6 +35,9 @@ namespace OptiScan::Core::System
         StandardTraceSetup();
         /** Size of the core 0 buffer that holds prefetch and record time of all busses. */
         uint64_t core0BufferSize_byte() const;
+        /** Size of the buffer with the file names of the direct writer, for prefetch time, record
+         *  time and all extensions. */
+        uint64_t directBufferSize_byte() const;
         /** Sum over all busses. */
         uint64_t expectedMessagesPerSecond() const;
         /** Number of entries (not bytes) of the shared buffer between can core and core 0. */
