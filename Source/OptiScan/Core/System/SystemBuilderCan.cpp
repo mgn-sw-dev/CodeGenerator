@@ -191,7 +191,8 @@ namespace OptiScan::Core::System
 		{
 			for (const CanBusObject & canBusObject : configDatabase._canObject->_busses)
 			{
-				if (canBusObject._type == CanBusType::Standard || canBusObject._type == CanBusType::Fd)
+				if (canBusObject._type == CanBusType::Standard || canBusObject._type == CanBusType::Fd
+					|| canBusObject._type == CanBusType::VoiceToCan)
 				{
 					CanBus bus;
 					bus._baudRate = canBusObject._baudRate;

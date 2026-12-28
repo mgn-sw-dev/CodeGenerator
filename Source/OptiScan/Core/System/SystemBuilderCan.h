@@ -32,6 +32,8 @@ namespace OptiScan::Core::System
          *  @throw runtime_error if a signal cannot be built. */
         void build(const Config::ConfigDatabase & configDatabase, const std::vector<Database::CanDatabase> & canDatabases,
             const std::vector<Database::SelectedSignal> & selectedSignals, GeneratorSystem & system);
+        /** @throw runtime_error if no bus has @p busName. */
+        static size_t findBusIndex(const std::vector<CanBus> & busses, const std::string & busName);
     private:
         /** Selected signal that is added to its interval once the busses are sorted. */
         struct IntervalSignal
@@ -60,15 +62,13 @@ namespace OptiScan::Core::System
             const std::vector<Database::CanDatabase> & canDatabases, GeneratorSystem & system);
         /** Adds the selected signals to the intervals, limited to @p frequencyMax_Hz. */
         void buildIntervals(const std::optional<double> & frequencyMax_Hz, GeneratorSystem & system) const;
-        /** Busses of type Standard and Fd, sorted by hardware id, without messages. */
+        /** Busses of type Standard, Fd and VoiceToCan, sorted by hardware id, without messages. */
         static std::vector<CanBus> createBusses(const Config::ConfigDatabase & configDatabase);
         /** Message without signals. */
         static CanMessage createMessage(const Parser::Dbc::DbcMessage & dbcMessage, const Parser::Dbc::DbcDatabase & dbcDatabase);
         /** @throw runtime_error if the signal uses extended multiplexing. */
         static CanSignal createSignal(const Parser::Dbc::DbcMessage & dbcMessage, const Parser::Dbc::DbcSignal & dbcSignal,
             const Parser::Dbc::DbcDatabase & dbcDatabase, const std::string & displayName);
-        /** @throw runtime_error if no bus has @p busName. */
-        static size_t findBusIndex(const std::vector<CanBus> & busses, const std::string & busName);
         /** Index of the message with @p id in @p bus, size of the messages if not found. On the
          *  bus a message is identified by its id only, the name may differ between dbcs. */
         static size_t findMessageIndex(const CanBus & bus, uint32_t id, bool idIsExtended);
