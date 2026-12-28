@@ -1,4 +1,5 @@
 #include <OptiScan/Core/Generator/FirmwareGenerator.h>
+#include <OptiScan/Core/Generator/SpecificationGenerator.h>
 #include <OptiScan/Core/Generator/SystemGenerator.h>
 #include <fstream>
 #include <stdexcept>
@@ -15,13 +16,17 @@ namespace OptiScan::Core::Generator
 	{
 	}
 
-	void SystemGenerator::generate(const GeneratorSystem & system, const Date & date)
+	void SystemGenerator::generate(const GeneratorSystem & system, const DateTime & time)
 	{
 		this->_files.clear();
 		GeneratedFile firmware;
-		firmware._content = FirmwareGenerator::generateContent(system, date);
+		firmware._content = FirmwareGenerator::generateContent(system, time._date);
 		firmware._name = FirmwareGenerator::fileName(system);
 		this->_files.push_back(firmware);
+		GeneratedFile specification;
+		specification._content = SpecificationGenerator::generateContent(system, time);
+		specification._name = SpecificationGenerator::fileName(system, time._date);
+		this->_files.push_back(specification);
 	}
 
 	void SystemGenerator::setLogHandler(LogHandler * logHandler)

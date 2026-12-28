@@ -122,4 +122,9 @@ namespace OptiScan::Core::Config
 	{
 		return this->_systemName + "Gen" + to_string(this->_generation);
 	}
+
+	string ConfigProjectInfos::traceFileName() const
+	{
+		return this->systemNameWithGeneration() + "Trace";
+	}
 }

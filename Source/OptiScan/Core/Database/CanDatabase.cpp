@@ -2,7 +2,7 @@
 #include <OptiScan/Core/Common/FileSystem.h>
 #include <OptiScan/Core/Database/CanDatabase.h>
 #include <OptiScan/Parser/Dbc/DbcParser.h>
-#include <fstream>
+#include <sstream>
 
 using namespace OptiScan::Core::Common;
 using namespace OptiScan::Parser::Dbc;
@@ -29,11 +29,7 @@ namespace OptiScan::Core::Database
 		{
 			throw runtime_error("CanDatabase::loadDbcDatabase: Dbc file '" + dbcPath.string() + "' does not exist.");
 		}
-		ifstream file(dbcPath, ios::binary);
-		if (!file.is_open())
-		{
-			throw runtime_error("CanDatabase::loadDbcDatabase: Dbc file '" + dbcPath.string() + "' could not be opened.");
-		}
+		istringstream file(FileSystem::readTextAsUtf8(dbcPath));
 		DbcParser parser(&file);
 		parser.parse(this->_dbcDatabase);
 	}

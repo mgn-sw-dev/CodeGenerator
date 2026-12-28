@@ -39,7 +39,7 @@ namespace OptiScan::Core::Generator
 			standardTrace[SystemGeneratorConstants::Version] = FirmwareGenerator::createVersionData(system._standardTrace->_version);
 		}
 		data[SystemGeneratorConstants::SystemName] = system._projectInfo.systemNameWithGeneration();
-		data[SystemGeneratorConstants::TraceFileName] = system._projectInfo.systemNameWithGeneration() + "Trace";
+		data[SystemGeneratorConstants::TraceFileName] = system._projectInfo.traceFileName();
 		data[SystemGeneratorConstants::Version] = FirmwareGenerator::createVersionData(system._projectInfo._systemVersion);
 		data[SystemGeneratorConstants::XcpBusses] = FirmwareGeneratorXcp::createBusData(system);
 		data[SystemGeneratorConstants::XcpIntervals] = FirmwareGeneratorXcp::createIntervalData(system);

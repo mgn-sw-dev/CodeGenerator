@@ -18,9 +18,6 @@ namespace OptiScan::Core::Common
         Date();
         /** */
         Date(uint16_t year, uint8_t month, uint8_t day);
-        /** Current date in utc.
-         *  @throw runtime_error if the system time cannot be converted. */
-        static Date todayUtc();
         /** yyyy-MM-dd. */
         std::string toString() const;
     };

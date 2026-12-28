@@ -1,6 +1,6 @@
 #pragma once
 
-#include <OptiScan/Core/Common/Date.h>
+#include <OptiScan/Core/Common/DateTime.h>
 #include <OptiScan/Core/LogHandler.h>
 #include <OptiScan/Core/System/GeneratorSystem.h>
 #include <filesystem>
@@ -26,9 +26,9 @@ namespace OptiScan::Core::Generator
 
         SystemGenerator();
         /** Recreates @ref _files.
-         *  @param date generation date written to the files.
+         *  @param time generation time written to the files.
          *  @throw runtime_error if a file cannot be generated. */
-        void generate(const System::GeneratorSystem & system, const Common::Date & date);
+        void generate(const System::GeneratorSystem & system, const Common::DateTime & time);
         /** */
         void setLogHandler(LogHandler * logHandler);
         /** Writes @ref _files to @p directory, which is created if needed. Existing files are

@@ -1,4 +1,4 @@
-#include <OptiScan/Core/Common/Date.h>
+#include <OptiScan/Core/Common/DateTime.h>
 #include <OptiScan/Core/Database/SystemDatabase.h>
 #include <OptiScan/Core/Generator/SystemGenerator.h>
 #include <OptiScan/Core/System/SystemBuilder.h>
@@ -51,7 +51,7 @@ int main()
 		systemDatabase.checkSignalsInVmms();
 		systemDatabase.checkSignalMetaData();
 		systemBuilder.build(systemDatabase);
-		systemGenerator.generate(systemBuilder._system, Date::todayUtc());
+		systemGenerator.generate(systemBuilder._system, DateTime::now());
 		systemGenerator.writeFiles(std::filesystem::path(ConfigPath).parent_path() / OutputFolder);
 	}
 	catch (const std::exception & error)

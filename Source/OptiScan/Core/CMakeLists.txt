@@ -12,6 +12,8 @@ target_include_directories(OptiScanCore PUBLIC ${CMAKE_CURRENT_LIST_DIR}/../..)
 set(OptiScanCore_SOURCES
     Common/Date.cpp
     Common/Date.h
+    Common/DateTime.cpp
+    Common/DateTime.h
     Common/FileSystem.cpp
     Common/FileSystem.h
     Common/Version.cpp
@@ -62,6 +64,15 @@ set(OptiScanCore_SOURCES
     Generator/FirmwareGeneratorXcp.h
     Generator/IntervalLayout.cpp
     Generator/IntervalLayout.h
+    Generator/SpecificationConstants.h
+    Generator/SpecificationGenerator.cpp
+    Generator/SpecificationGenerator.h
+    Generator/SpecificationGeneratorCan.cpp
+    Generator/SpecificationGeneratorCan.h
+    Generator/SpecificationGeneratorLin.cpp
+    Generator/SpecificationGeneratorLin.h
+    Generator/SpecificationGeneratorXcp.cpp
+    Generator/SpecificationGeneratorXcp.h
     Generator/SystemGenerator.cpp
     Generator/SystemGenerator.h
     Generator/SystemGeneratorConstants.h
@@ -71,6 +82,8 @@ set(OptiScanCore_SOURCES
     Json/JsonFile.h
     Json/JsonSchemaValidator.h
     Json/JsonSchemaValidator.cpp
+    Json/JsonWriter.cpp
+    Json/JsonWriter.h
     LogHandler.cpp
     LogHandler.h
     System/CanBus.cpp

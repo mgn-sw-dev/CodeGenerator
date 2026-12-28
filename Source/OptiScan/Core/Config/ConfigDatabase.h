@@ -79,6 +79,8 @@ namespace OptiScan::Core::Config
         bool hasValue() const;
         /** System name followed by the generation of the edge, e.g. BevLongHaulGen2. */
         std::string systemNameWithGeneration() const;
+        /** File name of the traces without extension, e.g. BevLongHaulGen2Trace. */
+        std::string traceFileName() const;
     };
 
     class ConfigDatabase 
