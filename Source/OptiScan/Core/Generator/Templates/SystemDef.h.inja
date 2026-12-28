@@ -1,0 +1,76 @@
+#ifndef SYSTEM_DEF_SYSTEM_NAME
+#	define SYSTEM_DEF_SYSTEM_NAME(systemName)
+#endif
+SYSTEM_DEF_SYSTEM_NAME("{{ systemName }}")
+#undef SYSTEM_DEF_SYSTEM_NAME
+
+#ifndef SYSTEM_DEF_VERSION
+#	define SYSTEM_DEF_VERSION(major, minor)
+#endif
+SYSTEM_DEF_VERSION({{ version.major }}, {{ version.minor }})
+#undef SYSTEM_DEF_VERSION
+
+#ifndef SYSTEM_DEF_DATE
+#	define SYSTEM_DEF_DATE(year, month, day)
+#endif
+SYSTEM_DEF_DATE({{ date.year }}, {{ date.month }}, {{ date.day }})
+#undef SYSTEM_DEF_DATE
+
+#ifndef SYSTEM_DEF_TRACE_FILE_NAME
+#	define SYSTEM_DEF_TRACE_FILE_NAME "{{ traceFileName }}"
+#endif
+
+{% if length(canIntervals) > 0 %}
+{% include "SystemDefCan.h.inja" %}
+{% endif %}
+#ifndef SYSTEM_DEF_CAN_BUS_LOAD_INTERVAL
+#	define SYSTEM_DEF_CAN_BUS_LOAD_INTERVAL(id, frequency_Hz)
+#endif
+{% if hasCanBusLoadInterval %}
+SYSTEM_DEF_CAN_BUS_LOAD_INTERVAL({{ canBusLoadInterval.id }}, {{ canBusLoadInterval.frequency_Hz }})
+{% endif %}
+#undef SYSTEM_DEF_CAN_BUS_LOAD_INTERVAL
+
+#ifndef SYSTEM_DEF_DEBUG_INTERVAL
+#	define SYSTEM_DEF_DEBUG_INTERVAL(id, frequency_Hz)
+#endif
+SYSTEM_DEF_DEBUG_INTERVAL({{ debugInterval.id }}, {{ debugInterval.frequency_Hz }})
+#undef SYSTEM_DEF_DEBUG_INTERVAL
+
+{% if hasDm1Interval %}
+#ifndef SYSTEM_DEF_DM1_INTERVAL
+#	define SYSTEM_DEF_DM1_INTERVAL(id, frequency_Hz)
+#endif
+SYSTEM_DEF_DM1_INTERVAL({{ dm1Interval.id }}, {{ dm1Interval.frequency_Hz }})
+#undef SYSTEM_DEF_DM1_INTERVAL
+
+{% endif %}
+#ifndef SYSTEM_DEF_GPS_INTERVAL
+#	define SYSTEM_DEF_GPS_INTERVAL(id, frequency_Hz)
+#endif
+SYSTEM_DEF_GPS_INTERVAL({{ gpsInterval.id }}, {{ gpsInterval.frequency_Hz }})
+#undef SYSTEM_DEF_GPS_INTERVAL
+
+{% if hasGpsSources %}
+{% include "SystemDefGpsSources.h.inja" %}
+{% endif %}
+{% if length(linIntervals) > 0 %}
+{% include "SystemDefLin.h.inja" %}
+{% endif %}
+{% if hasStandardTrace %}
+#ifndef SYSTEM_DEF_STANDARD_TRACE_VERSION
+#	define SYSTEM_DEF_STANDARD_TRACE_VERSION(major, minor)
+#endif
+SYSTEM_DEF_STANDARD_TRACE_VERSION({{ standardTrace.version.major }}, {{ standardTrace.version.minor }})
+#undef SYSTEM_DEF_STANDARD_TRACE_VERSION
+
+#ifndef SYSTEM_DEF_STANDARD_TRACE_INTERVAL
+#	define SYSTEM_DEF_STANDARD_TRACE_INTERVAL(id, frequency_Hz)
+#endif
+SYSTEM_DEF_STANDARD_TRACE_INTERVAL({{ standardTrace.interval.id }}, {{ standardTrace.interval.frequency_Hz }})
+#undef SYSTEM_DEF_STANDARD_TRACE_INTERVAL
+
+{% endif %}
+{% if length(xcpIntervals) > 0 %}
+{% include "SystemDefXcp.h.inja" %}
+{% endif %}

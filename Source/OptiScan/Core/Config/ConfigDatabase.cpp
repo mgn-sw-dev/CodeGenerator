@@ -117,4 +117,9 @@ namespace OptiScan::Core::Config
 			this->_systemName.size() > 0 &&
 			this->_systemVersion != Version();
 	}
+
+	string ConfigProjectInfos::systemNameWithGeneration() const
+	{
+		return this->_systemName + "Gen" + to_string(this->_generation);
+	}
 }

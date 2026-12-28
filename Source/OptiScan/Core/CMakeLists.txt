@@ -1,4 +1,5 @@
 find_package(Extern)
+include(${CMAKE_CURRENT_LIST_DIR}/../../../cmake/EmbedTemplates.cmake)
 
 add_library(OptiScanCore STATIC)
 
@@ -9,6 +10,8 @@ target_link_libraries(OptiScanCore PUBLIC
 target_include_directories(OptiScanCore PUBLIC ${CMAKE_CURRENT_LIST_DIR}/../..)
 
 set(OptiScanCore_SOURCES
+    Common/Date.cpp
+    Common/Date.h
     Common/FileSystem.cpp
     Common/FileSystem.h
     Common/Version.cpp
@@ -48,6 +51,21 @@ set(OptiScanCore_SOURCES
     Config/SystemConfig.h
     Config/SystemConfig.inl.h
     Config/SystemConfigConstants.h
+    Generator/EmbeddedTemplates.h
+    Generator/FirmwareGenerator.cpp
+    Generator/FirmwareGenerator.h
+    Generator/FirmwareGeneratorCan.cpp
+    Generator/FirmwareGeneratorCan.h
+    Generator/FirmwareGeneratorLin.cpp
+    Generator/FirmwareGeneratorLin.h
+    Generator/FirmwareGeneratorXcp.cpp
+    Generator/FirmwareGeneratorXcp.h
+    Generator/IntervalLayout.cpp
+    Generator/IntervalLayout.h
+    Generator/SystemGenerator.cpp
+    Generator/SystemGenerator.h
+    Generator/TemplateRenderer.cpp
+    Generator/TemplateRenderer.h
     Json/JsonFile.cpp
     Json/JsonFile.h
     Json/JsonSchemaValidator.h
@@ -87,4 +105,17 @@ set(OptiScanCore_SOURCES
     System/XcpBus.h
 )
 
-target_sources(OptiScanCore PRIVATE ${OptiScanCore_SOURCES})
+set(OptiScanCore_TEMPLATES
+    Generator/Templates/SystemDef.h.inja
+    Generator/Templates/SystemDefCan.h.inja
+    Generator/Templates/SystemDefGpsSources.h.inja
+    Generator/Templates/SystemDefLin.h.inja
+    Generator/Templates/SystemDefXcp.h.inja
+)
+embed_templates(${CMAKE_CURRENT_BINARY_DIR}/EmbeddedTemplates.cpp ${OptiScanCore_TEMPLATES})
+
+target_sources(OptiScanCore PRIVATE
+    ${OptiScanCore_SOURCES}
+    ${OptiScanCore_TEMPLATES}
+    ${CMAKE_CURRENT_BINARY_DIR}/EmbeddedTemplates.cpp
+)

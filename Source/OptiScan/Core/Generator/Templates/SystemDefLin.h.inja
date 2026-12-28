@@ -1,0 +1,56 @@
+#ifndef SYSTEM_DEF_LIN_INTERVAL_LIST
+#	define SYSTEM_DEF_LIN_INTERVAL_LIST(count)
+#endif
+#ifndef SYSTEM_DEF_LIN_INTERVAL
+#	define SYSTEM_DEF_LIN_INTERVAL(id, frequency_Hz)
+#endif
+#ifndef SYSTEM_DEF_LIN_INTERVAL_LIST_END
+#	define SYSTEM_DEF_LIN_INTERVAL_LIST_END()
+#endif
+SYSTEM_DEF_LIN_INTERVAL_LIST({{ length(linIntervals) }})
+{% for interval in linIntervals %}
+	SYSTEM_DEF_LIN_INTERVAL({{ interval.id }}, {{ interval.frequency_Hz }})
+{% endfor %}
+SYSTEM_DEF_LIN_INTERVAL_LIST_END()
+#undef SYSTEM_DEF_LIN_INTERVAL_LIST
+#undef SYSTEM_DEF_LIN_INTERVAL
+#undef SYSTEM_DEF_LIN_INTERVAL_LIST_END
+
+#ifndef SYSTEM_DEF_LIN_BUS_LIST
+#	define SYSTEM_DEF_LIN_BUS_LIST(count)
+#endif
+#ifndef SYSTEM_DEF_LIN_BUS
+#	define SYSTEM_DEF_LIN_BUS(id, hardware, baudRate)
+#endif
+#ifndef SYSTEM_DEF_LIN_BUS_LIST_END
+#	define SYSTEM_DEF_LIN_BUS_LIST_END()
+#endif
+SYSTEM_DEF_LIN_BUS_LIST({{ length(linBusses) }})
+{% for bus in linBusses %}
+	SYSTEM_DEF_LIN_BUS({{ bus.name }}, {{ bus.hardware }}, {{ bus.baudRate }})
+{% endfor %}
+SYSTEM_DEF_LIN_BUS_LIST_END()
+#undef SYSTEM_DEF_LIN_BUS_LIST
+#undef SYSTEM_DEF_LIN_BUS
+#undef SYSTEM_DEF_LIN_BUS_LIST_END
+
+#ifndef SYSTEM_DEF_LIN_INTERVAL_FRAME_MAP
+#	define SYSTEM_DEF_LIN_INTERVAL_FRAME_MAP(intervalId, frameCount, dataSize)
+#endif
+#ifndef SYSTEM_DEF_LIN_INTERVAL_FRAME
+#	define SYSTEM_DEF_LIN_INTERVAL_FRAME(offset, busId, name, id, byteLength)
+#endif
+#ifndef SYSTEM_DEF_LIN_INTERVAL_FRAME_MAP_END
+#	define SYSTEM_DEF_LIN_INTERVAL_FRAME_MAP_END()
+#endif
+{% for interval in linIntervals %}
+SYSTEM_DEF_LIN_INTERVAL_FRAME_MAP({{ interval.id }}, {{ length(interval.frames) }}, {{ interval.frameDataSize }})
+	{% for frame in interval.frames %}
+	SYSTEM_DEF_LIN_INTERVAL_FRAME({{ frame.offset }}, {{ frame.busName }}, {{ frame.name }}, {{ frame.id }}, {{ frame.byteLength }})
+	{% endfor %}
+SYSTEM_DEF_LIN_INTERVAL_FRAME_MAP_END()
+{% endfor %}
+#undef SYSTEM_DEF_LIN_INTERVAL_FRAME_MAP
+#undef SYSTEM_DEF_LIN_INTERVAL_FRAME
+#undef SYSTEM_DEF_LIN_INTERVAL_FRAME_MAP_END
+

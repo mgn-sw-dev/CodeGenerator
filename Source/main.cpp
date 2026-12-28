@@ -1,10 +1,15 @@
+#include <OptiScan/Core/Common/Date.h>
 #include <OptiScan/Core/Database/SystemDatabase.h>
+#include <OptiScan/Core/Generator/SystemGenerator.h>
 #include <OptiScan/Core/System/SystemBuilder.h>
 #include <OptiScan/View/Console/ConsoleLogHandler.h>
 #include <exception>
+#include <filesystem>
 #include <string>
 
+using namespace OptiScan::Core::Common;
 using namespace OptiScan::Core::Database;
+using namespace OptiScan::Core::Generator;
 using namespace OptiScan::Core::System;
 using namespace OptiScan::View::Console;
 
@@ -21,6 +26,8 @@ namespace
 	// Signals with signal errors (not found in their vmm, overlapping, defined differently in
 	// another dbc of the bus) are logged and dropped instead of stopping the generator.
 	const bool IgnoreSignalErrors = true;
+	// Folder for the generated files, next to the config.
+	const std::string OutputFolder = "Generated";
 }
 
 int main()
@@ -33,6 +40,8 @@ int main()
 	systemDatabase.setLogHandler(&logHandler);
 	SystemBuilder systemBuilder;
 	systemBuilder.setLogHandler(&logHandler);
+	SystemGenerator systemGenerator;
+	systemGenerator.setLogHandler(&logHandler);
 	int result = 0;
 	try
 	{
@@ -42,6 +51,8 @@ int main()
 		systemDatabase.checkSignalsInVmms();
 		systemDatabase.checkSignalMetaData();
 		systemBuilder.build(systemDatabase);
+		systemGenerator.generate(systemBuilder._system, Date::todayUtc());
+		systemGenerator.writeFiles(std::filesystem::path(ConfigPath).parent_path() / OutputFolder);
 	}
 	catch (const std::exception & error)
 	{

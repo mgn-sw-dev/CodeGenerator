@@ -1,0 +1,105 @@
+#ifndef SYSTEM_DEF_XCP_INTERVAL_LIST
+#	define SYSTEM_DEF_XCP_INTERVAL_LIST(count)
+#endif
+#ifndef SYSTEM_DEF_XCP_INTERVAL
+#	define SYSTEM_DEF_XCP_INTERVAL(id, frequency_Hz)
+#endif
+#ifndef SYSTEM_DEF_XCP_INTERVAL_LIST_END
+#	define SYSTEM_DEF_XCP_INTERVAL_LIST_END()
+#endif
+SYSTEM_DEF_XCP_INTERVAL_LIST({{ length(xcpIntervals) }})
+{% for interval in xcpIntervals %}
+	SYSTEM_DEF_XCP_INTERVAL({{ interval.id }}, {{ interval.frequency_Hz }})
+{% endfor %}
+SYSTEM_DEF_XCP_INTERVAL_LIST_END()
+#undef SYSTEM_DEF_XCP_INTERVAL_LIST
+#undef SYSTEM_DEF_XCP_INTERVAL
+#undef SYSTEM_DEF_XCP_INTERVAL_LIST_END
+
+#ifndef SYSTEM_DEF_XCP_BUS_LIST
+#	define SYSTEM_DEF_XCP_BUS_LIST(count)
+#endif
+#ifndef SYSTEM_DEF_XCP_BUS
+#	define SYSTEM_DEF_XCP_BUS(id, hardware, baudRate, masterCanId, slaveCanId, usesSeedAndKey)
+#endif
+#ifndef SYSTEM_DEF_XCP_BUS_T_ARRAY
+#	define SYSTEM_DEF_XCP_BUS_T_ARRAY(id, t1_ms, t2_ms, t3_ms, t4_ms, t5_ms, t6_ms, t7_ms)
+#endif
+#ifndef SYSTEM_DEF_XCP_BUS_LIST_END
+#	define SYSTEM_DEF_XCP_BUS_LIST_END()
+#endif
+SYSTEM_DEF_XCP_BUS_LIST({{ length(xcpBusses) }})
+{% for bus in xcpBusses %}
+	SYSTEM_DEF_XCP_BUS({{ bus.name }}, {{ bus.hardware }}, {{ bus.baudRate }}, {{ bus.masterCanId }}, {{ bus.slaveCanId }}, {{ bus.usesSeedAndKey }})
+	SYSTEM_DEF_XCP_BUS_T_ARRAY({{ bus.name }}, {{ bus.t1_ms }}, {{ bus.t2_ms }}, {{ bus.t3_ms }}, {{ bus.t4_ms }}, {{ bus.t5_ms }}, {{ bus.t6_ms }}, {{ bus.t7_ms }})
+{% endfor %}
+SYSTEM_DEF_XCP_BUS_LIST_END()
+#undef SYSTEM_DEF_XCP_BUS_LIST
+#undef SYSTEM_DEF_XCP_BUS
+#undef SYSTEM_DEF_XCP_BUS_T_ARRAY
+#undef SYSTEM_DEF_XCP_BUS_LIST_END
+
+#ifndef SYSTEM_DEF_XCP_ODT_MAP
+#	define SYSTEM_DEF_XCP_ODT_MAP(busId, pollListCount)
+#endif
+#ifndef SYSTEM_DEF_XCP_ODT_POLL_LIST
+#	define SYSTEM_DEF_XCP_ODT_POLL_LIST(index, intervalTime_ms, odtCount)
+#endif
+#ifndef SYSTEM_DEF_XCP_ODT
+#	define SYSTEM_DEF_XCP_ODT(index, ecuAddress, size, odtEntryCount, intervalIndex, intervalOffset)
+#endif
+#ifndef SYSTEM_DEF_XCP_ODT_ENTRY
+#	define SYSTEM_DEF_XCP_ODT_ENTRY(index, size, signalName, signalEcuAddress, signalOffset)
+#endif
+#ifndef SYSTEM_DEF_XCP_ODT_END
+#	define SYSTEM_DEF_XCP_ODT_END()
+#endif
+#ifndef SYSTEM_DEF_XCP_ODT_POLL_LIST_END
+#	define SYSTEM_DEF_XCP_ODT_POLL_LIST_END()
+#endif
+#ifndef SYSTEM_DEF_XCP_ODT_MAP_END
+#	define SYSTEM_DEF_XCP_ODT_MAP_END()
+#endif
+{% for bus in xcpBusses %}
+SYSTEM_DEF_XCP_ODT_MAP({{ bus.name }}, {{ length(bus.pollLists) }})
+	{% for pollList in bus.pollLists %}
+	SYSTEM_DEF_XCP_ODT_POLL_LIST({{ loop.index }}, {{ pollList.intervalTime_ms }}, {{ length(pollList.odts) }})
+		{% for odt in pollList.odts %}
+		SYSTEM_DEF_XCP_ODT({{ loop.index }}, {{ odt.ecuAddress }}, {{ odt.size }}, {{ length(odt.entries) }}, {{ odt.intervalIndex }}, {{ odt.intervalOffset }})
+			{% for entry in odt.entries %}
+			SYSTEM_DEF_XCP_ODT_ENTRY({{ loop.index }}, {{ entry.size }}, {{ entry.signalName }}, {{ entry.signalEcuAddress }}, {{ entry.signalOffset }})
+			{% endfor %}
+		SYSTEM_DEF_XCP_ODT_END()
+		{% endfor %}
+	SYSTEM_DEF_XCP_ODT_POLL_LIST_END()
+	{% endfor %}
+SYSTEM_DEF_XCP_ODT_MAP_END()
+{% endfor %}
+#undef SYSTEM_DEF_XCP_ODT_MAP
+#undef SYSTEM_DEF_XCP_ODT_POLL_LIST
+#undef SYSTEM_DEF_XCP_ODT
+#undef SYSTEM_DEF_XCP_ODT_ENTRY
+#undef SYSTEM_DEF_XCP_ODT_END
+#undef SYSTEM_DEF_XCP_ODT_POLL_LIST_END
+#undef SYSTEM_DEF_XCP_ODT_MAP_END
+
+#ifndef SYSTEM_DEF_XCP_INTERVAL_ODT_MAP
+#	define SYSTEM_DEF_XCP_INTERVAL_ODT_MAP(intervalId, odtCount, dataSize)
+#endif
+#ifndef SYSTEM_DEF_XCP_INTERVAL_ODT
+#	define SYSTEM_DEF_XCP_INTERVAL_ODT(offset, busId, ecuAddress, size)
+#endif
+#ifndef SYSTEM_DEF_XCP_INTERVAL_ODT_MAP_END
+#	define SYSTEM_DEF_XCP_INTERVAL_ODT_MAP_END()
+#endif
+{% for interval in xcpIntervals %}
+SYSTEM_DEF_XCP_INTERVAL_ODT_MAP({{ interval.id }}, {{ length(interval.odts) }}, {{ interval.odtDataSize }})
+	{% for odt in interval.odts %}
+	SYSTEM_DEF_XCP_INTERVAL_ODT({{ odt.offset }}, {{ odt.busName }}, {{ odt.ecuAddress }}, {{ odt.size }})
+	{% endfor %}
+SYSTEM_DEF_XCP_INTERVAL_ODT_MAP_END()
+{% endfor %}
+#undef SYSTEM_DEF_XCP_INTERVAL_ODT_MAP
+#undef SYSTEM_DEF_XCP_INTERVAL_ODT
+#undef SYSTEM_DEF_XCP_INTERVAL_ODT_MAP_END
+

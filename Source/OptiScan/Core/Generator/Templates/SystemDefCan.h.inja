@@ -1,0 +1,155 @@
+#ifndef SYSTEM_DEF_CAN_INTERVAL_LIST
+#	define SYSTEM_DEF_CAN_INTERVAL_LIST(count)
+#endif
+#ifndef SYSTEM_DEF_CAN_INTERVAL
+#	define SYSTEM_DEF_CAN_INTERVAL(id, frequency_Hz)
+#endif
+#ifndef SYSTEM_DEF_CAN_INTERVAL_LIST_END
+#	define SYSTEM_DEF_CAN_INTERVAL_LIST_END()
+#endif
+SYSTEM_DEF_CAN_INTERVAL_LIST({{ length(canIntervals) }})
+{% for interval in canIntervals %}
+	SYSTEM_DEF_CAN_INTERVAL({{ interval.id }}, {{ interval.frequency_Hz }})
+{% endfor %}
+SYSTEM_DEF_CAN_INTERVAL_LIST_END()
+#undef SYSTEM_DEF_CAN_INTERVAL_LIST
+#undef SYSTEM_DEF_CAN_INTERVAL
+#undef SYSTEM_DEF_CAN_INTERVAL_LIST_END
+
+#ifndef SYSTEM_DEF_CAN_BUS_LIST
+#	define SYSTEM_DEF_CAN_BUS_LIST(count)
+#endif
+#ifndef SYSTEM_DEF_CAN_BUS
+#	define SYSTEM_DEF_CAN_BUS(id, hardware, baudRate)
+#endif
+#ifndef SYSTEM_DEF_CAN_BUS_FD
+#	define SYSTEM_DEF_CAN_BUS_FD(id, hardware, baudRate, dataBaudRate) \
+		SYSTEM_DEF_CAN_BUS(id, hardware, baudRate)
+#endif
+#ifndef SYSTEM_DEF_CAN_BUS_LIST_END
+#	define SYSTEM_DEF_CAN_BUS_LIST_END()
+#endif
+SYSTEM_DEF_CAN_BUS_LIST({{ length(canBusses) }})
+{% for bus in canBusses %}
+	{% if bus.isFd %}
+	SYSTEM_DEF_CAN_BUS_FD({{ bus.name }}, {{ bus.hardware }}, {{ bus.baudRate }}, {{ bus.dataBaudRate }})
+	{% else %}
+	SYSTEM_DEF_CAN_BUS({{ bus.name }}, {{ bus.hardware }}, {{ bus.baudRate }})
+	{% endif %}
+{% endfor %}
+SYSTEM_DEF_CAN_BUS_LIST_END()
+#undef SYSTEM_DEF_CAN_BUS_LIST
+#undef SYSTEM_DEF_CAN_BUS
+#undef SYSTEM_DEF_CAN_BUS_FD
+#undef SYSTEM_DEF_CAN_BUS_LIST_END
+
+#ifndef SYSTEM_DEF_CAN_MESSAGE_MAP
+#	define SYSTEM_DEF_CAN_MESSAGE_MAP(busId, count)
+#endif
+#ifndef SYSTEM_DEF_CAN_MESSAGE
+#	define SYSTEM_DEF_CAN_MESSAGE(name, id, size)
+#endif
+#ifndef SYSTEM_DEF_CAN_MESSAGE_MULTIPLEX
+#	define SYSTEM_DEF_CAN_MESSAGE_MULTIPLEX(name, id, size, multiplexorStartBit, multiplexorBitLength, multiplexorByteOrder) \
+		SYSTEM_DEF_CAN_MESSAGE(name, id, size)
+#endif
+#ifndef SYSTEM_DEF_CAN_MESSAGE_ENTRY
+#	define SYSTEM_DEF_CAN_MESSAGE_ENTRY(intervalIndex, intervalOffset)
+#endif
+#ifndef SYSTEM_DEF_CAN_MESSAGE_ENTRY_MULTIPLEX
+#	define SYSTEM_DEF_CAN_MESSAGE_ENTRY_MULTIPLEX(intervalIndex, intervalOffset, multiplexorSwitchValue) \
+		SYSTEM_DEF_CAN_MESSAGE_ENTRY(intervalIndex, intervalOffset)
+#endif
+#ifndef SYSTEM_DEF_CAN_MESSAGE_END
+#	define SYSTEM_DEF_CAN_MESSAGE_END()
+#endif
+#ifndef SYSTEM_DEF_CAN_MESSAGE_MAP_END
+#	define SYSTEM_DEF_CAN_MESSAGE_MAP_END()
+#endif
+{% for bus in canBusses %}
+{% if length(bus.messages) > 0 %}
+SYSTEM_DEF_CAN_MESSAGE_MAP({{ bus.name }}, {{ length(bus.messages) }})
+	{% for message in bus.messages %}
+	{% if message.isMultiplexed %}
+	SYSTEM_DEF_CAN_MESSAGE_MULTIPLEX({{ message.name }}, {{ message.id }}, {{ message.byteLength }}, {{ message.multiplexor.startBit }}, {{ message.multiplexor.bitLength }}, {{ message.multiplexor.byteOrder }})
+	{% else %}
+	SYSTEM_DEF_CAN_MESSAGE({{ message.name }}, {{ message.id }}, {{ message.byteLength }})
+	{% endif %}
+		{% for entry in message.entries %}
+		{% if entry.isMultiplexed %}
+		SYSTEM_DEF_CAN_MESSAGE_ENTRY_MULTIPLEX({{ entry.intervalIndex }}, {{ entry.intervalOffset }}, {{ entry.multiplexorSwitchValue }})
+		{% else %}
+		SYSTEM_DEF_CAN_MESSAGE_ENTRY({{ entry.intervalIndex }}, {{ entry.intervalOffset }})
+		{% endif %}
+		{% endfor %}
+	SYSTEM_DEF_CAN_MESSAGE_END()
+	{% endfor %}
+SYSTEM_DEF_CAN_MESSAGE_MAP_END()
+{% endif %}
+{% endfor %}
+#undef SYSTEM_DEF_CAN_MESSAGE_MAP
+#undef SYSTEM_DEF_CAN_MESSAGE
+#undef SYSTEM_DEF_CAN_MESSAGE_MULTIPLEX
+#undef SYSTEM_DEF_CAN_MESSAGE_ENTRY
+#undef SYSTEM_DEF_CAN_MESSAGE_ENTRY_MULTIPLEX
+#undef SYSTEM_DEF_CAN_MESSAGE_END
+#undef SYSTEM_DEF_CAN_MESSAGE_MAP_END
+
+#ifndef SYSTEM_DEF_CAN_INTERVAL_MESSAGE_MAP
+#	define SYSTEM_DEF_CAN_INTERVAL_MESSAGE_MAP(intervalId, messageCount, dataSize)
+#endif
+#ifndef SYSTEM_DEF_CAN_INTERVAL_MESSAGE
+#	define SYSTEM_DEF_CAN_INTERVAL_MESSAGE(offset, busId, name, byteLength)
+#endif
+#ifndef SYSTEM_DEF_CAN_INTERVAL_MESSAGE_MULTIPLEX
+#	define SYSTEM_DEF_CAN_INTERVAL_MESSAGE_MULTIPLEX(offset, busId, name, byteLength, multiplexerSwitchValue) \
+		SYSTEM_DEF_CAN_INTERVAL_MESSAGE(offset, busId, name, byteLength)
+#endif
+#ifndef SYSTEM_DEF_CAN_INTERVAL_MESSAGE_MAP_END
+#	define SYSTEM_DEF_CAN_INTERVAL_MESSAGE_MAP_END()
+#endif
+{% for interval in canIntervals %}
+SYSTEM_DEF_CAN_INTERVAL_MESSAGE_MAP({{ interval.id }}, {{ length(interval.messages) }}, {{ interval.messageDataSize }})
+	{% for message in interval.messages %}
+	{% if message.isMultiplexed %}
+	SYSTEM_DEF_CAN_INTERVAL_MESSAGE_MULTIPLEX({{ message.offset }}, {{ message.busName }}, {{ message.name }}, {{ message.byteLength }}, {{ message.multiplexorSwitchValue }})
+	{% else %}
+	SYSTEM_DEF_CAN_INTERVAL_MESSAGE({{ message.offset }}, {{ message.busName }}, {{ message.name }}, {{ message.byteLength }})
+	{% endif %}
+	{% endfor %}
+SYSTEM_DEF_CAN_INTERVAL_MESSAGE_MAP_END()
+{% endfor %}
+#undef SYSTEM_DEF_CAN_INTERVAL_MESSAGE_MAP
+#undef SYSTEM_DEF_CAN_INTERVAL_MESSAGE
+#undef SYSTEM_DEF_CAN_INTERVAL_MESSAGE_MULTIPLEX
+#undef SYSTEM_DEF_CAN_INTERVAL_MESSAGE_MAP_END
+
+#ifndef SYSTEM_DEF_CAN_INTERVAL_SIGNAL_MAP
+#	define SYSTEM_DEF_CAN_INTERVAL_SIGNAL_MAP(intervalId, signalCount, byteSize, dataBitSize, padBitSize)
+#endif
+#ifndef SYSTEM_DEF_CAN_INTERVAL_SIGNAL
+#	define SYSTEM_DEF_CAN_INTERVAL_SIGNAL(offset, busId, message, messageSize, name, startBit, bitLength, byteOrder, intervalCanOffset)
+#endif
+#ifndef SYSTEM_DEF_CAN_INTERVAL_SIGNAL_MULTIPLEX
+#	define SYSTEM_DEF_CAN_INTERVAL_SIGNAL_MULTIPLEX(offset, busId, message, messageSize, name, startBit, bitLength, byteOrder, intervalCanOffset, multiplexerSwitchValue) \
+		SYSTEM_DEF_CAN_INTERVAL_SIGNAL(offset, busId, message, messageSize, name, startBit, bitLength, byteOrder, intervalCanOffset)
+#endif
+#ifndef SYSTEM_DEF_CAN_INTERVAL_SIGNAL_MAP_END
+#	define SYSTEM_DEF_CAN_INTERVAL_SIGNAL_MAP_END()
+#endif
+{% for interval in canIntervals %}
+SYSTEM_DEF_CAN_INTERVAL_SIGNAL_MAP({{ interval.id }}, {{ length(interval.signals) }}, {{ interval.signalByteSize }}, {{ interval.signalBitSize }}, {{ interval.signalPadBitSize }})
+	{% for signal in interval.signals %}
+	{% if signal.isMultiplexed %}
+	SYSTEM_DEF_CAN_INTERVAL_SIGNAL_MULTIPLEX({{ signal.offset }}, {{ signal.busName }}, {{ signal.messageName }}, {{ signal.messageByteLength }}, {{ signal.name }}, {{ signal.startBit }}, {{ signal.bitLength }}, {{ signal.byteOrder }}, {{ signal.messageOffset }}, {{ signal.multiplexorSwitchValue }})
+	{% else %}
+	SYSTEM_DEF_CAN_INTERVAL_SIGNAL({{ signal.offset }}, {{ signal.busName }}, {{ signal.messageName }}, {{ signal.messageByteLength }}, {{ signal.name }}, {{ signal.startBit }}, {{ signal.bitLength }}, {{ signal.byteOrder }}, {{ signal.messageOffset }})
+	{% endif %}
+	{% endfor %}
+SYSTEM_DEF_CAN_INTERVAL_SIGNAL_MAP_END()
+{% endfor %}
+#undef SYSTEM_DEF_CAN_INTERVAL_SIGNAL_MAP
+#undef SYSTEM_DEF_CAN_INTERVAL_SIGNAL
+#undef SYSTEM_DEF_CAN_INTERVAL_SIGNAL_MULTIPLEX
+#undef SYSTEM_DEF_CAN_INTERVAL_SIGNAL_MAP_END
+

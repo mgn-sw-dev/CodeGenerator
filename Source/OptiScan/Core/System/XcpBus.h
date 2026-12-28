@@ -126,7 +126,7 @@ namespace OptiScan::Core::System
     {
     public:
         uint32_t _intervalTime_ms;
-        /** Sorted by address. */
+        /** Measurements by address, then the array elements in the order of the selection. */
         std::vector<XcpOdt> _odts;
 
         XcpPollList();
@@ -145,7 +145,7 @@ namespace OptiScan::Core::System
         std::string _name;
         /** Sorted by interval time, fastest first. */
         std::vector<XcpPollList> _pollLists;
-        /** Sorted by ecu address. */
+        /** Measurements by ecu address, then the array elements in the order of the selection. */
         std::vector<XcpSignal> _signals;
         uint32_t _slaveCanId;
         bool _slaveCanIdIsExtended;

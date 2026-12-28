@@ -74,8 +74,8 @@ namespace OptiScan::Core::System
         /** Sets the can ids, timeouts and baud rate of @p bus from config and a2l.
          *  @throw runtime_error if the xcp parameters are missing or not supported. */
         static void initializeBus(XcpBus & bus, const Config::CanBusObject & busObject, const Parser::A2l::Mcd::McdModule & module);
-        /** By bus, poll list and odt index. */
-        static void sortIntervalOdts(std::vector<XcpTraceInterval> & intervals);
+        /** Sorts the odts of every xcp interval by bus, poll list and ecu address. */
+        static void sortIntervalOdts(GeneratorSystem & system);
         /** Checks address, error mask, resolution and byte order.
          *  @throw runtime_error if one of them is not supported. */
         static void validateMeasurement(const Parser::A2l::Mcd::McdMeasurement & measurement,

@@ -77,6 +77,8 @@ namespace OptiScan::Core::Config
         void clear();
         /** */
         bool hasValue() const;
+        /** System name followed by the generation of the edge, e.g. BevLongHaulGen2. */
+        std::string systemNameWithGeneration() const;
     };
 
     class ConfigDatabase 

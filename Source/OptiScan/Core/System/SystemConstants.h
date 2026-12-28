@@ -11,6 +11,8 @@ namespace OptiScan::Core::System
     {
     public:
         static constexpr double CanBusLoadIntervalFrequency_Hz = 1.0;
+        /** Longest can signal the firmware can extract. */
+        static constexpr uint32_t CanSignalBitLengthMax = 64;
         static constexpr double Dm1IntervalFrequency_Hz = 1.0;
         /** Ids of the gps sources, see @ref GeneratorSystem::_gpsSources. */
         struct GpsSourceId
@@ -51,6 +53,9 @@ namespace OptiScan::Core::System
         };
 
         static inline const std::string GpsSourceNameEstinoEdge = "EstinoEdge";
+        /** Size of the status in front of every message, frame or odt in the raw data of an
+         *  interval. */
+        static constexpr uint32_t IntervalStatusSize_byte = 1;
         static constexpr double StandardTraceIntervalFrequency = 10.0;
         /** Memory of the standard trace in the firmware. */
         struct StandardTraceMemory

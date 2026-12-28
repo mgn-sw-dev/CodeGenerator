@@ -95,6 +95,7 @@ namespace OptiScan::Core::System
 			measurements.emplace(measurement._name.toString(), &measurement);
 		}
 
+		vector<pair<XcpSignal, double>> arrayAccessFrequencies;
 		vector<pair<XcpSignal, double>> signalFrequencies;
 		set<string> signalNames;
 		for (const SelectedSignal * selectedSignal : selectedSignals)
@@ -140,8 +141,16 @@ namespace OptiScan::Core::System
 				frequency_Hz = *frequencyMax_Hz;
 				this->_cappedSignalCount++;
 			}
-			signalFrequencies.emplace_back(SystemBuilderXcp::createSignal(*measurement, module, *selectedSignal, arrayIndex,
-				location), frequency_Hz);
+			const pair<XcpSignal, double> signalFrequency(SystemBuilderXcp::createSignal(*measurement, module, *selectedSignal,
+				arrayIndex, location), frequency_Hz);
+			if (arrayIndex.has_value())
+			{
+				arrayAccessFrequencies.push_back(signalFrequency);
+			}
+			else
+			{
+				signalFrequencies.push_back(signalFrequency);
+			}
 		}
 
 		stable_sort(signalFrequencies.begin(), signalFrequencies.end(),
@@ -149,6 +158,9 @@ namespace OptiScan::Core::System
 			{
 				return a.first._ecuAddress < b.first._ecuAddress;
 			});
+		// Poll order of the old generator: measurements by address, then the elements of arrays
+		// in the order of the selection. To be revised with the xcp refactoring.
+		signalFrequencies.insert(signalFrequencies.end(), arrayAccessFrequencies.cbegin(), arrayAccessFrequencies.cend());
 		vector<double> frequencies_Hz;
 		for (pair<XcpSignal, double> & signalFrequency : signalFrequencies)
 		{
@@ -175,7 +187,7 @@ namespace OptiScan::Core::System
 				+ LogHandler::doubleToString(*frequencyMax_Hz) + " Hz instead of the selected one");
 		}
 		SystemBuilderBase::sortIntervalsByFrequency(system._xcpIntervals);
-		SystemBuilderXcp::sortIntervalOdts(system._xcpIntervals);
+		SystemBuilderXcp::sortIntervalOdts(system);
 		SystemBuilderBase::assignIntervalIds(system._xcpIntervals, SystemConstants::IntervalId::XcpCanMin,
 			SystemConstants::IntervalId::XcpCanMax, "xcp");
 	}
@@ -508,13 +520,15 @@ namespace OptiScan::Core::System
 		bus._usesSeedAndKey = protocolLayer._seedAndKeyExternalFunction.has_value();
 	}
 
-	void SystemBuilderXcp::sortIntervalOdts(vector<XcpTraceInterval> & intervals)
+	void SystemBuilderXcp::sortIntervalOdts(GeneratorSystem & system)
 	{
-		for (XcpTraceInterval & interval : intervals)
+		for (XcpTraceInterval & interval : system._xcpIntervals)
 		{
-			stable_sort(interval._odts.begin(), interval._odts.end(), [](const XcpOdtRef & a, const XcpOdtRef & b)
+			stable_sort(interval._odts.begin(), interval._odts.end(), [&system](const XcpOdtRef & a, const XcpOdtRef & b)
 			{
-				return tie(a._busIndex, a._pollListIndex, a._odtIndex) < tie(b._busIndex, b._pollListIndex, b._odtIndex);
+				const uint32_t addressA = system.xcpBus(a).odtAddress(system.xcpOdt(a));
+				const uint32_t addressB = system.xcpBus(b).odtAddress(system.xcpOdt(b));
+				return tie(a._busIndex, a._pollListIndex, addressA) < tie(b._busIndex, b._pollListIndex, addressB);
 			});
 		}
 	}
