@@ -38,6 +38,10 @@
 *.ldf
 *.a2l
 
+# Build folders
+_PACKAGE/
+cmake-build-*/
+
 # folders
 *Test/BevLongHaul
 *Test/BharatBenzAstra2

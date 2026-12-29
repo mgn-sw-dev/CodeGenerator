@@ -1,18 +1,13 @@
-find_package(CodeGeneratorIcon)
-find_package(OptiScanCore)
-find_package(OptiScanParser)
-find_package(OptiScanView)
-# ToDo: Qt only for View needed
-qt_add_executable(CodeGenerator)
+add_executable(CodeGenerator)
 
 target_link_libraries(CodeGenerator PRIVATE
-        OptiScanCore
-        OptiScanParser
-        OptiScanView
         CodeGeneratorIcon
-        # OptiScanViews
+        OptiScanCore
+        OptiScanView
 )
 set_target_properties(CodeGenerator PROPERTIES
+        # The program lies directly in the build folder, not in its subfolder Source.
+        RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}
         VERSION_MAJOR 0
         VERSION_MINOR 0
         VERSION_REVISION 0

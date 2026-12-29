@@ -1,4 +1,3 @@
-find_package(OptiScanCore)
 add_library(OptiScanView STATIC)
 target_link_libraries(OptiScanView PUBLIC
     OptiScanCore
