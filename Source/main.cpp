@@ -3,6 +3,7 @@
 #include <OptiScan/Core/Generator/SystemGenerator.h>
 #include <OptiScan/Core/LogRecorder.h>
 #include <OptiScan/Core/System/SystemBuilder.h>
+#include <OptiScan/Core/System/SystemLogger.h>
 #include <OptiScan/View/Console/ConsoleLogHandler.h>
 #include <exception>
 #include <filesystem>
@@ -44,6 +45,8 @@ int main()
 	systemDatabase.setLogHandler(&logHandler);
 	SystemBuilder systemBuilder;
 	systemBuilder.setLogHandler(&logHandler);
+	SystemLogger systemLogger;
+	systemLogger.setLogHandler(&logHandler);
 	SystemGenerator systemGenerator;
 	systemGenerator.setLogHandler(&logHandler);
 	int result = 0;
@@ -55,10 +58,11 @@ int main()
 		systemDatabase.checkSignalsInVmms();
 		systemDatabase.checkSignalMetaData();
 		systemBuilder.build(systemDatabase);
+		systemLogger.logSystem(systemBuilder._system);
 		const DateTime generationTime = DateTime::now();
 		const std::filesystem::path outputPath = std::filesystem::path(ConfigPath).parent_path() / OutputFolder;
 		systemGenerator.generate(systemBuilder._system, generationTime);
-		systemBuilder.logTraceFileSummary();
+		systemLogger.logTraceFileSummary(systemBuilder._system);
 		systemGenerator.writeFiles(outputPath);
 		systemGenerator.writeLogFile(systemBuilder._system, generationTime, logHandler._text, outputPath);
 	}

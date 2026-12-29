@@ -133,6 +133,8 @@ set(OptiScanCore_SOURCES
     System/SystemBuilderXcp.h
     System/SystemBuilderXcp.inl.h
     System/SystemConstants.h
+    System/SystemLogger.cpp
+    System/SystemLogger.h
     System/TraceInterval.cpp
     System/TraceInterval.h
     System/VoiceToCanSetup.cpp

@@ -1,5 +1,6 @@
 #include <OptiScan/Core/System/CanBus.h>
 #include <OptiScan/Core/System/GeneratorSystem.h>
+#include <OptiScan/Core/System/SystemConstants.h>
 
 using namespace std;
 
@@ -84,6 +85,6 @@ namespace OptiScan::Core::System
 
 	uint32_t CanTraceInterval::toByteSize(uint32_t size_bit)
 	{
-		return (size_bit + CanTraceInterval::BitsPerByte - 1) / CanTraceInterval::BitsPerByte;
+		return (size_bit + SystemConstants::BitsPerByte - 1) / SystemConstants::BitsPerByte;
 	}
 }

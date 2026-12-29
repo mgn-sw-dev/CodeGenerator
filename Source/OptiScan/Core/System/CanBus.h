@@ -103,7 +103,6 @@ namespace OptiScan::Core::System
         /** Number of signals. */
         std::string detailStringForLog(const GeneratorSystem & system) const override;
     private:
-        static constexpr uint32_t BitsPerByte = 8;
         static constexpr uint32_t ValidSize_bit = 1;
 
         /** Number of bytes needed for @p size_bit bits. */

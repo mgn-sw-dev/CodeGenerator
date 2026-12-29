@@ -28,8 +28,6 @@ namespace OptiScan::Core::System
          *  exists in its vmm.
          *  @throw runtime_error if the system cannot be built. */
         void build(const Database::SystemDatabase & systemDatabase);
-        /** Logs the size of the trace file per second over all intervals as info. */
-        void logTraceFileSummary() const;
     private:
         SystemBuilderCan _canBuilder;
         SystemBuilderLin _linBuilder;
@@ -53,10 +51,6 @@ namespace OptiScan::Core::System
         /** Bus name and the sender at the end of the message name: BbIntCan and VP_TCC result in
          *  BbIntCanTcc. A message name without underscore is used completely. */
         static std::string gpsSourceName(const std::string & busName, const std::string & messageName);
-        /** " name (id)" per source. */
-        static std::string gpsSourcesToString(const std::vector<GpsSource> & gpsSources);
-        /** Logs the content of @ref _system as info. */
-        void logSummary() const;
     };
 
 }

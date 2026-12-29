@@ -11,6 +11,7 @@ namespace OptiScan::Core::System
     class SystemConstants
     {
     public:
+        static constexpr uint32_t BitsPerByte = 8;
         /** Inertial sensor of the edge (BMI323). */
         struct BmiSensor
         {
