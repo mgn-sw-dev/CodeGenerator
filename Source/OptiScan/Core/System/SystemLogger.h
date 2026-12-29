@@ -21,6 +21,9 @@ namespace OptiScan::Core::System
         void logSystem(const GeneratorSystem & system) const;
         /** Logs the size of the trace file per second over all intervals as info. */
         void logTraceFileSummary(const GeneratorSystem & system) const;
+        /** Logs the expected size of a voice recording as info. It has its own file, so it is no
+         *  part of the trace file summary. Logs nothing if the system has no VoiceToCan. */
+        void logVoiceToCanSummary(const GeneratorSystem & system) const;
         /** */
         void setLogHandler(LogHandler * logHandler);
     private:

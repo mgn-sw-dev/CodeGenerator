@@ -168,6 +168,19 @@ namespace OptiScan::Core::System
 
         /** Number of characters of a vin (ISO 3779). */
         static constexpr uint32_t VinLength = 17;
+        /** Recording of the VoiceToCan box, see TraceIntervalWriter of the firmware. */
+        struct VoiceToCanRecording
+        {
+            /** Assumed for the expected size: an interval every 200 ms like in the standard trace. */
+            static constexpr uint32_t IntervalsPerSecond = 5;
+            /** Index of the first sample, once per interval. */
+            static constexpr uint32_t SampleIndexSize_byte = DataTypeSize::UInt32_byte;
+            /** 16 bit pcm, the samples have no own timestamp. */
+            static constexpr uint32_t SampleSize_byte = DataTypeSize::Int16_byte;
+            /** Longest recording of the box. */
+            static constexpr uint32_t Time_s = 30;
+        };
+
         /** Voice samples written by the firmware. */
         struct VoiceToCanSample
         {

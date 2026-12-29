@@ -136,6 +136,21 @@ namespace OptiScan::Core::System
 			+ "\n\t- Data rate: " + SystemLogger::dataRateToString(min_bytePerSecond, max_bytePerSecond));
 	}
 
+	void SystemLogger::logVoiceToCanSummary(const GeneratorSystem & system) const
+	{
+		if (system._voiceToCan.has_value())
+		{
+			const VoiceToCanSetup & voiceToCan = *system._voiceToCan;
+			const double bytePerSecond = static_cast<double>(voiceToCan.expectedFileSizePerSecond_byte());
+			this->logInfo("VoiceToCan summary (expected per recording, without compression):"
+				"\n\t- Samples: " + to_string(voiceToCan.expectedSampleCount())
+				+ "\n\t- Size per second: " + SystemLogger::sizePerSecondToString(bytePerSecond, bytePerSecond)
+				+ "\n\t- Data rate: " + SystemLogger::dataRateToString(bytePerSecond, bytePerSecond)
+				+ "\n\t- Total size (" + to_string(SystemConstants::VoiceToCanRecording::Time_s) + " s): "
+				+ SystemLogger::sizeToString(voiceToCan.expectedFileSize_byte()));
+		}
+	}
+
 	string SystemLogger::optionalIntervalsToString(const GeneratorSystem & system)
 	{
 		string result;
