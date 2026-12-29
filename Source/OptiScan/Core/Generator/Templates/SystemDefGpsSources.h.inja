@@ -1,0 +1,18 @@
+#ifndef SYSTEM_DEF_GPS_SOURCE_ID_LIST
+#	define SYSTEM_DEF_GPS_SOURCE_ID_LIST(count)
+#endif
+#ifndef SYSTEM_DEF_GPS_SOURCE_ID
+#	define SYSTEM_DEF_GPS_SOURCE_ID(id, gpsSourceName)
+#endif
+#ifndef SYSTEM_DEF_GPS_SOURCE_ID_LIST_END
+#	define SYSTEM_DEF_GPS_SOURCE_ID_LIST_END()
+#endif
+SYSTEM_DEF_GPS_SOURCE_ID_LIST({{ length(GpsSources) }})
+{% for source in GpsSources %}
+	SYSTEM_DEF_GPS_SOURCE_ID({{ source.Id }}, {{ source.Name }})
+{% endfor %}
+SYSTEM_DEF_GPS_SOURCE_ID_LIST_END()
+#undef SYSTEM_DEF_GPS_SOURCE_ID_LIST
+#undef SYSTEM_DEF_GPS_SOURCE_ID
+#undef SYSTEM_DEF_GPS_SOURCE_ID_LIST_END
+

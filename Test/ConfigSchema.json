@@ -79,6 +79,16 @@
             "FrequencyMax_Hz": {
               "$ref": "#/definitions/Frequency"
             },
+            "IncludeCanBusLoad": {
+              "type": "boolean",
+              "default": false,
+              "description": "Adds an interval with the load of every can bus."
+            },
+            "IncludeDm1": {
+              "type": "boolean",
+              "default": false,
+              "description": "Adds an interval with the active fault codes (J1939 DM1) of ACM, CPC and MCM."
+            },
             "SelectionTable": {
               "type": "string"
             },
@@ -186,6 +196,20 @@
             "SystemVersion"
           ],
           "additionalProperties": false
+        },
+        "Sensors": {
+          "type": "object",
+          "properties": {
+            "Bmi": {
+              "$ref": "#/definitions/BmiSensorEntry"
+            },
+            "PressureSensor": {
+              "$ref": "#/definitions/PressureSensorEntry"
+            }
+          },
+          "minProperties": 1,
+          "additionalProperties": false,
+          "description": "Sensors of the edge. A sensor without entry is not used."
         }
       },
       "required": [
@@ -536,6 +560,32 @@
         "Type"
       ],
       "additionalProperties": false
+    },
+    "BmiSensorEntry": {
+      "type": "object",
+      "properties": {
+        "SampleFrequency_Hz": {
+          "$ref": "#/definitions/Frequency"
+        }
+      },
+      "required": [
+        "SampleFrequency_Hz"
+      ],
+      "additionalProperties": false,
+      "description": "Acceleration and angular rate. Supported sample frequencies in Hz: 12.5, 25, 50, 100, 200 and 400."
+    },
+    "PressureSensorEntry": {
+      "type": "object",
+      "properties": {
+        "SampleFrequency_Hz": {
+          "$ref": "#/definitions/Frequency"
+        }
+      },
+      "required": [
+        "SampleFrequency_Hz"
+      ],
+      "additionalProperties": false,
+      "description": "Absolute pressure. The sample frequency is the number of values per second in the trace, above 0 and at most 25 Hz."
     },
     "Frequency": {
       "type": "number",

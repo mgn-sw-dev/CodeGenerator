@@ -1,10 +1,17 @@
+#include <OptiScan/Core/Common/DateTime.h>
 #include <OptiScan/Core/Database/SystemDatabase.h>
+#include <OptiScan/Core/Generator/SystemGenerator.h>
+#include <OptiScan/Core/LogRecorder.h>
 #include <OptiScan/Core/System/SystemBuilder.h>
 #include <OptiScan/View/Console/ConsoleLogHandler.h>
 #include <exception>
+#include <filesystem>
 #include <string>
 
+using namespace OptiScan::Core;
+using namespace OptiScan::Core::Common;
 using namespace OptiScan::Core::Database;
+using namespace OptiScan::Core::Generator;
 using namespace OptiScan::Core::System;
 using namespace OptiScan::View::Console;
 
@@ -12,7 +19,7 @@ namespace
 {
 	// Hard coded while there is no command line yet, so the program runs straight from
 	// the IDE. To be replaced in P8.
-	const std::string ConfigPath = "C:/CodeGenerator/Test/BevLongHaul/ConfigBevLongHaul.json";
+	const std::string ConfigPath = "C:/CodeGenerator/Test/IceBiodiesel/ConfigIceBiodieselGen2.json";
 	// Selected can signals that another dbc of the bus defines differently are taken as
 	// defined in the signal list and logged as warning instead of being signal errors.
 	const bool AcceptDbcDeviations = false;
@@ -21,11 +28,15 @@ namespace
 	// Signals with signal errors (not found in their vmm, overlapping, defined differently in
 	// another dbc of the bus) are logged and dropped instead of stopping the generator.
 	const bool IgnoreSignalErrors = true;
+	// Folder for the generated files, next to the config.
+	const std::string OutputFolder = "Generated";
 }
 
 int main()
 {
-	ConsoleLogHandler logHandler;
+	ConsoleLogHandler consoleLogHandler;
+	LogRecorder logHandler(&consoleLogHandler);
+	logHandler.log(DateTime::now().toString());
 	SystemDatabase systemDatabase;
 	systemDatabase.setAcceptDbcDeviations(AcceptDbcDeviations);
 	systemDatabase.setCheckSignalMetaData(CheckSignalMetaData);
@@ -33,6 +44,8 @@ int main()
 	systemDatabase.setLogHandler(&logHandler);
 	SystemBuilder systemBuilder;
 	systemBuilder.setLogHandler(&logHandler);
+	SystemGenerator systemGenerator;
+	systemGenerator.setLogHandler(&logHandler);
 	int result = 0;
 	try
 	{
@@ -42,6 +55,11 @@ int main()
 		systemDatabase.checkSignalsInVmms();
 		systemDatabase.checkSignalMetaData();
 		systemBuilder.build(systemDatabase);
+		const DateTime generationTime = DateTime::now();
+		const std::filesystem::path outputPath = std::filesystem::path(ConfigPath).parent_path() / OutputFolder;
+		systemGenerator.generate(systemBuilder._system, generationTime);
+		systemGenerator.writeFiles(outputPath);
+		systemGenerator.writeLogFile(systemBuilder._system, generationTime, logHandler._text, outputPath);
 	}
 	catch (const std::exception & error)
 	{

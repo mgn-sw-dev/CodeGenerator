@@ -3,6 +3,7 @@
 #include <OptiScan/Core/Config/ConfigDatabase.h>
 #include <OptiScan/Core/System/CanBus.h>
 #include <OptiScan/Core/System/LinBus.h>
+#include <OptiScan/Core/System/SensorSetup.h>
 #include <OptiScan/Core/System/StandardTraceSetup.h>
 #include <OptiScan/Core/System/TraceInterval.h>
 #include <OptiScan/Core/System/VoiceToCanSetup.h>
@@ -15,19 +16,11 @@
 namespace OptiScan::Core::System
 {
 
-    /** Source of a gps coordinate. */
+    /** Sender of gps coordinates: the edge itself or a control unit on a can bus. */
     struct GpsSource
     {
         uint8_t _id = 0;
         std::string _name;
-    };
-
-    /** Lists of gps sources for each coordinate type. */
-    struct GpsSourceLists
-    {
-        std::vector<GpsSource> _altitude;
-        std::vector<GpsSource> _latitude;
-        std::vector<GpsSource> _longitude;
     };
 
     /** Everything the generators need: busses with the selected signals and the trace
@@ -37,6 +30,7 @@ namespace OptiScan::Core::System
     class GeneratorSystem
     {
     public:
+        std::optional<BmiSensorSetup> _bmiSensor;
         TimedTraceInterval _canBusLoadInterval;
         std::vector<CanBus> _canBusses;
         /** Sorted by frequency, fastest first. */
@@ -44,15 +38,18 @@ namespace OptiScan::Core::System
         TimedTraceInterval _debugInterval;
         TimedTraceInterval _dm1Interval;
         TimedTraceInterval _gpsInterval;
-        GpsSourceLists _gpsSources;
+        /** Common to altitude, latitude and longitude. The firmware sends the id of the used
+         *  source with every coordinate. Starts with the internal gps. */
+        std::vector<GpsSource> _gpsSources;
         bool _hasCanBusLoadInterval;
         bool _hasDm1Interval;
-        /** Set if any coordinate has a can source besides the internal one. */
+        /** Set if there is a can source besides the internal one. */
         bool _hasGpsSources;
         bool _includeVin;
         std::vector<LinBus> _linBusses;
         /** Sorted by frequency, fastest first. */
         std::vector<LinTraceInterval> _linIntervals;
+        std::optional<PressureSensorSetup> _pressureSensor;
         Config::ConfigProjectInfos _projectInfo;
         std::optional<StandardTraceSetup> _standardTrace;
         std::optional<VoiceToCanSetup> _voiceToCan;

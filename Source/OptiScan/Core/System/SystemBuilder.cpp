@@ -1,5 +1,7 @@
 #include <OptiScan/Core/System/SystemBuilder.h>
 #include <OptiScan/Core/System/SystemConstants.h>
+#include <algorithm>
+#include <cctype>
 #include <map>
 #include <set>
 #include <stdexcept>
@@ -15,10 +17,39 @@ namespace OptiScan::Core::System
 		, _system()
 		, _canBuilder()
 		, _linBuilder()
+		, _sensorBuilder()
 		, _standardTraceBuilder()
 		, _voiceToCanBuilder()
 		, _xcpBuilder()
 	{
+	}
+
+	void SystemBuilder::addGpsSources(const string & busName, const vector<CanMessageSignalMap> & messageSignals,
+		const string & coordinateName)
+	{
+		vector<GpsSource> & gpsSources = this->_system._gpsSources;
+		set<string> names;
+		for (const CanMessageSignalMap & messageSignal : messageSignals)
+		{
+			const string name = SystemBuilder::gpsSourceName(busName, messageSignal._messageName);
+			if (!names.insert(name).second)
+			{
+				throw runtime_error("SystemBuilder::addGpsSources: " + busName + ": gps source " + name + " provides the "
+					+ coordinateName + " more than once (message " + messageSignal._messageName + ", signal "
+					+ messageSignal._signalName + ")");
+			}
+			const bool isKnown = any_of(gpsSources.cbegin(), gpsSources.cend(), [&name](const GpsSource & gpsSource)
+			{
+				return gpsSource._name == name;
+			});
+			if (!isKnown)
+			{
+				GpsSource gpsSource;
+				gpsSource._id = static_cast<uint8_t>(SystemConstants::GpsSourceId::ExternalFirst + gpsSources.size() - 1);
+				gpsSource._name = name;
+				gpsSources.push_back(gpsSource);
+			}
+		}
 	}
 
 	void SystemBuilder::build(const SystemDatabase & systemDatabase)
@@ -35,6 +66,8 @@ namespace OptiScan::Core::System
 		this->_xcpBuilder.setLogHandler(this->_logHandler);
 		this->_xcpBuilder.build(systemDatabase.configDatabase(), systemDatabase._xcpDatabases,
 			systemDatabase._xcpSelectionTable._selectedSignals, this->_system);
+		this->_sensorBuilder.setLogHandler(this->_logHandler);
+		this->_sensorBuilder.build(systemDatabase.configDatabase(), this->_system);
 		this->_standardTraceBuilder.setLogHandler(this->_logHandler);
 		this->_standardTraceBuilder.build(systemDatabase.configDatabase(), systemDatabase._canDatabases, this->_system);
 		this->_voiceToCanBuilder.setLogHandler(this->_logHandler);
@@ -45,67 +78,41 @@ namespace OptiScan::Core::System
 	void SystemBuilder::buildGeneral(const ConfigDatabase & configDatabase)
 	{
 		this->_system._projectInfo = configDatabase._projectInfos;
-		this->_system._canBusLoadInterval._frequency_Hz = SystemConstants::CanBusLoadIntervalFrequency_Hz;
 		this->_system._debugInterval._frequency_Hz = configDatabase._debugObject._frequency_Hz;
-		this->_system._dm1Interval._frequency_Hz = SystemConstants::Dm1IntervalFrequency_Hz;
 		this->_system._gpsInterval._frequency_Hz = configDatabase._gpsObject._frequency_Hz;
+		if (configDatabase._canObject.has_value())
+		{
+			this->_system._hasCanBusLoadInterval = configDatabase._canObject->_canBusLoadIncluded;
+			this->_system._canBusLoadInterval._frequency_Hz = SystemConstants::CanBusLoadIntervalFrequency_Hz;
+			this->_system._hasDm1Interval = configDatabase._canObject->_dm1Included;
+			this->_system._dm1Interval._frequency_Hz = SystemConstants::Dm1IntervalFrequency_Hz;
+		}
 		this->_system._includeVin = configDatabase._debugObject._vinIncluded;
 		this->buildGpsSources(configDatabase);
 	}
 
 	void SystemBuilder::buildGpsSources(const ConfigDatabase & configDatabase)
 	{
-		this->_system._gpsSources._altitude = SystemBuilder::buildGpsSourceList(configDatabase, &CanGpsSignalObject::_altitude, "altitude");
-		this->_system._gpsSources._latitude = SystemBuilder::buildGpsSourceList(configDatabase, &CanGpsSignalObject::_latitude, "latitude");
-		this->_system._gpsSources._longitude = SystemBuilder::buildGpsSourceList(configDatabase, &CanGpsSignalObject::_longitude, "longitude");
-		this->_system._hasGpsSources = this->_system._gpsSources._altitude.size() > 1
-			|| this->_system._gpsSources._latitude.size() > 1
-			|| this->_system._gpsSources._longitude.size() > 1;
-	}
-
-	vector<GpsSource> SystemBuilder::buildGpsSourceList(const ConfigDatabase & configDatabase,
-		vector<CanMessageSignalMap> CanGpsSignalObject::* coordinate, const string & coordinateName)
-	{
 		// The internal gps of the estino edge is always available.
-		vector<GpsSource> result;
 		GpsSource estinoEdge;
 		estinoEdge._id = SystemConstants::GpsSourceId::EstinoEdge;
 		estinoEdge._name = SystemConstants::GpsSourceNameEstinoEdge;
-		result.push_back(estinoEdge);
-
-		set<string> names;
-		names.insert(estinoEdge._name);
-		string duplicates;
+		this->_system._gpsSources.clear();
+		this->_system._gpsSources.push_back(estinoEdge);
 		if (configDatabase._canObject.has_value())
 		{
 			for (const CanBusObject & canBus : configDatabase._canObject->_busses)
 			{
-				const bool hasGps = canBus._handledMessages.has_value() && canBus._handledMessages->_gps.has_value();
-				if (hasGps)
+				if (canBus._handledMessages.has_value() && canBus._handledMessages->_gps.has_value())
 				{
-					for (const CanMessageSignalMap & messageSignal : (*canBus._handledMessages->_gps).*coordinate)
-					{
-						GpsSource gpsSource;
-						gpsSource._id = static_cast<uint8_t>(SystemConstants::GpsSourceId::ExternalFirst + result.size() - 1);
-						gpsSource._name = canBus._name + messageSignal._messageName;
-						if (names.insert(gpsSource._name).second)
-						{
-							result.push_back(gpsSource);
-						}
-						else
-						{
-							duplicates += "\n\t- " + gpsSource._name + " (signal " + messageSignal._signalName + ")";
-						}
-					}
+					const CanGpsSignalObject & gps = *canBus._handledMessages->_gps;
+					this->addGpsSources(canBus._name, gps._latitude, "latitude");
+					this->addGpsSources(canBus._name, gps._longitude, "longitude");
+					this->addGpsSources(canBus._name, gps._altitude, "altitude");
 				}
 			}
 		}
-		if (!duplicates.empty())
-		{
-			throw runtime_error("SystemBuilder::buildGpsSourceList: " + coordinateName
-				+ " gps sources are not unique, each message may provide one " + coordinateName + " only:" + duplicates);
-		}
-		return result;
+		this->_system._hasGpsSources = this->_system._gpsSources.size() > 1;
 	}
 
 	void SystemBuilder::checkHardwareIds(const ConfigDatabase & configDatabase)
@@ -144,6 +151,21 @@ namespace OptiScan::Core::System
 		}
 	}
 
+	string SystemBuilder::gpsSourceName(const string & busName, const string & messageName)
+	{
+		string sender = messageName;
+		const size_t separator = messageName.rfind('_');
+		if (separator != string::npos)
+		{
+			sender = messageName.substr(separator + 1);
+			for (size_t i = 1; i < sender.size(); i++)
+			{
+				sender[i] = static_cast<char>(tolower(static_cast<unsigned char>(sender[i])));
+			}
+		}
+		return busName + sender;
+	}
+
 	string SystemBuilder::gpsSourcesToString(const vector<GpsSource> & gpsSources)
 	{
 		string result;
@@ -162,9 +184,7 @@ namespace OptiScan::Core::System
 			+ ", " + LogHandler::doubleToString(system._debugInterval._frequency_Hz) + " Hz"
 			+ "\n\t- Gps interval: id " + to_string(system._gpsInterval._id)
 			+ ", " + LogHandler::doubleToString(system._gpsInterval._frequency_Hz) + " Hz"
-			+ "\n\t- Gps altitude sources:" + SystemBuilder::gpsSourcesToString(system._gpsSources._altitude)
-			+ "\n\t- Gps latitude sources:" + SystemBuilder::gpsSourcesToString(system._gpsSources._latitude)
-			+ "\n\t- Gps longitude sources:" + SystemBuilder::gpsSourcesToString(system._gpsSources._longitude)
+			+ "\n\t- Gps sources:" + SystemBuilder::gpsSourcesToString(system._gpsSources)
 			+ "\n\t- Include VIN: " + LogHandler::boolToString(system._includeVin)
 			+ "\n\t- Can busses: " + to_string(system._canBusses.size());
 		for (const CanBus & bus : system._canBusses)
@@ -222,6 +242,26 @@ namespace OptiScan::Core::System
 		{
 			message += "\n\t\t- id " + to_string(interval._id) + ": " + LogHandler::doubleToString(interval._frequency_Hz)
 				+ " Hz, " + to_string(interval._odts.size()) + " odts";
+		}
+		if (system._hasCanBusLoadInterval)
+		{
+			message += "\n\t- Can bus load interval: id " + to_string(system._canBusLoadInterval._id) + ", "
+				+ LogHandler::doubleToString(system._canBusLoadInterval._frequency_Hz) + " Hz";
+		}
+		if (system._hasDm1Interval)
+		{
+			message += "\n\t- Dm1 interval: id " + to_string(system._dm1Interval._id) + ", "
+				+ LogHandler::doubleToString(system._dm1Interval._frequency_Hz) + " Hz";
+		}
+		if (system._bmiSensor.has_value())
+		{
+			message += "\n\t- Bmi sensor: id " + to_string(system._bmiSensor->_interval._id) + ", "
+				+ LogHandler::doubleToString(system._bmiSensor->_sampleFrequency_Hz) + " Hz";
+		}
+		if (system._pressureSensor.has_value())
+		{
+			message += "\n\t- Pressure sensor: id " + to_string(system._pressureSensor->_interval._id) + ", "
+				+ LogHandler::doubleToString(system._pressureSensor->_interval._frequency_Hz) + " Hz";
 		}
 		if (system._standardTrace.has_value())
 		{

@@ -14,6 +14,10 @@ namespace OptiScan::Core::Config
     {
     public:
         std::vector<CanBusObject> _busses;
+        /** The system has an interval with the load of every can bus. */
+        bool _canBusLoadIncluded;
+        /** The system has an interval with the fault codes of the dm1 messages. */
+        bool _dm1Included;
         std::optional<double> _frequencyMax_Hz;
         std::optional<std::string> _selectionTable;
         std::optional<StandardTrace> _standardTrace;
@@ -75,17 +79,29 @@ namespace OptiScan::Core::Config
         ConfigProjectInfos();
         /** */
         void clear();
+        /** Generation of the edge, e.g. Gen2. */
+        std::string generationToString() const;
         /** */
         bool hasValue() const;
+        /** System name followed by the generation of the edge, e.g. BevLongHaulGen2. */
+        std::string systemNameWithGeneration() const;
+        /** File name of the traces without extension, e.g. BevLongHaulGen2Trace. */
+        std::string traceFileName() const;
     };
 
     class ConfigDatabase 
     {
     public:
+        /** Sample frequency of acceleration and angular rate. The system has no bmi sensor
+         *  without value. */
+        std::optional<double> _bmiSensorFrequency_Hz;
         std::optional<ConfigCanObject> _canObject;
         ConfigDebugObject _debugObject;
         ConfigGpsObject _gpsObject;
         std::optional<ConfigLinObject> _linObject;
+        /** Values per second in the trace, the sensor itself measures faster. The system has no
+         *  pressure sensor without value. */
+        std::optional<double> _pressureSensorFrequency_Hz;
         ConfigProjectInfos _projectInfos;
 
         ConfigDatabase();

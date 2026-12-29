@@ -1,0 +1,20 @@
+/**
+* VoiceToCan Configuration for {{ SystemName }}
+* This file is generated - do not edit manually
+* Generated: {{ GenerationTime }}
+*/
+#pragma once
+
+#include <OptiScan/Can/Voice/VoiceToCanV1Config.h>
+#include <OptiScan/Can/Voice/VoiceToCanV2Config.h>
+#include <stdint.h>
+
+namespace OptiScan {
+namespace Generated
+{
+	/** VoiceToCan box of variant {{ Variant }}. */
+	struct ProjectVoiceToCanConfig : Can::Voice::VoiceToCan{{ Variant }}Config
+	{
+		static constexpr uint8_t VoiceIntervalId = {{ IntervalId }};
+	};
+}}

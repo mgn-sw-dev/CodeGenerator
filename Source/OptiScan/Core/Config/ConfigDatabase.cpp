@@ -8,6 +8,8 @@ namespace OptiScan::Core::Config
 {
 	ConfigCanObject::ConfigCanObject()
 		: _busses()
+		, _canBusLoadIncluded(false)
+		, _dm1Included(false)
 		, _frequencyMax_Hz()
 		, _selectionTable()
 		, _standardTrace()
@@ -19,6 +21,8 @@ namespace OptiScan::Core::Config
 	void ConfigCanObject::clear()
 	{
 		this->_busses.clear();
+		this->_canBusLoadIncluded = false;
+		this->_dm1Included = false;
 		this->_frequencyMax_Hz.reset();
 		this->_selectionTable.reset();
 		this->_standardTrace.reset();
@@ -27,20 +31,24 @@ namespace OptiScan::Core::Config
 	}
 
 	ConfigDatabase::ConfigDatabase()
-		: _canObject()
+		: _bmiSensorFrequency_Hz()
+		, _canObject()
 		, _debugObject()
 		, _gpsObject()
 		, _linObject()
+		, _pressureSensorFrequency_Hz()
 		, _projectInfos()
 	{
 	}
 
 	void ConfigDatabase::clear()
 	{
+		this->_bmiSensorFrequency_Hz.reset();
 		this->_canObject.reset();
 		this->_debugObject.clear();
 		this->_gpsObject.clear();
 		this->_linObject.reset();
+		this->_pressureSensorFrequency_Hz.reset();
 		this->_projectInfos.clear();
 
 	}
@@ -107,6 +115,11 @@ namespace OptiScan::Core::Config
 		this->_systemVersion = Version();
 	}
 
+	string ConfigProjectInfos::generationToString() const
+	{
+		return "Gen" + to_string(this->_generation);
+	}
+
 	bool ConfigProjectInfos::hasValue() const
 	{
 		return this->_customer.size() > 0 &&
@@ -116,5 +129,15 @@ namespace OptiScan::Core::Config
 			this->_projectName.size() > 0 &&
 			this->_systemName.size() > 0 &&
 			this->_systemVersion != Version();
+	}
+
+	string ConfigProjectInfos::systemNameWithGeneration() const
+	{
+		return this->_systemName + this->generationToString();
+	}
+
+	string ConfigProjectInfos::traceFileName() const
+	{
+		return this->systemNameWithGeneration() + "Trace";
 	}
 }

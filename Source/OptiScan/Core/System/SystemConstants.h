@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <string>
+#include <vector>
 
 namespace OptiScan::Core::System
 {
@@ -10,7 +11,21 @@ namespace OptiScan::Core::System
     class SystemConstants
     {
     public:
+        /** Inertial sensor of the edge (BMI323). */
+        struct BmiSensor
+        {
+            /** Each interval holds all samples since the last one. */
+            static constexpr double IntervalFrequency_Hz = 1.0;
+            /** Frequencies the sensor supports. */
+            static inline const std::vector<double> SampleFrequencies_Hz = { 12.5, 25.0, 50.0, 100.0, 200.0, 400.0 };
+            /** Time the firmware can buffer the samples. */
+            static constexpr uint32_t SharedBufferTime_s = 5;
+            static constexpr double TemperatureIntervalFrequency_Hz = 0.1;
+        };
+
         static constexpr double CanBusLoadIntervalFrequency_Hz = 1.0;
+        /** Longest can signal the firmware can extract. */
+        static constexpr uint32_t CanSignalBitLengthMax = 64;
         static constexpr double Dm1IntervalFrequency_Hz = 1.0;
         /** Ids of the gps sources, see @ref GeneratorSystem::_gpsSources. */
         struct GpsSourceId
@@ -48,9 +63,27 @@ namespace OptiScan::Core::System
             static constexpr uint8_t Dm1 = 0x64;
             // CanBusLoad 101
             static constexpr uint8_t CanBusLoad = 0x65;
+            // PressureSensor 102
+            static constexpr uint8_t PressureSensor = 0x66;
+            // BmiSensor 103
+            static constexpr uint8_t BmiSensor = 0x67;
+            // BmiTemperature 104
+            static constexpr uint8_t BmiTemperature = 0x68;
         };
 
         static inline const std::string GpsSourceNameEstinoEdge = "EstinoEdge";
+        /** Size of the status in front of every message, frame or odt in the raw data of an
+         *  interval. */
+        static constexpr uint32_t IntervalStatusSize_byte = 1;
+        /** Pressure sensor of the edge (LPS27HHTW). */
+        struct PressureSensor
+        {
+            /** Limit of the one-shot mode with low noise. */
+            static constexpr double SampleFrequencyMax_Hz = 50.0;
+            /** Measured faster than written, so every interval has a new value. */
+            static constexpr double SamplesPerInterval = 2.0;
+        };
+
         static constexpr double StandardTraceIntervalFrequency = 10.0;
         /** Memory of the standard trace in the firmware. */
         struct StandardTraceMemory
@@ -59,6 +92,11 @@ namespace OptiScan::Core::System
             static constexpr uint32_t CanSampleSize_byte = 76;
             /** The 24 MiB ram of Gen2 with some headroom for other data. */
             // static constexpr uint32_t Core0BufferSizeMax_byte = 20 * 1024 * 1024;
+            /** The direct writer creates a file per second and keeps the names of all files in
+             *  its buffer, with room for some more files than the time window needs. */
+            static constexpr uint32_t DirectFileCountReserve = 3;
+            /** Size of a file name of the direct writer, a timestamp of type int64_t. */
+            static constexpr uint32_t DirectFileNameSize_byte = 8;
             /** Size of SharedStandardTraceEntry: kind and CanSampleRaw. */
             static constexpr uint32_t SharedEntrySize_byte = 80;
             /** Time the shared buffer between can core and core 0 has to cover. */
@@ -67,15 +105,18 @@ namespace OptiScan::Core::System
             static constexpr uint32_t SharedRamSizeMax_byte = 200 * 1024;
         };
 
+        /** Further triggers during the record time extend it. */
+        struct StandardTraceTimeWindow
+        {
+            static constexpr uint8_t ExtensionCountMax = 3;
+            static constexpr uint32_t ExtensionTime_s = 10;
+        };
+
         /** Voice samples written by the firmware. */
         struct VoiceToCanSample
         {
-            static constexpr uint8_t BitLength = 16;
-            static constexpr uint8_t ChannelCount = 1;
-            static constexpr bool IsSigned = true;
             static constexpr double RateV1_Hz = 22'050.0;
             static constexpr double RateV2_Hz = 24'000.0;
-            static constexpr uint32_t RecordingTime_s = 30;
         };
 
         /** Maximum size of an xcp odt: a short upload answer in a can message of 8 bytes

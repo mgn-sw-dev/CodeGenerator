@@ -1,4 +1,5 @@
 find_package(Extern)
+include(${CMAKE_CURRENT_LIST_DIR}/../../../cmake/EmbedTemplates.cmake)
 
 add_library(OptiScanCore STATIC)
 
@@ -9,6 +10,10 @@ target_link_libraries(OptiScanCore PUBLIC
 target_include_directories(OptiScanCore PUBLIC ${CMAKE_CURRENT_LIST_DIR}/../..)
 
 set(OptiScanCore_SOURCES
+    Common/Date.cpp
+    Common/Date.h
+    Common/DateTime.cpp
+    Common/DateTime.h
     Common/FileSystem.cpp
     Common/FileSystem.h
     Common/Version.cpp
@@ -48,18 +53,55 @@ set(OptiScanCore_SOURCES
     Config/SystemConfig.h
     Config/SystemConfig.inl.h
     Config/SystemConfigConstants.h
+    Generator/EmbeddedTemplates.h
+    Generator/FirmwareGenerator.cpp
+    Generator/FirmwareGenerator.h
+    Generator/FirmwareGeneratorCan.cpp
+    Generator/FirmwareGeneratorCan.h
+    Generator/FirmwareGeneratorLin.cpp
+    Generator/FirmwareGeneratorLin.h
+    Generator/FirmwareGeneratorXcp.cpp
+    Generator/FirmwareGeneratorXcp.h
+    Generator/IntervalLayout.cpp
+    Generator/IntervalLayout.h
+    Generator/ProjectHeaderGenerator.cpp
+    Generator/ProjectHeaderGenerator.h
+    Generator/SpecificationConstants.h
+    Generator/SpecificationGenerator.cpp
+    Generator/SpecificationGenerator.h
+    Generator/SpecificationGeneratorBase.cpp
+    Generator/SpecificationGeneratorBase.h
+    Generator/SpecificationGeneratorCan.cpp
+    Generator/SpecificationGeneratorCan.h
+    Generator/SpecificationGeneratorLin.cpp
+    Generator/SpecificationGeneratorLin.h
+    Generator/SpecificationGeneratorSensor.cpp
+    Generator/SpecificationGeneratorSensor.h
+    Generator/SpecificationGeneratorXcp.cpp
+    Generator/SpecificationGeneratorXcp.h
+    Generator/SystemGenerator.cpp
+    Generator/SystemGenerator.h
+    Generator/SystemGeneratorConstants.h
+    Generator/TemplateRenderer.cpp
+    Generator/TemplateRenderer.h
     Json/JsonFile.cpp
     Json/JsonFile.h
     Json/JsonSchemaValidator.h
     Json/JsonSchemaValidator.cpp
+    Json/JsonWriter.cpp
+    Json/JsonWriter.h
     LogHandler.cpp
     LogHandler.h
+    LogRecorder.cpp
+    LogRecorder.h
     System/CanBus.cpp
     System/CanBus.h
     System/GeneratorSystem.cpp
     System/GeneratorSystem.h
     System/LinBus.cpp
     System/LinBus.h
+    System/SensorSetup.cpp
+    System/SensorSetup.h
     System/StandardTraceSetup.cpp
     System/StandardTraceSetup.h
     System/SystemBuilder.cpp
@@ -71,6 +113,8 @@ set(OptiScanCore_SOURCES
     System/SystemBuilderCan.h
     System/SystemBuilderLin.cpp
     System/SystemBuilderLin.h
+    System/SystemBuilderSensor.cpp
+    System/SystemBuilderSensor.h
     System/SystemBuilderStandardTrace.cpp
     System/SystemBuilderStandardTrace.h
     System/SystemBuilderVoiceToCan.cpp
@@ -87,4 +131,20 @@ set(OptiScanCore_SOURCES
     System/XcpBus.h
 )
 
-target_sources(OptiScanCore PRIVATE ${OptiScanCore_SOURCES})
+set(OptiScanCore_TEMPLATES
+    Generator/Templates/ProjectCanStandardTraceConfig.h.inja
+    Generator/Templates/ProjectSensorParameter.h.inja
+    Generator/Templates/ProjectVoiceToCanConfig.h.inja
+    Generator/Templates/SystemDef.h.inja
+    Generator/Templates/SystemDefCan.h.inja
+    Generator/Templates/SystemDefGpsSources.h.inja
+    Generator/Templates/SystemDefLin.h.inja
+    Generator/Templates/SystemDefXcp.h.inja
+)
+embed_templates(${CMAKE_CURRENT_BINARY_DIR}/EmbeddedTemplates.cpp ${OptiScanCore_TEMPLATES})
+
+target_sources(OptiScanCore PRIVATE
+    ${OptiScanCore_SOURCES}
+    ${OptiScanCore_TEMPLATES}
+    ${CMAKE_CURRENT_BINARY_DIR}/EmbeddedTemplates.cpp
+)

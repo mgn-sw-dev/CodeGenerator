@@ -1,0 +1,44 @@
+/**
+* Standard Trace Configuration for {{ SystemName }}
+* This file is generated - do not edit manually
+* Generated: {{ GenerationTime }}
+*/
+
+#pragma once
+#include <OptiScan/Can/Trace/CanStandardTraceConfig.h>
+#include <OptiScan/Memory/Align.h>
+#include <cstdint>
+
+namespace OptiScan {
+namespace Generated
+{
+    struct ProjectCanStandardTraceConfig
+    {
+        // =================================
+        // General Settings
+        // =================================
+        /** {{ SharedInterval_s }} seconds interval. */
+        static constexpr uint32_t SharedIntervalSize_ms = {{ SharedInterval_ms }};
+        /** Size of Buffer between Can Core und Core 0
+        *   Calculation: (expectedMessagesPerSecond * intervalSize_ms) / 1000
+        */
+        static constexpr uint32_t SharedStandardTraceCapacity = {{ SharedCapacity }};
+        /** Standard Trace Buffer Size in Bytes for Core 0 */
+        static constexpr uint32_t StandardTraceCore0BufferSize = {{ Core0BufferSize_MiB }} * 1024 * 1024;
+        /** Buffer size for DirectStandardTraceWriter.
+         *  Buffer holds file names (timestamp of first sample in file) to manage files in flash.
+         *  Calculation: 8 Bytes (int64_t) * (Prefetch + Fetch + Max Number of files x Extension + 3 ). */
+        static constexpr uint32_t DirectStandardTraceCore0BufferSize = {{ DirectBufferSize_byte }};
+
+        // =================================
+        // Time Window Configuration
+        // =================================
+        /** Time Window Configuration */
+        static constexpr Can::Trace::StandardTraceTimeWindowConfig TimeWindowConfig =
+            Can::Trace::StandardTraceTimeWindowConfig()
+            .triggerExtendFetchCountMaxValue({{ ExtensionCountMax }})
+            .timeExtendFetchTime_mus({{ ExtensionTime_mus }})
+            .triggerFetchTime_mus({{ RecordTime_mus }})
+            .triggerPrefetchTime_mus({{ PrefetchTime_mus }});
+    };
+}}

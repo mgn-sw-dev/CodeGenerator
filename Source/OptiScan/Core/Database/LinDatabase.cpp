@@ -2,7 +2,7 @@
 #include <OptiScan/Core/Common/FileSystem.h>
 #include <OptiScan/Parser/Ldf/LdfParser.h>
 #include <OptiScan/Core/Database/LinDatabase.h>
-#include <fstream>
+#include <sstream>
 
 using namespace OptiScan::Core::Common;
 using namespace OptiScan::Parser::Ldf;
@@ -29,11 +29,7 @@ namespace OptiScan::Core::Database
 		{
 			throw runtime_error("LinDatabase::loadLdfDatabase: Ldf file '" + ldfPath.string() + "' does not exist.");
 		}
-		ifstream file(ldfPath, ios::binary);
-		if (!file.is_open())
-		{
-			throw runtime_error("LinDatabase::loadLdfDatabase: Ldf file '" + ldfPath.string() + "' could not be opened.");
-		}
+		istringstream file(FileSystem::readTextAsUtf8(ldfPath));
 		LdfParser parser(&file);
 		parser.setLdfModes(ldfModes);
 		parser.parse(this->_ldfDatabase);

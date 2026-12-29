@@ -3,8 +3,8 @@
 #include <OptiScan/Core/Database/XcpDatabase.h>
 #include <OptiScan/Parser/A2l/A2lParser.h>
 #include <OptiScan/Parser/A2l/IfData/Xcp/XcpIfDataParser.h>
-#include <fstream>
 #include <memory>
+#include <sstream>
 
 using namespace OptiScan::Core::Common;
 using namespace OptiScan::Parser::A2l;
@@ -31,11 +31,7 @@ namespace OptiScan::Core::Database
 		{
 			throw runtime_error("XcpDatabase::loadA2lDatabase: A2l file '" + a2lPath.string() + "' does not exist.");
 		}
-		ifstream file(a2lPath, ios::binary);
-		if (!file.is_open())
-		{
-			throw runtime_error("XcpDatabase::loadA2lDatabase: A2l file '" + a2lPath.string() + "' could not be opened.");
-		}
+		istringstream file(FileSystem::readTextAsUtf8(a2lPath));
 		A2lParser parser(&file);
 		// Without a registered IF_DATA parser every IF_DATA block is skipped, so the
 		// XCP part of the A2L would never reach the model. Both flavours are needed:

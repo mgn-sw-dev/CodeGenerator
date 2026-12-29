@@ -19,6 +19,15 @@ namespace OptiScan::Core::System
 		return this->expectedMessagesPerSecond() * timeWindow_s * SystemConstants::StandardTraceMemory::CanSampleSize_byte;
 	}
 
+	uint64_t StandardTraceSetup::directBufferSize_byte() const
+	{
+		using Memory = SystemConstants::StandardTraceMemory;
+		using TimeWindow = SystemConstants::StandardTraceTimeWindow;
+		const uint64_t fileCount = static_cast<uint64_t>(this->_prefetchTime_s) + this->_recordTime_s
+			+ TimeWindow::ExtensionCountMax * TimeWindow::ExtensionTime_s + Memory::DirectFileCountReserve;
+		return fileCount * Memory::DirectFileNameSize_byte;
+	}
+
 	uint64_t StandardTraceSetup::expectedMessagesPerSecond() const
 	{
 		uint64_t result = 0;
