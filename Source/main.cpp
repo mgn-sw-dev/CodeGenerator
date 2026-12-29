@@ -64,6 +64,7 @@ int main()
 		systemGenerator.generate(systemBuilder._system, generationTime);
 		systemLogger.logTraceFileSummary(systemBuilder._system);
 		systemLogger.logStandardTraceSummary(systemBuilder._system);
+		systemLogger.logTriggerSummary(systemBuilder._system);
 		systemLogger.logVoiceToCanSummary(systemBuilder._system);
 		systemGenerator.writeFiles(outputPath);
 		systemGenerator.writeLogFile(systemBuilder._system, generationTime, logHandler._text, outputPath);

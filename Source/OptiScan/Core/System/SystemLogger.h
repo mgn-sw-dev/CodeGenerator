@@ -21,6 +21,10 @@ namespace OptiScan::Core::System
         void logSystem(const GeneratorSystem & system) const;
         /** Logs the size of the trace file per second over all intervals as info. */
         void logTraceFileSummary(const GeneratorSystem & system) const;
+        /** Logs the maximum size of the json written for each trigger as info. There is no size
+         *  per second, because it is unknown how often a trigger occurs. Logs nothing if the system
+         *  has no standard trace. */
+        void logTriggerSummary(const GeneratorSystem & system) const;
         /** Logs the expected size of a voice recording as info. It has its own file, so it is no
          *  part of the trace file summary. Logs nothing if the system has no VoiceToCan. */
         void logVoiceToCanSummary(const GeneratorSystem & system) const;

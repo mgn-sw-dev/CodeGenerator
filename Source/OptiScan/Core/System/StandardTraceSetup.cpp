@@ -1,6 +1,9 @@
 #include <OptiScan/Core/System/StandardTraceSetup.h>
 #include <OptiScan/Core/System/SystemConstants.h>
 
+using namespace OptiScan::Core::Config;
+using namespace std;
+
 namespace OptiScan::Core::System
 {
 	StandardTraceSetup::StandardTraceSetup()
@@ -74,6 +77,36 @@ namespace OptiScan::Core::System
 	uint64_t StandardTraceSetup::expectedRecordSize_byte() const
 	{
 		return this->expectedFileSizePerSecond_byte() * this->_recordTime_s;
+	}
+
+	string StandardTraceSetup::longestTriggerJson(size_t triggerIndex) const
+	{
+		using Json = SystemConstants::TriggerJson;
+		const Trigger & trigger = this->_triggers.at(triggerIndex);
+		string result = "[{\"TriggerId\":" + to_string(triggerIndex + 1)
+			+ ",\"Timestamp\":\"" + Json::Timestamp + "\""
+			+ ",\"TriggerReason\":{\"MessageId\":" + Json::UInt32Max;
+		if (trigger._type == TriggerType::VoiceToCanButton)
+		{
+			result += string(",\"TriggerValue\":") + Json::UInt32Max;
+		}
+		result += "},\"Signals\":[";
+		const size_t signalCount = trigger._signals.size() + Json::GpsSignalCount;
+		for (size_t index = 0; index < signalCount; index++)
+		{
+			if (index > 0)
+			{
+				result += ",";
+			}
+			result += "{\"Id\":" + to_string(index + 1) + ",\"PhysicalValue\":" + Json::PhysicalValueMax + "}";
+		}
+		return result + "]}]";
+	}
+
+	uint32_t StandardTraceSetup::maxTriggerSize_byte(size_t triggerIndex) const
+	{
+		constexpr uint32_t overhead_byte = SystemConstants::TraceFile::HeaderSize_byte + SystemConstants::TraceFile::ChecksumSize_byte;
+		return TraceFileInterval::toTraceFileSize(static_cast<uint32_t>(this->longestTriggerJson(triggerIndex).size()) + overhead_byte);
 	}
 
 	uint64_t StandardTraceSetup::sharedCapacity() const

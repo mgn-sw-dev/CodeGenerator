@@ -166,6 +166,19 @@ namespace OptiScan::Core::System
             static constexpr uint32_t MarkerSize_byte = 3;
         };
 
+        /** Json the firmware writes for every trigger, see TraceIntervalWriter::writeTriggerInterval.
+         *  The texts are the longest ones the firmware can write for the values. */
+        struct TriggerJson
+        {
+            /** Latitude, longitude and altitude, added by the firmware to the signals of the config. */
+            static constexpr uint32_t GpsSignalCount = 3;
+            /** A double with 17 significant digits (format %.17g). */
+            static constexpr const char * PhysicalValueMax = "-1.2345678901234567e-100";
+            /** Iso 8601 with centiseconds. */
+            static constexpr const char * Timestamp = "2026-01-01T00:00:00.00Z";
+            static constexpr const char * UInt32Max = "4294967295";
+        };
+
         /** Number of characters of a vin (ISO 3779). */
         static constexpr uint32_t VinLength = 17;
         /** Recording of the VoiceToCan box, see TraceIntervalWriter of the firmware. */

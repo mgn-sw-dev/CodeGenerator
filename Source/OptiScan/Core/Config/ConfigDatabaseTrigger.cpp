@@ -14,6 +14,31 @@ namespace OptiScan::Core::Config
 		this->_type = TriggerType::Unknown;
 	}
 
+	std::string Trigger::getTriggerTypeAsString() const
+	{
+		std::string result;
+		switch (this->_type)
+		{
+		case TriggerType::VoiceToCanButton:
+			result = "Voice2CanButton";
+			break;
+		case TriggerType::MessageIdPrefixPartialMatch:
+			result = "MessageIdPrefixPartialMatch";
+			break;
+		case TriggerType::MessagePayloadPartialMatch:
+			result = "MessagePayloadPartialMatch";
+			break;
+		case TriggerType::MessageDtcRotmeldungMatch:
+			result = "MessagePegasusDtcRotmeldungMatch";
+			break;
+		case TriggerType::Unknown:
+		default:
+			result = "Unknown";
+			break;
+		}
+		return result;
+	}
+
 	bool Trigger::isValid() const
 	{
 		bool result = false;

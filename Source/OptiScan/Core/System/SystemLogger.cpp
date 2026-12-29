@@ -136,6 +136,28 @@ namespace OptiScan::Core::System
 			+ "\n\t- Data rate: " + SystemLogger::dataRateToString(min_bytePerSecond, max_bytePerSecond));
 	}
 
+	void SystemLogger::logTriggerSummary(const GeneratorSystem & system) const
+	{
+		if (system._standardTrace.has_value())
+		{
+			const StandardTraceSetup & standardTrace = *system._standardTrace;
+			string message = "Trigger summary (maximum json size per trigger, without compression):";
+			for (size_t index = 0; index < standardTrace._triggers.size(); index++)
+			{
+				const Config::Trigger & trigger = standardTrace._triggers[index];
+				message += "\n\t- Trigger " + to_string(index + 1) + " " + trigger.getTriggerTypeAsString();
+				if (!trigger._bus.empty())
+				{
+					message += " on " + trigger._bus;
+				}
+				message += ": " + to_string(standardTrace.maxTriggerSize_byte(index)) + " bytes ("
+					+ to_string(trigger._signals.size()) + " can signals, "
+					+ to_string(SystemConstants::TriggerJson::GpsSignalCount) + " gps signals)";
+			}
+			this->logInfo(message);
+		}
+	}
+
 	void SystemLogger::logVoiceToCanSummary(const GeneratorSystem & system) const
 	{
 		if (system._voiceToCan.has_value())
