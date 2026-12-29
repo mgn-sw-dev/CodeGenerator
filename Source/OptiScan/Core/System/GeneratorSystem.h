@@ -2,7 +2,9 @@
 
 #include <OptiScan/Core/Config/ConfigDatabase.h>
 #include <OptiScan/Core/System/CanBus.h>
+#include <OptiScan/Core/System/CanBusLoadInterval.h>
 #include <OptiScan/Core/System/DebugInterval.h>
+#include <OptiScan/Core/System/Dm1Interval.h>
 #include <OptiScan/Core/System/GpsInterval.h>
 #include <OptiScan/Core/System/LinBus.h>
 #include <OptiScan/Core/System/SensorSetup.h>
@@ -33,12 +35,12 @@ namespace OptiScan::Core::System
     {
     public:
         std::optional<BmiSensorSetup> _bmiSensor;
-        TimedTraceInterval _canBusLoadInterval;
+        CanBusLoadInterval _canBusLoadInterval;
         std::vector<CanBus> _canBusses;
         /** Sorted by frequency, fastest first. */
         std::vector<CanTraceInterval> _canIntervals;
         DebugInterval _debugInterval;
-        TimedTraceInterval _dm1Interval;
+        Dm1Interval _dm1Interval;
         GpsInterval _gpsInterval;
         /** Common to altitude, latitude and longitude. The firmware sends the id of the used
          *  source with every coordinate. Starts with the internal gps. */
@@ -61,6 +63,8 @@ namespace OptiScan::Core::System
         GeneratorSystem();
         /** @throw out_of_range if @p signalRef does not reference a bus of @ref _canBusses. */
         const CanBus & canBus(const CanSignalRef & signalRef) const;
+        /** Highest hardware id of @ref _canBusses, 0 without can busses. */
+        uint32_t canHardwareIdMax() const;
         /** @throw out_of_range if @p signalRef does not reference a message of @ref _canBusses. */
         const CanMessage & canMessage(const CanSignalRef & signalRef) const;
         /** @throw out_of_range if @p signalRef does not reference a signal of @ref _canBusses. */

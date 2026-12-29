@@ -7,7 +7,6 @@
 #include <OptiScan/Core/Generator/SystemGeneratorConstants.h>
 #include <OptiScan/Core/Json/JsonWriter.h>
 #include <OptiScan/Core/System/SystemConstants.h>
-#include <algorithm>
 #include <map>
 
 using namespace OptiScan::Core::Common;
@@ -38,11 +37,10 @@ namespace OptiScan::Core::Generator
 	json SpecificationGenerator::createCanBusLoadSignals(const GeneratorSystem & system)
 	{
 		map<uint32_t, string> busNames;
-		uint32_t hardwareIdMax = 0;
+		const uint32_t hardwareIdMax = system.canHardwareIdMax();
 		for (const CanBus & bus : system._canBusses)
 		{
 			busNames[bus._hardwareId] = bus._name;
-			hardwareIdMax = max<uint32_t>(hardwareIdMax, bus._hardwareId);
 		}
 		json result = json::array();
 		for (uint32_t hardwareId = 1; hardwareId <= hardwareIdMax; hardwareId++)
@@ -151,8 +149,6 @@ namespace OptiScan::Core::Generator
 
 	json SpecificationGenerator::createDm1Signals()
 	{
-		const uint32_t faultCodeCount = 16;
-		const vector<string> controlUnitNames = { "ACM", "CPC", "MCM" };
 		const vector<pair<string, string>> namesAndTypes =
 		{
 			{ "SPN", SpecificationConstants::Type::UInt32 },
@@ -160,9 +156,9 @@ namespace OptiScan::Core::Generator
 			{ "OC", SpecificationConstants::Type::UInt8 }
 		};
 		json result = json::array();
-		for (const string & controlUnitName : controlUnitNames)
+		for (const string & controlUnitName : SystemConstants::Dm1FaultCode::ControlUnitNames)
 		{
-			for (uint32_t index = 0; index < faultCodeCount; index++)
+			for (uint32_t index = 0; index < SystemConstants::Dm1FaultCode::CountPerControlUnit; index++)
 			{
 				for (const auto & [name, type] : namesAndTypes)
 				{

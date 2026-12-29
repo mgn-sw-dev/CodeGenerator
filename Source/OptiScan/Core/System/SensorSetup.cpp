@@ -4,15 +4,18 @@
 namespace OptiScan::Core::System
 {
 	BmiSensorSetup::BmiSensorSetup()
-		: _interval(SystemConstants::IntervalId::BmiSensor)
-		, _sampleFrequency_Hz(0.0)
+		: _interval()
 		, _temperatureInterval(SystemConstants::IntervalId::BmiTemperature)
 	{
 	}
 
 	PressureSensorSetup::PressureSensorSetup()
 		: _interval(SystemConstants::IntervalId::PressureSensor)
-		, _sampleFrequency_Hz(0.0)
 	{
+	}
+
+	double PressureSensorSetup::sensorFrequency_Hz() const
+	{
+		return this->_interval._frequency_Hz * SystemConstants::PressureSensor::SamplesPerInterval;
 	}
 }

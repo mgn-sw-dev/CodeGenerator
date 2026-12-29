@@ -8,7 +8,9 @@ namespace OptiScan::Core::System
 
     class GeneratorSystem;
 
-    /** Size of an interval. Both values are equal if the interval always has the same size. */
+    /** Size of a written interval. Both values are equal if the interval always has the same
+     *  size. Intervals the firmware does not write, for example without valid data, do not count
+     *  as minimum. */
     struct TraceIntervalSize
     {
         uint32_t _max_byte = 0;
@@ -24,7 +26,7 @@ namespace OptiScan::Core::System
         TraceInterval();
         /** */
         explicit TraceInterval(uint8_t id);
-        /** @retrun */
+        /** @return Id as string. */
         std::string getIdAsString() const;
 
     };

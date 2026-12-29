@@ -180,14 +180,17 @@ namespace OptiScan::Core::System
 	{
 		const TraceIntervalSize size = interval.calculateSize(this->_system);
 		const TraceIntervalSize traceFileSize = interval.calculateTraceFileSize(this->_system);
+		double const minTraceFileSize_bps = traceFileSize._min_byte * interval._frequency_Hz;
+		double const maxTraceFileSize_bps = traceFileSize._max_byte * interval._frequency_Hz;
+
 		return "\n\t\t- Id: " + interval.getIdAsString()
 			+ "\n\t\t- Frequency: " + interval.getFrequencyAsString() + " Hz"
 			+ "\n\t\t- Interval size: "
 			+ SystemBuilder::rangeToString(to_string(size._min_byte), to_string(size._max_byte)) + " bytes"
 			+ "\n\t\t- Size in trace file: "
 			+ SystemBuilder::rangeToString(to_string(traceFileSize._min_byte), to_string(traceFileSize._max_byte)) + " bytes ("
-			+ SystemBuilder::rangeToString(LogHandler::doubleToString(traceFileSize._min_byte * interval._frequency_Hz),
-				LogHandler::doubleToString(traceFileSize._max_byte * interval._frequency_Hz)) + " bytes/s)";
+			+ SystemBuilder::rangeToString(LogHandler::doubleToString(minTraceFileSize_bps),
+				LogHandler::doubleToString(maxTraceFileSize_bps)) + " bytes/s)";
 	}
 
 	void SystemBuilder::logSummary() const
@@ -258,23 +261,22 @@ namespace OptiScan::Core::System
 		}
 		if (system._hasCanBusLoadInterval)
 		{
-			message += "\n\t- Can bus load interval: id " + to_string(system._canBusLoadInterval._id) + ", "
-				+ LogHandler::doubleToString(system._canBusLoadInterval._frequency_Hz) + " Hz";
+			message += "\n\t- Can bus load interval:" + this->intervalToString(system._canBusLoadInterval);
 		}
 		if (system._hasDm1Interval)
 		{
-			message += "\n\t- Dm1 interval: id " + to_string(system._dm1Interval._id) + ", "
-				+ LogHandler::doubleToString(system._dm1Interval._frequency_Hz) + " Hz";
+			message += "\n\t- Dm1 interval:" + this->intervalToString(system._dm1Interval);
 		}
 		if (system._bmiSensor.has_value())
 		{
-			message += "\n\t- Bmi sensor: id " + to_string(system._bmiSensor->_interval._id) + ", "
-				+ LogHandler::doubleToString(system._bmiSensor->_sampleFrequency_Hz) + " Hz";
+			message += "\n\t- Bmi interval:"
+				"\n\t\t- Sample frequency: " + system._bmiSensor->_interval.getSampleFrequencyAsString() + " Hz"
+				+ this->intervalToString(system._bmiSensor->_interval)
+				+ "\n\t- Bmi temperature interval:" + this->intervalToString(system._bmiSensor->_temperatureInterval);
 		}
 		if (system._pressureSensor.has_value())
 		{
-			message += "\n\t- Pressure sensor: id " + to_string(system._pressureSensor->_interval._id) + ", "
-				+ LogHandler::doubleToString(system._pressureSensor->_interval._frequency_Hz) + " Hz";
+			message += "\n\t- Pressure interval:" + this->intervalToString(system._pressureSensor->_interval);
 		}
 		if (system._standardTrace.has_value())
 		{
@@ -314,12 +316,22 @@ namespace OptiScan::Core::System
 			max_bytePerSecond += size._max_byte * interval->_frequency_Hz;
 			min_bytePerSecond += size._min_byte * interval->_frequency_Hz;
 		}
+		string logString = "Trace file summary (without compression):"
+								"\n\t- Intervals: " + to_string(intervals.size()) +
+								"\n\t- Size per second: ";
+		if (min_bytePerSecond > 1024 && max_bytePerSecond > 1024)
+		{
+			logString += SystemBuilder::rangeToString(LogHandler::doubleToString(min_bytePerSecond/1024.0),
+				LogHandler::doubleToString(max_bytePerSecond/1024.0)) + " KiB/s";
+		}
+		else
+		{
+			logString += SystemBuilder::rangeToString(LogHandler::doubleToString(min_bytePerSecond),
+				LogHandler::doubleToString(max_bytePerSecond)) + " bytes/s";
+		}
 		// ToDo: remove the intervals from the message as soon as their size is calculated
-		this->logInfo("Trace file summary (without compression):"
-			"\n\t- Intervals: " + to_string(intervals.size())
-			+ "\n\t- Size per second: " + SystemBuilder::rangeToString(LogHandler::doubleToString(min_bytePerSecond),
-				LogHandler::doubleToString(max_bytePerSecond)) + " bytes/s"
-			+ "\n\t- Not included yet: Can, Lin, Xcp, can bus load, Dm1 and sensor intervals");
+		logString +=  "\n\t- Not included yet: Can, Lin and Xcp intervals";
+		this->logInfo(logString);
 	}
 
 	string SystemBuilder::rangeToString(const string & min, const string & max)

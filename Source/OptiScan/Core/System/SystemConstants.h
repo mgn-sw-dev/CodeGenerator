@@ -42,6 +42,13 @@ namespace OptiScan::Core::System
             static constexpr uint32_t UInt8_byte = 1;
         };
 
+        /** Fault codes in the dm1 interval. */
+        struct Dm1FaultCode
+        {
+            static inline const std::vector<std::string> ControlUnitNames = { "ACM", "CPC", "MCM" };
+            static constexpr uint32_t CountPerControlUnit = 16;
+        };
+
         static constexpr double Dm1IntervalFrequency_Hz = 1.0;
         /** Ids of the gps sources, see @ref GeneratorSystem::_gpsSources. */
         struct GpsSourceId

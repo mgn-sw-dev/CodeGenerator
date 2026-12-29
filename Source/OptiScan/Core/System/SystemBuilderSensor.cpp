@@ -44,7 +44,7 @@ namespace OptiScan::Core::System
 		}
 		BmiSensorSetup result;
 		result._interval._frequency_Hz = SystemConstants::BmiSensor::IntervalFrequency_Hz;
-		result._sampleFrequency_Hz = sampleFrequency_Hz;
+		result._interval._sampleFrequency_Hz = sampleFrequency_Hz;
 		result._temperatureInterval._frequency_Hz = SystemConstants::BmiSensor::TemperatureIntervalFrequency_Hz;
 		return result;
 	}
@@ -52,16 +52,15 @@ namespace OptiScan::Core::System
 	PressureSensorSetup SystemBuilderSensor::createPressureSensor(double intervalFrequency_Hz)
 	{
 		using Sensor = SystemConstants::PressureSensor;
-		const double sampleFrequency_Hz = intervalFrequency_Hz * Sensor::SamplesPerInterval;
-		if (!(0.0 < sampleFrequency_Hz && sampleFrequency_Hz <= Sensor::SampleFrequencyMax_Hz))
+		PressureSensorSetup result;
+		result._interval._frequency_Hz = intervalFrequency_Hz;
+		const double sensorFrequency_Hz = result.sensorFrequency_Hz();
+		if (!(0.0 < sensorFrequency_Hz && sensorFrequency_Hz <= Sensor::SampleFrequencyMax_Hz))
 		{
 			throw runtime_error("SystemBuilderSensor::createPressureSensor: the pressure sensor does not support an interval "
 				"frequency of " + LogHandler::doubleToString(intervalFrequency_Hz) + " Hz, the maximum is "
 				+ LogHandler::doubleToString(Sensor::SampleFrequencyMax_Hz / Sensor::SamplesPerInterval) + " Hz");
 		}
-		PressureSensorSetup result;
-		result._interval._frequency_Hz = intervalFrequency_Hz;
-		result._sampleFrequency_Hz = sampleFrequency_Hz;
 		return result;
 	}
 }
