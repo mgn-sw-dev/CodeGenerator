@@ -1,10 +1,10 @@
-find_package(Extern)
 include(${CMAKE_CURRENT_LIST_DIR}/../../../cmake/EmbedTemplates.cmake)
 
 add_library(OptiScanCore STATIC)
 
 target_link_libraries(OptiScanCore PUBLIC
     Extern
+    OptiScanParser
 )
 
 target_include_directories(OptiScanCore PUBLIC ${CMAKE_CURRENT_LIST_DIR}/../..)

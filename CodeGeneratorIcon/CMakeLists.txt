@@ -1,6 +1,6 @@
-find_package(Qt6 REQUIRED COMPONENTS Core)
-# ToDo: Qt only for View needed
-qt_add_library(CodeGeneratorIcon INTERFACE)
+include(${CMAKE_CURRENT_LIST_DIR}/CodeGeneratorIcon.cmake)
+
+add_library(CodeGeneratorIcon INTERFACE)
 set(CodeGeneratorIcon_SOURCES
         EstinoLogo.ico
 )

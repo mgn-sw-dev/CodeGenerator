@@ -1,5 +1,3 @@
-find_package(Extern)
-
 add_library(OptiScanParser STATIC)
 
 target_link_libraries(OptiScanParser PUBLIC

@@ -24,6 +24,27 @@ Generator is divided into three levels:
 - At the Model and Core levels, only standard C/C++ libraries or libraries that are licence-free are permitted.
 - QT must only be used at the view level
 
+# Folders
+- `CMakeLists.txt`: Starting point of the build, adds all modules
+- `CodeGeneratorIcon`: Icon and version information of the program
+- `Source/main.cpp`: Program
+- `Source/OptiScan/Parser`: Parsers for dbc, ldf, a2l and arxml, depends only on `Extern`
+- `Source/OptiScan/Core`: Configuration, system and generator, depends on `Parser`
+- `Source/OptiScan/View`: Output for the user, depends on `Core`
+- `Source/Extern`: Libraries of third parties
+- `Test`: Schema and local test projects
+
+# Build
+Requires CMake 3.19 and a C++17 compiler, Qt is not needed.
+
+```
+cmake -S . -B cmake-build-release -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build cmake-build-release
+cmake --install cmake-build-release
+```
+
+The last command copies the program to `_PACKAGE/CodeGenerator`.
+
 # Interface
 - GUI
 - Commandline interface
