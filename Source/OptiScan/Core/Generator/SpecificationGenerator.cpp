@@ -113,7 +113,7 @@ namespace OptiScan::Core::Generator
 	json SpecificationGenerator::createDebugSignals(const GeneratorSystem & system)
 	{
 		json result = json::array();
-		if (system._includeVin)
+		if (system._debugInterval._vinIncluded)
 		{
 			json vin = SpecificationGenerator::createSignalData("Vin", SpecificationConstants::Type::String16);
 			vin[SystemGeneratorConstants::IsOptional] = true;

@@ -79,6 +79,7 @@ namespace OptiScan::Core::System
 	{
 		this->_system._projectInfo = configDatabase._projectInfos;
 		this->_system._debugInterval._frequency_Hz = configDatabase._debugObject._frequency_Hz;
+		this->_system._debugInterval._vinIncluded = configDatabase._debugObject._vinIncluded;
 		this->_system._gpsInterval._frequency_Hz = configDatabase._gpsObject._frequency_Hz;
 		if (configDatabase._canObject.has_value())
 		{
@@ -87,7 +88,6 @@ namespace OptiScan::Core::System
 			this->_system._hasDm1Interval = configDatabase._canObject->_dm1Included;
 			this->_system._dm1Interval._frequency_Hz = SystemConstants::Dm1IntervalFrequency_Hz;
 		}
-		this->_system._includeVin = configDatabase._debugObject._vinIncluded;
 		this->buildGpsSources(configDatabase);
 	}
 
@@ -176,16 +176,29 @@ namespace OptiScan::Core::System
 		return result;
 	}
 
+	string SystemBuilder::intervalToString(const TraceFileInterval & interval) const
+	{
+		const TraceIntervalSize size = interval.calculateSize(this->_system);
+		const TraceIntervalSize traceFileSize = interval.calculateTraceFileSize(this->_system);
+		return "\n\t\t- Id: " + interval.getIdAsString()
+			+ "\n\t\t- Frequency: " + interval.getFrequencyAsString() + " Hz"
+			+ "\n\t\t- Interval size: "
+			+ SystemBuilder::rangeToString(to_string(size._min_byte), to_string(size._max_byte)) + " bytes"
+			+ "\n\t\t- Size in trace file: "
+			+ SystemBuilder::rangeToString(to_string(traceFileSize._min_byte), to_string(traceFileSize._max_byte)) + " bytes ("
+			+ SystemBuilder::rangeToString(LogHandler::doubleToString(traceFileSize._min_byte * interval._frequency_Hz),
+				LogHandler::doubleToString(traceFileSize._max_byte * interval._frequency_Hz)) + " bytes/s)";
+	}
+
 	void SystemBuilder::logSummary() const
 	{
 		const GeneratorSystem & system = this->_system;
 		string message = "System built: " + system._projectInfo._systemName + " " + system._projectInfo._systemVersion.toString()
-			+ "\n\t- Debug interval: id " + to_string(system._debugInterval._id)
-			+ ", " + LogHandler::doubleToString(system._debugInterval._frequency_Hz) + " Hz"
-			+ "\n\t- Gps interval: id " + to_string(system._gpsInterval._id)
-			+ ", " + LogHandler::doubleToString(system._gpsInterval._frequency_Hz) + " Hz"
+			+ "\n\t- Debug interval:"
+				+ "\n\t\t- Include VIN: " + LogHandler::boolToString(system._debugInterval._vinIncluded)
+				+ this->intervalToString(system._debugInterval)
+			+ "\n\t- Gps interval:" + this->intervalToString(system._gpsInterval)
 			+ "\n\t- Gps sources:" + SystemBuilder::gpsSourcesToString(system._gpsSources)
-			+ "\n\t- Include VIN: " + LogHandler::boolToString(system._includeVin)
 			+ "\n\t- Can busses: " + to_string(system._canBusses.size());
 		for (const CanBus & bus : system._canBusses)
 		{
@@ -288,5 +301,34 @@ namespace OptiScan::Core::System
 				+ LogHandler::doubleToString(voiceToCan._interval._sampleRate_Hz) + " Hz";
 		}
 		this->logInfo(message);
+	}
+
+	void SystemBuilder::logTraceFileSummary() const
+	{
+		double max_bytePerSecond = 0.0;
+		double min_bytePerSecond = 0.0;
+		const vector<const TraceFileInterval *> intervals = this->_system.traceFileIntervals();
+		for (const TraceFileInterval * interval : intervals)
+		{
+			const TraceIntervalSize size = interval->calculateTraceFileSize(this->_system);
+			max_bytePerSecond += size._max_byte * interval->_frequency_Hz;
+			min_bytePerSecond += size._min_byte * interval->_frequency_Hz;
+		}
+		// ToDo: remove the intervals from the message as soon as their size is calculated
+		this->logInfo("Trace file summary (without compression):"
+			"\n\t- Intervals: " + to_string(intervals.size())
+			+ "\n\t- Size per second: " + SystemBuilder::rangeToString(LogHandler::doubleToString(min_bytePerSecond),
+				LogHandler::doubleToString(max_bytePerSecond)) + " bytes/s"
+			+ "\n\t- Not included yet: Can, Lin, Xcp, can bus load, Dm1 and sensor intervals");
+	}
+
+	string SystemBuilder::rangeToString(const string & min, const string & max)
+	{
+		string result = max;
+		if (min != max)
+		{
+			result = min + " - " + max;
+		}
+		return result;
 	}
 }

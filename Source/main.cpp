@@ -58,6 +58,7 @@ int main()
 		const DateTime generationTime = DateTime::now();
 		const std::filesystem::path outputPath = std::filesystem::path(ConfigPath).parent_path() / OutputFolder;
 		systemGenerator.generate(systemBuilder._system, generationTime);
+		systemBuilder.logTraceFileSummary();
 		systemGenerator.writeFiles(outputPath);
 		systemGenerator.writeLogFile(systemBuilder._system, generationTime, logHandler._text, outputPath);
 	}

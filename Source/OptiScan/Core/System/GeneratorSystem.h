@@ -2,6 +2,8 @@
 
 #include <OptiScan/Core/Config/ConfigDatabase.h>
 #include <OptiScan/Core/System/CanBus.h>
+#include <OptiScan/Core/System/DebugInterval.h>
+#include <OptiScan/Core/System/GpsInterval.h>
 #include <OptiScan/Core/System/LinBus.h>
 #include <OptiScan/Core/System/SensorSetup.h>
 #include <OptiScan/Core/System/StandardTraceSetup.h>
@@ -35,9 +37,9 @@ namespace OptiScan::Core::System
         std::vector<CanBus> _canBusses;
         /** Sorted by frequency, fastest first. */
         std::vector<CanTraceInterval> _canIntervals;
-        TimedTraceInterval _debugInterval;
+        DebugInterval _debugInterval;
         TimedTraceInterval _dm1Interval;
-        TimedTraceInterval _gpsInterval;
+        GpsInterval _gpsInterval;
         /** Common to altitude, latitude and longitude. The firmware sends the id of the used
          *  source with every coordinate. Starts with the internal gps. */
         std::vector<GpsSource> _gpsSources;
@@ -45,7 +47,6 @@ namespace OptiScan::Core::System
         bool _hasDm1Interval;
         /** Set if there is a can source besides the internal one. */
         bool _hasGpsSources;
-        bool _includeVin;
         std::vector<LinBus> _linBusses;
         /** Sorted by frequency, fastest first. */
         std::vector<LinTraceInterval> _linIntervals;
@@ -72,6 +73,9 @@ namespace OptiScan::Core::System
         const LinFrame & linFrame(const LinSignalRef & signalRef) const;
         /** @throw out_of_range if @p signalRef does not reference a signal of @ref _linBusses. */
         const LinSignal & linSignal(const LinSignalRef & signalRef) const;
+        /** All intervals in the trace file whose size is known. Valid as long as the system
+         *  does not change. */
+        std::vector<const TraceFileInterval *> traceFileIntervals() const;
         /** @throw out_of_range if @p odtRef does not reference a bus of @ref _xcpBusses. */
         const XcpBus & xcpBus(const XcpOdtRef & odtRef) const;
         /** @throw out_of_range if @p odtRef does not reference an odt of @ref _xcpBusses. */

@@ -26,6 +26,22 @@ namespace OptiScan::Core::System
         static constexpr double CanBusLoadIntervalFrequency_Hz = 1.0;
         /** Longest can signal the firmware can extract. */
         static constexpr uint32_t CanSignalBitLengthMax = 64;
+        /** Sizes of the data types in the trace, named like the types in the specification. */
+        struct DataTypeSize
+        {
+            static constexpr uint32_t Bool8_byte = 1;
+            static constexpr uint32_t Float64_byte = 8;
+            static constexpr uint32_t Float32_byte = 4;
+            static constexpr uint32_t Int64_byte = 8;
+            static constexpr uint32_t Int32_byte = 4;
+            static constexpr uint32_t Int16_byte = 2;
+            static constexpr uint32_t Int8_byte = 1;
+            static constexpr uint32_t UInt64_byte = 8;
+            static constexpr uint32_t UInt32_byte = 4;
+            static constexpr uint32_t UInt16_byte = 2;
+            static constexpr uint32_t UInt8_byte = 1;
+        };
+
         static constexpr double Dm1IntervalFrequency_Hz = 1.0;
         /** Ids of the gps sources, see @ref GeneratorSystem::_gpsSources. */
         struct GpsSourceId
@@ -112,6 +128,23 @@ namespace OptiScan::Core::System
             static constexpr uint32_t ExtensionTime_s = 10;
         };
 
+        /** Format of an interval in the trace file, see Base64CrcWriter and TraceIntervalWriter
+         *  of the firmware. */
+        struct TraceFile
+        {
+            /** Base64 encodes blocks of 3 bytes as 4 characters. */
+            static constexpr uint32_t Base64DecodedBlockSize_byte = 3;
+            static constexpr uint32_t Base64EncodedBlockSize_byte = 4;
+            /** Crc32 over header and payload. */
+            static constexpr uint32_t ChecksumSize_byte = 4;
+            /** System version, interval id and timestamp. */
+            static constexpr uint32_t HeaderSize_byte = 11;
+            /** Characters around the encoded interval: line feed and $ before, carriage return after it. */
+            static constexpr uint32_t MarkerSize_byte = 3;
+        };
+
+        /** Number of characters of a vin (ISO 3779). */
+        static constexpr uint32_t VinLength = 17;
         /** Voice samples written by the firmware. */
         struct VoiceToCanSample
         {

@@ -28,6 +28,8 @@ namespace OptiScan::Core::System
          *  exists in its vmm.
          *  @throw runtime_error if the system cannot be built. */
         void build(const Database::SystemDatabase & systemDatabase);
+        /** Logs the size of the trace file per second over all intervals as info. */
+        void logTraceFileSummary() const;
     private:
         SystemBuilderCan _canBuilder;
         SystemBuilderLin _linBuilder;
@@ -53,8 +55,12 @@ namespace OptiScan::Core::System
         static std::string gpsSourceName(const std::string & busName, const std::string & messageName);
         /** " name (id)" per source. */
         static std::string gpsSourcesToString(const std::vector<GpsSource> & gpsSources);
+        /** One line each for id, frequency, size and size in the trace file. */
+        std::string intervalToString(const TraceFileInterval & interval) const;
         /** Logs the content of @ref _system as info. */
         void logSummary() const;
+        /** "min - max" or just one value if both are equal. */
+        static std::string rangeToString(const std::string & min, const std::string & max);
     };
 
 }

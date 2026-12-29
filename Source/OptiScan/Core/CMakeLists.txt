@@ -96,8 +96,12 @@ set(OptiScanCore_SOURCES
     LogRecorder.h
     System/CanBus.cpp
     System/CanBus.h
+    System/DebugInterval.cpp
+    System/DebugInterval.h
     System/GeneratorSystem.cpp
     System/GeneratorSystem.h
+    System/GpsInterval.cpp
+    System/GpsInterval.h
     System/LinBus.cpp
     System/LinBus.h
     System/SensorSetup.cpp

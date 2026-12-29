@@ -1,6 +1,8 @@
 #include <OptiScan/Core/System/GeneratorSystem.h>
 #include <OptiScan/Core/System/SystemConstants.h>
 
+using namespace std;
+
 namespace OptiScan::Core::System
 {
 	GeneratorSystem::GeneratorSystem()
@@ -8,14 +10,13 @@ namespace OptiScan::Core::System
 		, _canBusLoadInterval(SystemConstants::IntervalId::CanBusLoad)
 		, _canBusses()
 		, _canIntervals()
-		, _debugInterval(SystemConstants::IntervalId::Debug)
+		, _debugInterval()
 		, _dm1Interval(SystemConstants::IntervalId::Dm1)
-		, _gpsInterval(SystemConstants::IntervalId::Gps)
+		, _gpsInterval()
 		, _gpsSources()
 		, _hasCanBusLoadInterval(false)
 		, _hasDm1Interval(false)
 		, _hasGpsSources(false)
-		, _includeVin(false)
 		, _linBusses()
 		, _linIntervals()
 		, _pressureSensor()
@@ -60,6 +61,11 @@ namespace OptiScan::Core::System
 	const LinSignal & GeneratorSystem::linSignal(const LinSignalRef & signalRef) const
 	{
 		return this->linFrame(signalRef)._signals.at(signalRef._signalIndex);
+	}
+
+	vector<const TraceFileInterval *> GeneratorSystem::traceFileIntervals() const
+	{
+		return { &this->_debugInterval, &this->_gpsInterval };
 	}
 
 	const XcpBus & GeneratorSystem::xcpBus(const XcpOdtRef & odtRef) const
