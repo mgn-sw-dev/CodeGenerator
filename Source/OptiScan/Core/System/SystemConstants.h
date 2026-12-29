@@ -11,6 +11,7 @@ namespace OptiScan::Core::System
     class SystemConstants
     {
     public:
+        static constexpr uint32_t BitsPerByte = 8;
         /** Inertial sensor of the edge (BMI323). */
         struct BmiSensor
         {
@@ -26,6 +27,29 @@ namespace OptiScan::Core::System
         static constexpr double CanBusLoadIntervalFrequency_Hz = 1.0;
         /** Longest can signal the firmware can extract. */
         static constexpr uint32_t CanSignalBitLengthMax = 64;
+        /** Sizes of the data types in the trace, named like the types in the specification. */
+        struct DataTypeSize
+        {
+            static constexpr uint32_t Bool8_byte = 1;
+            static constexpr uint32_t Float64_byte = 8;
+            static constexpr uint32_t Float32_byte = 4;
+            static constexpr uint32_t Int64_byte = 8;
+            static constexpr uint32_t Int32_byte = 4;
+            static constexpr uint32_t Int16_byte = 2;
+            static constexpr uint32_t Int8_byte = 1;
+            static constexpr uint32_t UInt64_byte = 8;
+            static constexpr uint32_t UInt32_byte = 4;
+            static constexpr uint32_t UInt16_byte = 2;
+            static constexpr uint32_t UInt8_byte = 1;
+        };
+
+        /** Fault codes in the dm1 interval. */
+        struct Dm1FaultCode
+        {
+            static inline const std::vector<std::string> ControlUnitNames = { "ACM", "CPC", "MCM" };
+            static constexpr uint32_t CountPerControlUnit = 16;
+        };
+
         static constexpr double Dm1IntervalFrequency_Hz = 1.0;
         /** Ids of the gps sources, see @ref GeneratorSystem::_gpsSources. */
         struct GpsSourceId
@@ -85,6 +109,21 @@ namespace OptiScan::Core::System
         };
 
         static constexpr double StandardTraceIntervalFrequency = 10.0;
+        /** Message in the standard trace (interval 98), see TraceIntervalWriter of the firmware.
+         *  The data of the message follows with its real length. */
+        struct StandardTraceMessage
+        {
+            static constexpr uint32_t ChannelIdSize_byte = DataTypeSize::UInt8_byte;
+            static constexpr uint32_t DataLengthSize_byte = DataTypeSize::UInt8_byte;
+            static constexpr uint32_t FlagsSize_byte = DataTypeSize::UInt8_byte;
+            static constexpr uint32_t MessageIdSize_byte = DataTypeSize::UInt32_byte;
+            /** Time since the timestamp of the interval. */
+            static constexpr uint32_t TimeOffsetSize_byte = DataTypeSize::Int32_byte;
+            /** Everything in front of the data. */
+            static constexpr uint32_t DataInformationSize_byte = TimeOffsetSize_byte + ChannelIdSize_byte + MessageIdSize_byte
+                + FlagsSize_byte + DataLengthSize_byte;
+        };
+
         /** Memory of the standard trace in the firmware. */
         struct StandardTraceMemory
         {
@@ -110,6 +149,49 @@ namespace OptiScan::Core::System
         {
             static constexpr uint8_t ExtensionCountMax = 3;
             static constexpr uint32_t ExtensionTime_s = 10;
+        };
+
+        /** Format of an interval in the trace file, see Base64CrcWriter and TraceIntervalWriter
+         *  of the firmware. */
+        struct TraceFile
+        {
+            /** Base64 encodes blocks of 3 bytes as 4 characters. */
+            static constexpr uint32_t Base64DecodedBlockSize_byte = 3;
+            static constexpr uint32_t Base64EncodedBlockSize_byte = 4;
+            /** Crc32 over header and payload. */
+            static constexpr uint32_t ChecksumSize_byte = 4;
+            /** System version, interval id and timestamp. */
+            static constexpr uint32_t HeaderSize_byte = 11;
+            /** Characters around the encoded interval: line feed and $ before, carriage return after it. */
+            static constexpr uint32_t MarkerSize_byte = 3;
+        };
+
+        /** Json the firmware writes for every trigger, see TraceIntervalWriter::writeTriggerInterval.
+         *  The texts are the longest ones the firmware can write for the values. */
+        struct TriggerJson
+        {
+            /** Latitude, longitude and altitude, added by the firmware to the signals of the config. */
+            static constexpr uint32_t GpsSignalCount = 3;
+            /** A double with 17 significant digits (format %.17g). */
+            static constexpr const char * PhysicalValueMax = "-1.2345678901234567e-100";
+            /** Iso 8601 with centiseconds. */
+            static constexpr const char * Timestamp = "2026-01-01T00:00:00.00Z";
+            static constexpr const char * UInt32Max = "4294967295";
+        };
+
+        /** Number of characters of a vin (ISO 3779). */
+        static constexpr uint32_t VinLength = 17;
+        /** Recording of the VoiceToCan box, see TraceIntervalWriter of the firmware. */
+        struct VoiceToCanRecording
+        {
+            /** Assumed for the expected size: an interval every 200 ms like in the standard trace. */
+            static constexpr uint32_t IntervalsPerSecond = 5;
+            /** Index of the first sample, once per interval. */
+            static constexpr uint32_t SampleIndexSize_byte = DataTypeSize::UInt32_byte;
+            /** 16 bit pcm, the samples have no own timestamp. */
+            static constexpr uint32_t SampleSize_byte = DataTypeSize::Int16_byte;
+            /** Longest recording of the box. */
+            static constexpr uint32_t Time_s = 30;
         };
 
         /** Voice samples written by the firmware. */

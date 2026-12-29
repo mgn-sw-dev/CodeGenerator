@@ -1,6 +1,6 @@
 #pragma once
 
-#include <OptiScan/Core/System/TraceInterval.h>
+#include <OptiScan/Core/System/SensorInterval.h>
 
 namespace OptiScan::Core::System
 {
@@ -10,22 +10,22 @@ namespace OptiScan::Core::System
     {
     public:
         /** Acceleration and angular rate. */
-        TimedTraceInterval _interval;
-        /** Frequency of acceleration and angular rate. */
-        double _sampleFrequency_Hz;
-        TimedTraceInterval _temperatureInterval;
+        BmiInterval _interval;
+        SensorValueInterval _temperatureInterval;
 
         BmiSensorSetup();
     };
 
-    /** Pressure sensor of the edge. */
+    /** Pressure sensor of the edge. Its only setting is the frequency of the interval. */
     class PressureSensorSetup
     {
     public:
-        TimedTraceInterval _interval;
-        double _sampleFrequency_Hz;
+        SensorValueInterval _interval;
 
         PressureSensorSetup();
+        /** Frequency the sensor itself measures with. Faster than the interval, so every
+         *  interval has a new value. */
+        double sensorFrequency_Hz() const;
     };
 
 }

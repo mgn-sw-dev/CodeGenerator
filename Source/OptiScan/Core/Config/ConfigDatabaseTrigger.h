@@ -42,6 +42,8 @@ namespace OptiScan::Core::Config
 		Trigger() = default;
 		/** */
 		void clear();
+		/** @return Event type as in the config. */
+		std::string getTriggerTypeAsString() const;
 		/** */
 		bool isValid() const;
 		/** */

@@ -35,7 +35,7 @@ namespace OptiScan::Core::Generator
 		data[SystemGeneratorConstants::HasPressureSensor] = system._pressureSensor.has_value();
 		if (system._bmiSensor.has_value())
 		{
-			const double sampleFrequency_Hz = system._bmiSensor->_sampleFrequency_Hz;
+			const double sampleFrequency_Hz = system._bmiSensor->_interval._sampleFrequency_Hz;
 			// The firmware names the data rates Hz12_5, Hz25, ...
 			string outputDataRate = "Hz" + TemplateRenderer::numberToString(sampleFrequency_Hz);
 			replace(outputDataRate.begin(), outputDataRate.end(), '.', '_');
@@ -52,7 +52,7 @@ namespace OptiScan::Core::Generator
 			json & pressureSensor = data[SystemGeneratorConstants::PressureSensor];
 			pressureSensor[SystemGeneratorConstants::Interval] =
 				ProjectHeaderGenerator::createIntervalData(system._pressureSensor->_interval);
-			pressureSensor[SystemGeneratorConstants::SampleFrequency_Hz] = system._pressureSensor->_sampleFrequency_Hz;
+			pressureSensor[SystemGeneratorConstants::SampleFrequency_Hz] = system._pressureSensor->sensorFrequency_Hz();
 		}
 		return TemplateRenderer::render(ProjectHeaderGenerator::SensorFileName + ProjectHeaderGenerator::TemplateExtension, data);
 	}

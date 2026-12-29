@@ -16,6 +16,8 @@ namespace OptiScan::Core
 
 		static std::string boolToString(bool value);
 		static std::string doubleToString(double value, int precision = 2);
+		/** "min - max" or just one value if both are equal. */
+		static std::string rangeToString(const std::string & min, const std::string & max);
 	protected:
 		static inline const std::string ErrorPrefix = "[ERROR] ";
 		static inline const std::string InfoPrefix = "[INFO] ";

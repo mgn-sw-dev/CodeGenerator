@@ -25,4 +25,14 @@ namespace OptiScan::Core
 		return oss.str();
 	}
 
+	std::string LogHandler::rangeToString(const std::string & min, const std::string & max)
+	{
+		std::string result = max;
+		if (min != max)
+		{
+			result = min + " - " + max;
+		}
+		return result;
+	}
+
 }

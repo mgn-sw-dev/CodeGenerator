@@ -1,4 +1,7 @@
+#include <OptiScan/Core/System/IntervalLayout.h>
 #include <OptiScan/Core/System/XcpBus.h>
+#include <set>
+#include <utility>
 
 using namespace std;
 
@@ -120,8 +123,37 @@ namespace OptiScan::Core::System
 	}
 
 	XcpTraceInterval::XcpTraceInterval()
-		: TimedTraceInterval()
+		: TraceFileInterval("Xcp interval")
 		, _odts()
 	{
+	}
+
+	TraceIntervalSize XcpTraceInterval::calculatePayloadSize(const GeneratorSystem & system) const
+	{
+		const XcpIntervalLayout layout(system, *this);
+		TraceIntervalSize result;
+		result._max_byte = layout._dataSize_byte;
+		result._min_byte = layout._dataSize_byte;
+		return result;
+	}
+
+	string XcpTraceInterval::detailStringForLog(const GeneratorSystem & system) const
+	{
+		return "\n\t\t- Signals: " + to_string(this->signalCount(system))
+			+ "\n\t\t- Odts: " + to_string(this->_odts.size());
+	}
+
+	size_t XcpTraceInterval::signalCount(const GeneratorSystem & system) const
+	{
+		// Bus and signal index
+		set<pair<size_t, size_t>> signals;
+		for (const XcpOdtRef & odtRef : this->_odts)
+		{
+			for (const XcpOdtEntry & entry : system.xcpOdt(odtRef)._entries)
+			{
+				signals.emplace(odtRef._busIndex, entry._signalIndex);
+			}
+		}
+		return signals.size();
 	}
 }

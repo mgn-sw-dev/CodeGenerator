@@ -6,7 +6,7 @@
 #include <optional>
 #include <vector>
 
-namespace OptiScan::Core::Generator
+namespace OptiScan::Core::System
 {
 
     /** Can message in the raw data of an interval. A multiplexed message has an own entry
@@ -30,9 +30,9 @@ namespace OptiScan::Core::Generator
         std::vector<CanIntervalMessage> _messages;
 
         /** @throw out_of_range if a signal of @p interval does not exist in @p system. */
-        CanIntervalLayout(const System::GeneratorSystem & system, const System::CanTraceInterval & interval);
+        CanIntervalLayout(const GeneratorSystem & system, const CanTraceInterval & interval);
         /** @return nullptr if the message has no entry for @p multiplexorSwitchValue. */
-        const CanIntervalMessage * findMessage(const System::CanSignalRef & signalRef,
+        const CanIntervalMessage * findMessage(const CanSignalRef & signalRef,
             const std::optional<uint32_t> & multiplexorSwitchValue) const;
     };
 
@@ -53,9 +53,9 @@ namespace OptiScan::Core::Generator
         std::vector<LinIntervalFrame> _frames;
 
         /** @throw out_of_range if a signal of @p interval does not exist in @p system. */
-        LinIntervalLayout(const System::GeneratorSystem & system, const System::LinTraceInterval & interval);
+        LinIntervalLayout(const GeneratorSystem & system, const LinTraceInterval & interval);
         /** @return nullptr if the frame has no entry. */
-        const LinIntervalFrame * findFrame(const System::LinSignalRef & signalRef) const;
+        const LinIntervalFrame * findFrame(const LinSignalRef & signalRef) const;
     };
 
     /** Raw data of an xcp interval: a status byte and the data of every odt. */
@@ -63,11 +63,11 @@ namespace OptiScan::Core::Generator
     {
     public:
         uint32_t _dataSize_byte;
-        /** Offset in bytes of every odt, in the order of @ref System::XcpTraceInterval::_odts. */
+        /** Offset in bytes of every odt, in the order of @ref XcpTraceInterval::_odts. */
         std::vector<uint32_t> _offsets;
 
         /** @throw out_of_range if an odt of @p interval does not exist in @p system. */
-        XcpIntervalLayout(const System::GeneratorSystem & system, const System::XcpTraceInterval & interval);
+        XcpIntervalLayout(const GeneratorSystem & system, const XcpTraceInterval & interval);
     };
 
 }

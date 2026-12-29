@@ -1,3 +1,4 @@
+#include <OptiScan/Core/System/IntervalLayout.h>
 #include <OptiScan/Core/System/LinBus.h>
 
 using namespace std;
@@ -43,8 +44,22 @@ namespace OptiScan::Core::System
 	}
 
 	LinTraceInterval::LinTraceInterval()
-		: TimedTraceInterval()
+		: TraceFileInterval("Lin interval")
 		, _signals()
 	{
+	}
+
+	TraceIntervalSize LinTraceInterval::calculatePayloadSize(const GeneratorSystem & system) const
+	{
+		const LinIntervalLayout layout(system, *this);
+		TraceIntervalSize result;
+		result._max_byte = layout._dataSize_byte;
+		result._min_byte = layout._dataSize_byte;
+		return result;
+	}
+
+	string LinTraceInterval::detailStringForLog(const GeneratorSystem &) const
+	{
+		return "\n\t\t- Signals: " + to_string(this->_signals.size());
 	}
 }

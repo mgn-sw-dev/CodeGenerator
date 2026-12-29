@@ -51,7 +51,7 @@ namespace OptiScan::Core::System
 				}
 				StandardTraceBus bus;
 				bus._busIndex = SystemBuilderCan::findBusIndex(system._canBusses, busName);
-				bus._expectedMessagesPerSecond = SystemBuilderStandardTrace::expectedMessagesPerSecond(*canBus, canDatabases);
+				SystemBuilderStandardTrace::setExpectedLoad(bus, *canBus, canDatabases);
 				if (bus._expectedMessagesPerSecond == 0)
 				{
 					this->logWarning("Standard trace: no message of " + busName + " has a cycle time");
@@ -158,42 +158,6 @@ namespace OptiScan::Core::System
 		return result;
 	}
 
-	uint32_t SystemBuilderStandardTrace::expectedMessagesPerSecond(const CanBusObject & canBus, const vector<CanDatabase> & canDatabases)
-	{
-		// Message id -> shortest cycle time
-		map<uint32_t, double> cycleTimes_ms;
-		for (const string & dbcName : canBus._dbcNames)
-		{
-			const CanDatabase * canDatabase = VmmSignalCheck::findDatabase(canDatabases, dbcName);
-			if (canDatabase == nullptr)
-			{
-				throw runtime_error("SystemBuilderStandardTrace::expectedMessagesPerSecond: dbc " + dbcName + " of "
-					+ canBus._name + " is not loaded");
-			}
-			set<uint32_t> messageIds;
-			for (const DbcMessage & message : canDatabase->_dbcDatabase._messages)
-			{
-				messageIds.insert(message._id);
-			}
-			for (const DbcAttributeMessage & attribute : canDatabase->_dbcDatabase._attributeMessages)
-			{
-				const double messageCycleTime_ms = SystemBuilderStandardTrace::cycleTime_ms(attribute._value);
-				if (attribute._name == "GenMsgCycleTime" && messageCycleTime_ms > 0.0
-					&& messageIds.count(attribute._messageId) > 0)
-				{
-					const auto cycleTime = cycleTimes_ms.emplace(attribute._messageId, messageCycleTime_ms).first;
-					cycleTime->second = min(cycleTime->second, messageCycleTime_ms);
-				}
-			}
-		}
-		double messagesPerSecond = 0.0;
-		for (const auto & [messageId, messageCycleTime_ms] : cycleTimes_ms)
-		{
-			messagesPerSecond += 1000.0 / messageCycleTime_ms;
-		}
-		return static_cast<uint32_t>(ceil(messagesPerSecond));
-	}
-
 	const CanBusObject * SystemBuilderStandardTrace::findDbcBus(const vector<CanBusObject> & canBusses, const string & busName)
 	{
 		const CanBusObject * result = nullptr;
@@ -207,5 +171,49 @@ namespace OptiScan::Core::System
 			result = &(*canBus);
 		}
 		return result;
+	}
+
+	void SystemBuilderStandardTrace::setExpectedLoad(StandardTraceBus & bus, const CanBusObject & canBus,
+		const vector<CanDatabase> & canDatabases)
+	{
+		// Message id -> shortest cycle time and largest size
+		map<uint32_t, CyclicMessage> cyclicMessages;
+		for (const string & dbcName : canBus._dbcNames)
+		{
+			const CanDatabase * canDatabase = VmmSignalCheck::findDatabase(canDatabases, dbcName);
+			if (canDatabase == nullptr)
+			{
+				throw runtime_error("SystemBuilderStandardTrace::setExpectedLoad: dbc " + dbcName + " of "
+					+ canBus._name + " is not loaded");
+			}
+			// Message id -> size
+			map<uint32_t, uint32_t> messageSizes_byte;
+			for (const DbcMessage & message : canDatabase->_dbcDatabase._messages)
+			{
+				messageSizes_byte.emplace(message._id, message._size_byte);
+			}
+			for (const DbcAttributeMessage & attribute : canDatabase->_dbcDatabase._attributeMessages)
+			{
+				const double messageCycleTime_ms = SystemBuilderStandardTrace::cycleTime_ms(attribute._value);
+				const auto messageSize = messageSizes_byte.find(attribute._messageId);
+				if (attribute._name == "GenMsgCycleTime" && messageCycleTime_ms > 0.0 && messageSize != messageSizes_byte.end())
+				{
+					const CyclicMessage newMessage = { messageCycleTime_ms, messageSize->second };
+					CyclicMessage & cyclicMessage = cyclicMessages.emplace(attribute._messageId, newMessage).first->second;
+					cyclicMessage._cycleTime_ms = min(cyclicMessage._cycleTime_ms, newMessage._cycleTime_ms);
+					cyclicMessage._size_byte = max(cyclicMessage._size_byte, newMessage._size_byte);
+				}
+			}
+		}
+		double dataPerSecond_byte = 0.0;
+		double messagesPerSecond = 0.0;
+		for (const auto & [messageId, cyclicMessage] : cyclicMessages)
+		{
+			const double messageFrequency_Hz = 1000.0 / cyclicMessage._cycleTime_ms;
+			dataPerSecond_byte += messageFrequency_Hz * cyclicMessage._size_byte;
+			messagesPerSecond += messageFrequency_Hz;
+		}
+		bus._expectedDataPerSecond_byte = static_cast<uint32_t>(ceil(dataPerSecond_byte));
+		bus._expectedMessagesPerSecond = static_cast<uint32_t>(ceil(messagesPerSecond));
 	}
 }

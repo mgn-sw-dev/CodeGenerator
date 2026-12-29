@@ -1,11 +1,10 @@
-#include <OptiScan/Core/Generator/IntervalLayout.h>
+#include <OptiScan/Core/System/IntervalLayout.h>
 #include <OptiScan/Core/System/SystemConstants.h>
 #include <algorithm>
 
-using namespace OptiScan::Core::System;
 using namespace std;
 
-namespace OptiScan::Core::Generator
+namespace OptiScan::Core::System
 {
 	CanIntervalLayout::CanIntervalLayout(const GeneratorSystem & system, const CanTraceInterval & interval)
 		: _dataSize_byte(0)

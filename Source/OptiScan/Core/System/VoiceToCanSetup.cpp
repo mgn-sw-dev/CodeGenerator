@@ -1,7 +1,9 @@
 #include <OptiScan/Core/System/SystemConstants.h>
 #include <OptiScan/Core/System/VoiceToCanSetup.h>
+#include <cmath>
 
 using namespace OptiScan::Core::Config;
+using namespace std;
 
 namespace OptiScan::Core::System
 {
@@ -22,5 +24,24 @@ namespace OptiScan::Core::System
 		, _variant(variant)
 		, _version()
 	{
+	}
+
+	uint64_t VoiceToCanSetup::expectedFileSize_byte() const
+	{
+		return this->expectedFileSizePerSecond_byte() * SystemConstants::VoiceToCanRecording::Time_s;
+	}
+
+	uint64_t VoiceToCanSetup::expectedFileSizePerSecond_byte() const
+	{
+		using Recording = SystemConstants::VoiceToCanRecording;
+		const uint32_t samplesPerInterval = static_cast<uint32_t>(ceil(this->_interval._sampleRate_Hz / Recording::IntervalsPerSecond));
+		const uint32_t intervalSize_byte = SystemConstants::TraceFile::HeaderSize_byte + Recording::SampleIndexSize_byte
+			+ samplesPerInterval * Recording::SampleSize_byte + SystemConstants::TraceFile::ChecksumSize_byte;
+		return static_cast<uint64_t>(TraceFileInterval::toTraceFileSize(intervalSize_byte)) * Recording::IntervalsPerSecond;
+	}
+
+	uint64_t VoiceToCanSetup::expectedSampleCount() const
+	{
+		return static_cast<uint64_t>(ceil(this->_interval._sampleRate_Hz * SystemConstants::VoiceToCanRecording::Time_s));
 	}
 }

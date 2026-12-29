@@ -62,8 +62,6 @@ set(OptiScanCore_SOURCES
     Generator/FirmwareGeneratorLin.h
     Generator/FirmwareGeneratorXcp.cpp
     Generator/FirmwareGeneratorXcp.h
-    Generator/IntervalLayout.cpp
-    Generator/IntervalLayout.h
     Generator/ProjectHeaderGenerator.cpp
     Generator/ProjectHeaderGenerator.h
     Generator/SpecificationConstants.h
@@ -96,10 +94,22 @@ set(OptiScanCore_SOURCES
     LogRecorder.h
     System/CanBus.cpp
     System/CanBus.h
+    System/CanBusLoadInterval.cpp
+    System/CanBusLoadInterval.h
+    System/DebugInterval.cpp
+    System/DebugInterval.h
+    System/Dm1Interval.cpp
+    System/Dm1Interval.h
     System/GeneratorSystem.cpp
     System/GeneratorSystem.h
+    System/GpsInterval.cpp
+    System/GpsInterval.h
+    System/IntervalLayout.cpp
+    System/IntervalLayout.h
     System/LinBus.cpp
     System/LinBus.h
+    System/SensorInterval.cpp
+    System/SensorInterval.h
     System/SensorSetup.cpp
     System/SensorSetup.h
     System/StandardTraceSetup.cpp
@@ -123,6 +133,8 @@ set(OptiScanCore_SOURCES
     System/SystemBuilderXcp.h
     System/SystemBuilderXcp.inl.h
     System/SystemConstants.h
+    System/SystemLogger.cpp
+    System/SystemLogger.h
     System/TraceInterval.cpp
     System/TraceInterval.h
     System/VoiceToCanSetup.cpp

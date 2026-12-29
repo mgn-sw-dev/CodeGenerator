@@ -3,6 +3,7 @@
 #include <OptiScan/Core/Generator/SystemGenerator.h>
 #include <OptiScan/Core/LogRecorder.h>
 #include <OptiScan/Core/System/SystemBuilder.h>
+#include <OptiScan/Core/System/SystemLogger.h>
 #include <OptiScan/View/Console/ConsoleLogHandler.h>
 #include <exception>
 #include <filesystem>
@@ -19,7 +20,7 @@ namespace
 {
 	// Hard coded while there is no command line yet, so the program runs straight from
 	// the IDE. To be replaced in P8.
-	const std::string ConfigPath = "C:/CodeGenerator/Test/IceBiodiesel/ConfigIceBiodieselGen2.json";
+	const std::string ConfigPath = "C:/CodeGenerator/Test/ElektroTrucker/ConfigElektroTrucker.json";
 	// Selected can signals that another dbc of the bus defines differently are taken as
 	// defined in the signal list and logged as warning instead of being signal errors.
 	const bool AcceptDbcDeviations = false;
@@ -44,6 +45,8 @@ int main()
 	systemDatabase.setLogHandler(&logHandler);
 	SystemBuilder systemBuilder;
 	systemBuilder.setLogHandler(&logHandler);
+	SystemLogger systemLogger;
+	systemLogger.setLogHandler(&logHandler);
 	SystemGenerator systemGenerator;
 	systemGenerator.setLogHandler(&logHandler);
 	int result = 0;
@@ -55,9 +58,14 @@ int main()
 		systemDatabase.checkSignalsInVmms();
 		systemDatabase.checkSignalMetaData();
 		systemBuilder.build(systemDatabase);
+		systemLogger.logSystem(systemBuilder._system);
 		const DateTime generationTime = DateTime::now();
 		const std::filesystem::path outputPath = std::filesystem::path(ConfigPath).parent_path() / OutputFolder;
 		systemGenerator.generate(systemBuilder._system, generationTime);
+		systemLogger.logTraceFileSummary(systemBuilder._system);
+		systemLogger.logStandardTraceSummary(systemBuilder._system);
+		systemLogger.logTriggerSummary(systemBuilder._system);
+		systemLogger.logVoiceToCanSummary(systemBuilder._system);
 		systemGenerator.writeFiles(outputPath);
 		systemGenerator.writeLogFile(systemBuilder._system, generationTime, logHandler._text, outputPath);
 	}

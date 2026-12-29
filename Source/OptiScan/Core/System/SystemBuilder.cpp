@@ -72,13 +72,13 @@ namespace OptiScan::Core::System
 		this->_standardTraceBuilder.build(systemDatabase.configDatabase(), systemDatabase._canDatabases, this->_system);
 		this->_voiceToCanBuilder.setLogHandler(this->_logHandler);
 		this->_voiceToCanBuilder.build(systemDatabase.configDatabase(), this->_system);
-		this->logSummary();
 	}
 
 	void SystemBuilder::buildGeneral(const ConfigDatabase & configDatabase)
 	{
 		this->_system._projectInfo = configDatabase._projectInfos;
 		this->_system._debugInterval._frequency_Hz = configDatabase._debugObject._frequency_Hz;
+		this->_system._debugInterval._vinIncluded = configDatabase._debugObject._vinIncluded;
 		this->_system._gpsInterval._frequency_Hz = configDatabase._gpsObject._frequency_Hz;
 		if (configDatabase._canObject.has_value())
 		{
@@ -87,7 +87,6 @@ namespace OptiScan::Core::System
 			this->_system._hasDm1Interval = configDatabase._canObject->_dm1Included;
 			this->_system._dm1Interval._frequency_Hz = SystemConstants::Dm1IntervalFrequency_Hz;
 		}
-		this->_system._includeVin = configDatabase._debugObject._vinIncluded;
 		this->buildGpsSources(configDatabase);
 	}
 
@@ -164,129 +163,5 @@ namespace OptiScan::Core::System
 			}
 		}
 		return busName + sender;
-	}
-
-	string SystemBuilder::gpsSourcesToString(const vector<GpsSource> & gpsSources)
-	{
-		string result;
-		for (const GpsSource & gpsSource : gpsSources)
-		{
-			result += " " + gpsSource._name + " (" + to_string(gpsSource._id) + ")";
-		}
-		return result;
-	}
-
-	void SystemBuilder::logSummary() const
-	{
-		const GeneratorSystem & system = this->_system;
-		string message = "System built: " + system._projectInfo._systemName + " " + system._projectInfo._systemVersion.toString()
-			+ "\n\t- Debug interval: id " + to_string(system._debugInterval._id)
-			+ ", " + LogHandler::doubleToString(system._debugInterval._frequency_Hz) + " Hz"
-			+ "\n\t- Gps interval: id " + to_string(system._gpsInterval._id)
-			+ ", " + LogHandler::doubleToString(system._gpsInterval._frequency_Hz) + " Hz"
-			+ "\n\t- Gps sources:" + SystemBuilder::gpsSourcesToString(system._gpsSources)
-			+ "\n\t- Include VIN: " + LogHandler::boolToString(system._includeVin)
-			+ "\n\t- Can busses: " + to_string(system._canBusses.size());
-		for (const CanBus & bus : system._canBusses)
-		{
-			size_t signalCount = 0;
-			size_t multiplexedCount = 0;
-			for (const CanMessage & message : bus._messages)
-			{
-				signalCount += message._signals.size();
-				if (message._multiplexorIndex.has_value())
-				{
-					multiplexedCount++;
-				}
-			}
-			message += "\n\t\t- " + bus.hardwareName() + " " + bus._name + ": " + to_string(bus._messages.size()) + " messages ("
-				+ to_string(multiplexedCount) + " multiplexed), " + to_string(signalCount) + " signals";
-		}
-		message += "\n\t- Can intervals: " + to_string(system._canIntervals.size());
-		for (const CanTraceInterval & interval : system._canIntervals)
-		{
-			message += "\n\t\t- id " + to_string(interval._id) + ": " + LogHandler::doubleToString(interval._frequency_Hz)
-				+ " Hz, " + to_string(interval._signals.size()) + " signals";
-		}
-		message += "\n\t- Lin busses: " + to_string(system._linBusses.size());
-		for (const LinBus & bus : system._linBusses)
-		{
-			size_t signalCount = 0;
-			for (const LinFrame & frame : bus._frames)
-			{
-				signalCount += frame._signals.size();
-			}
-			message += "\n\t\t- " + bus.hardwareName() + " " + bus._name + ": " + to_string(bus._baudRate) + " Bd, "
-				+ to_string(bus._frames.size()) + " frames, " + to_string(signalCount) + " signals";
-		}
-		message += "\n\t- Lin intervals: " + to_string(system._linIntervals.size());
-		for (const LinTraceInterval & interval : system._linIntervals)
-		{
-			message += "\n\t\t- id " + to_string(interval._id) + ": " + LogHandler::doubleToString(interval._frequency_Hz)
-				+ " Hz, " + to_string(interval._signals.size()) + " signals";
-		}
-		message += "\n\t- Xcp busses: " + to_string(system._xcpBusses.size());
-		for (const XcpBus & bus : system._xcpBusses)
-		{
-			size_t odtCount = 0;
-			for (const XcpPollList & pollList : bus._pollLists)
-			{
-				odtCount += pollList._odts.size();
-			}
-			message += "\n\t\t- " + bus.hardwareName() + " " + bus._name + ": " + to_string(bus._baudRate) + " Bd, "
-				+ to_string(bus._pollLists.size()) + " poll lists, " + to_string(bus._signals.size()) + " signals, "
-				+ to_string(odtCount) + " odts";
-		}
-		message += "\n\t- Xcp intervals: " + to_string(system._xcpIntervals.size());
-		for (const XcpTraceInterval & interval : system._xcpIntervals)
-		{
-			message += "\n\t\t- id " + to_string(interval._id) + ": " + LogHandler::doubleToString(interval._frequency_Hz)
-				+ " Hz, " + to_string(interval._odts.size()) + " odts";
-		}
-		if (system._hasCanBusLoadInterval)
-		{
-			message += "\n\t- Can bus load interval: id " + to_string(system._canBusLoadInterval._id) + ", "
-				+ LogHandler::doubleToString(system._canBusLoadInterval._frequency_Hz) + " Hz";
-		}
-		if (system._hasDm1Interval)
-		{
-			message += "\n\t- Dm1 interval: id " + to_string(system._dm1Interval._id) + ", "
-				+ LogHandler::doubleToString(system._dm1Interval._frequency_Hz) + " Hz";
-		}
-		if (system._bmiSensor.has_value())
-		{
-			message += "\n\t- Bmi sensor: id " + to_string(system._bmiSensor->_interval._id) + ", "
-				+ LogHandler::doubleToString(system._bmiSensor->_sampleFrequency_Hz) + " Hz";
-		}
-		if (system._pressureSensor.has_value())
-		{
-			message += "\n\t- Pressure sensor: id " + to_string(system._pressureSensor->_interval._id) + ", "
-				+ LogHandler::doubleToString(system._pressureSensor->_interval._frequency_Hz) + " Hz";
-		}
-		if (system._standardTrace.has_value())
-		{
-			const StandardTraceSetup & standardTrace = *system._standardTrace;
-			message += "\n\t- Standard trace " + standardTrace._version.toString() + ": id " + to_string(standardTrace._interval._id)
-				+ ", " + LogHandler::doubleToString(standardTrace._interval._frequency_Hz) + " Hz, prefetch "
-				+ to_string(standardTrace._prefetchTime_s) + " s, record " + to_string(standardTrace._recordTime_s) + " s, "
-				+ to_string(standardTrace._triggers.size()) + " triggers";
-			for (const StandardTraceBus & bus : standardTrace._busses)
-			{
-				message += "\n\t\t- " + system._canBusses.at(bus._busIndex)._name + ": "
-					+ to_string(bus._expectedMessagesPerSecond) + " messages/s expected";
-			}
-			message += "\n\t\t- Shared buffer: " + to_string(standardTrace.sharedCapacity()) + " entries, "
-				+ to_string(standardTrace.sharedSize_byte()) + " bytes"
-				+ "\n\t\t- Core 0 buffer: " + to_string(standardTrace.core0BufferSize_byte()) + " bytes";
-		}
-		if (system._voiceToCan.has_value())
-		{
-			const VoiceToCanSetup & voiceToCan = *system._voiceToCan;
-			message += "\n\t- VoiceToCan V" + to_string(static_cast<uint32_t>(voiceToCan._variant)) + " "
-				+ voiceToCan._version.toString() + " on " + system._canBusses.at(voiceToCan._busIndex)._name
-				+ ": id " + to_string(voiceToCan._interval._id) + ", "
-				+ LogHandler::doubleToString(voiceToCan._interval._sampleRate_Hz) + " Hz";
-		}
-		this->logInfo(message);
 	}
 }

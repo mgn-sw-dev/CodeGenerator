@@ -15,7 +15,7 @@ namespace OptiScan::Core::Generator
 	{
 		json result = SpecificationGeneratorSensor::createIntervalData(bmiSensor._interval,
 			SpecificationGeneratorSensor::createBmiSignals());
-		result[SystemGeneratorConstants::Frequency_Hz] = bmiSensor._sampleFrequency_Hz;
+		result[SystemGeneratorConstants::Frequency_Hz] = bmiSensor._interval._sampleFrequency_Hz;
 		return result;
 	}
 

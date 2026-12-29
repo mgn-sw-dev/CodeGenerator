@@ -1,7 +1,7 @@
-#include <OptiScan/Core/Generator/IntervalLayout.h>
 #include <OptiScan/Core/Generator/SpecificationConstants.h>
 #include <OptiScan/Core/Generator/SpecificationGeneratorLin.h>
 #include <OptiScan/Core/Generator/SystemGeneratorConstants.h>
+#include <OptiScan/Core/System/IntervalLayout.h>
 #include <variant>
 
 using namespace OptiScan::Core::System;

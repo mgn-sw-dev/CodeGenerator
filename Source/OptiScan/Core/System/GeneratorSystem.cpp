@@ -1,21 +1,22 @@
 #include <OptiScan/Core/System/GeneratorSystem.h>
-#include <OptiScan/Core/System/SystemConstants.h>
+#include <algorithm>
+
+using namespace std;
 
 namespace OptiScan::Core::System
 {
 	GeneratorSystem::GeneratorSystem()
 		: _bmiSensor()
-		, _canBusLoadInterval(SystemConstants::IntervalId::CanBusLoad)
+		, _canBusLoadInterval()
 		, _canBusses()
 		, _canIntervals()
-		, _debugInterval(SystemConstants::IntervalId::Debug)
-		, _dm1Interval(SystemConstants::IntervalId::Dm1)
-		, _gpsInterval(SystemConstants::IntervalId::Gps)
+		, _debugInterval()
+		, _dm1Interval()
+		, _gpsInterval()
 		, _gpsSources()
 		, _hasCanBusLoadInterval(false)
 		, _hasDm1Interval(false)
 		, _hasGpsSources(false)
-		, _includeVin(false)
 		, _linBusses()
 		, _linIntervals()
 		, _pressureSensor()
@@ -30,6 +31,16 @@ namespace OptiScan::Core::System
 	const CanBus & GeneratorSystem::canBus(const CanSignalRef & signalRef) const
 	{
 		return this->_canBusses.at(signalRef._busIndex);
+	}
+
+	uint32_t GeneratorSystem::canHardwareIdMax() const
+	{
+		uint32_t result = 0;
+		for (const CanBus & bus : this->_canBusses)
+		{
+			result = max<uint32_t>(result, bus._hardwareId);
+		}
+		return result;
 	}
 
 	const CanMessage & GeneratorSystem::canMessage(const CanSignalRef & signalRef) const
@@ -60,6 +71,41 @@ namespace OptiScan::Core::System
 	const LinSignal & GeneratorSystem::linSignal(const LinSignalRef & signalRef) const
 	{
 		return this->linFrame(signalRef)._signals.at(signalRef._signalIndex);
+	}
+
+	vector<const TraceFileInterval *> GeneratorSystem::traceFileIntervals() const
+	{
+		vector<const TraceFileInterval *> result = { &this->_debugInterval, &this->_gpsInterval };
+		if (this->_hasCanBusLoadInterval)
+		{
+			result.push_back(&this->_canBusLoadInterval);
+		}
+		if (this->_hasDm1Interval)
+		{
+			result.push_back(&this->_dm1Interval);
+		}
+		if (this->_bmiSensor.has_value())
+		{
+			result.push_back(&this->_bmiSensor->_interval);
+			result.push_back(&this->_bmiSensor->_temperatureInterval);
+		}
+		if (this->_pressureSensor.has_value())
+		{
+			result.push_back(&this->_pressureSensor->_interval);
+		}
+		for (const CanTraceInterval & interval : this->_canIntervals)
+		{
+			result.push_back(&interval);
+		}
+		for (const LinTraceInterval & interval : this->_linIntervals)
+		{
+			result.push_back(&interval);
+		}
+		for (const XcpTraceInterval & interval : this->_xcpIntervals)
+		{
+			result.push_back(&interval);
+		}
+		return result;
 	}
 
 	const XcpBus & GeneratorSystem::xcpBus(const XcpOdtRef & odtRef) const

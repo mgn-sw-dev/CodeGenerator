@@ -31,6 +31,12 @@ namespace OptiScan::Core::System
 
         /** */
         explicit VoiceToCanSetup(Config::VoiceToCanVariant variant);
+        /** Expected size of the file with the longest recording. */
+        uint64_t expectedFileSize_byte() const;
+        /** Expected size of one second in the file, encoded as in the trace file. */
+        uint64_t expectedFileSizePerSecond_byte() const;
+        /** Number of samples of the longest recording. */
+        uint64_t expectedSampleCount() const;
     };
 
 }
