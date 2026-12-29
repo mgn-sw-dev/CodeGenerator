@@ -21,6 +21,8 @@ namespace OptiScan::Core::System
         /** Minimum and maximum differ if the samples cannot be split evenly between the
          *  intervals. The size does not depend on @p system. */
         TraceIntervalSize calculatePayloadSize(const GeneratorSystem & system) const override;
+        /** Sample frequency. */
+        std::string detailStringForLog(const GeneratorSystem & system) const override;
     private:
         using DataTypeSize = SystemConstants::DataTypeSize;
 
@@ -41,7 +43,7 @@ namespace OptiScan::Core::System
     {
     public:
         /** */
-        explicit SensorValueInterval(uint8_t id);
+        SensorValueInterval(uint8_t id, const std::string & name);
     protected:
         /** Always with value, because the interval is not written without a valid one. The size
          *  does not depend on @p system. */

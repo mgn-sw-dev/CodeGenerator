@@ -1,10 +1,13 @@
+#include <OptiScan/Core/LogHandler.h>
 #include <OptiScan/Core/System/DebugInterval.h>
 #include <OptiScan/Core/System/GeneratorSystem.h>
+
+using namespace std;
 
 namespace OptiScan::Core::System
 {
 	DebugInterval::DebugInterval()
-		: TraceFileInterval(SystemConstants::IntervalId::Debug)
+		: TraceFileInterval(SystemConstants::IntervalId::Debug, "Debug interval")
 		, _vinIncluded(false)
 	{
 	}
@@ -22,5 +25,10 @@ namespace OptiScan::Core::System
 			result._min_byte += DebugInterval::VinIncludedSize_byte;
 		}
 		return result;
+	}
+
+	string DebugInterval::detailStringForLog(const GeneratorSystem &) const
+	{
+		return "\n\t\t- Include VIN: " + LogHandler::boolToString(this->_vinIncluded);
 	}
 }

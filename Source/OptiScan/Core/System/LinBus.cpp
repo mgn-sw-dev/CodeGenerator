@@ -44,7 +44,7 @@ namespace OptiScan::Core::System
 	}
 
 	LinTraceInterval::LinTraceInterval()
-		: TraceFileInterval()
+		: TraceFileInterval("Lin interval")
 		, _signals()
 	{
 	}
@@ -56,5 +56,10 @@ namespace OptiScan::Core::System
 		result._max_byte = layout._dataSize_byte;
 		result._min_byte = layout._dataSize_byte;
 		return result;
+	}
+
+	string LinTraceInterval::detailStringForLog(const GeneratorSystem &) const
+	{
+		return "\n\t\t- Signals: " + to_string(this->_signals.size());
 	}
 }

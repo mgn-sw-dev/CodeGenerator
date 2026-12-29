@@ -176,33 +176,14 @@ namespace OptiScan::Core::System
 		return result;
 	}
 
-	string SystemBuilder::intervalToString(const TraceFileInterval & interval, const string & linePrefix) const
-	{
-		const TraceIntervalSize size = interval.calculateSize(this->_system);
-		const TraceIntervalSize traceFileSize = interval.calculateTraceFileSize(this->_system);
-		double const minTraceFileSize_bps = traceFileSize._min_byte * interval._frequency_Hz;
-		double const maxTraceFileSize_bps = traceFileSize._max_byte * interval._frequency_Hz;
-
-		return linePrefix + "Id: " + interval.getIdAsString()
-			+ linePrefix + "Frequency: " + interval.getFrequencyAsString() + " Hz"
-			+ linePrefix + "Interval size: "
-			+ SystemBuilder::rangeToString(to_string(size._min_byte), to_string(size._max_byte)) + " bytes"
-			+ linePrefix + "Size in trace file: "
-			+ SystemBuilder::rangeToString(to_string(traceFileSize._min_byte), to_string(traceFileSize._max_byte)) + " bytes ("
-			+ SystemBuilder::rangeToString(LogHandler::doubleToString(minTraceFileSize_bps),
-				LogHandler::doubleToString(maxTraceFileSize_bps)) + " bytes/s)";
-	}
-
 	void SystemBuilder::logSummary() const
 	{
 		const GeneratorSystem & system = this->_system;
 		string message = "System built: " + system._projectInfo._systemName + " " + system._projectInfo._systemVersion.toString()
-			+ "\n\t- Debug interval:"
-				+ "\n\t\t- Include VIN: " + LogHandler::boolToString(system._debugInterval._vinIncluded)
-				+ this->intervalToString(system._debugInterval)
-			+ "\n\t- Gps interval:" + this->intervalToString(system._gpsInterval)
-			+ "\n\t- Gps sources:" + SystemBuilder::gpsSourcesToString(system._gpsSources)
-			+ "\n\t- Can busses: " + to_string(system._canBusses.size());
+				+ system._debugInterval.intervalStringForLog(system)
+				+ system._gpsInterval.intervalStringForLog(system)
+				+ "\n\t- Gps sources:" + SystemBuilder::gpsSourcesToString(system._gpsSources)
+				+ "\n\t- Can busses: " + to_string(system._canBusses.size());
 		for (const CanBus & bus : system._canBusses)
 		{
 			size_t signalCount = 0;
@@ -238,9 +219,7 @@ namespace OptiScan::Core::System
 		message += "\n\t- Lin intervals: " + to_string(system._linIntervals.size());
 		for (const LinTraceInterval & interval : system._linIntervals)
 		{
-			message += "\n\t\t- Lin interval:"
-				"\n\t\t\t- Signals: " + to_string(interval._signals.size())
-				+ this->intervalToString(interval, "\n\t\t\t- ");
+			message += interval.intervalStringForLog(system);
 		}
 		message += "\n\t- Xcp busses: " + to_string(system._xcpBusses.size());
 		for (const XcpBus & bus : system._xcpBusses)
@@ -257,29 +236,24 @@ namespace OptiScan::Core::System
 		message += "\n\t- Xcp intervals: " + to_string(system._xcpIntervals.size());
 		for (const XcpTraceInterval & interval : system._xcpIntervals)
 		{
-			message += "\n\t\t- Xcp interval:"
-				"\n\t\t\t- Signals: " + to_string(interval.signalCount(system))
-				+ "\n\t\t\t- Odts: " + to_string(interval._odts.size())
-				+ this->intervalToString(interval, "\n\t\t\t- ");
+			message += interval.intervalStringForLog(system);
 		}
 		if (system._hasCanBusLoadInterval)
 		{
-			message += "\n\t- Can bus load interval:" + this->intervalToString(system._canBusLoadInterval);
+			message += system._canBusLoadInterval.intervalStringForLog(system);
 		}
 		if (system._hasDm1Interval)
 		{
-			message += "\n\t- Dm1 interval:" + this->intervalToString(system._dm1Interval);
+			message += system._dm1Interval.intervalStringForLog(system);
 		}
 		if (system._bmiSensor.has_value())
 		{
-			message += "\n\t- Bmi interval:"
-				"\n\t\t- Sample frequency: " + system._bmiSensor->_interval.getSampleFrequencyAsString() + " Hz"
-				+ this->intervalToString(system._bmiSensor->_interval)
-				+ "\n\t- Bmi temperature interval:" + this->intervalToString(system._bmiSensor->_temperatureInterval);
+			message += system._bmiSensor->_interval.intervalStringForLog(system)
+				+ system._bmiSensor->_temperatureInterval.intervalStringForLog(system);
 		}
 		if (system._pressureSensor.has_value())
 		{
-			message += "\n\t- Pressure interval:" + this->intervalToString(system._pressureSensor->_interval);
+			message += system._pressureSensor->_interval.intervalStringForLog(system);
 		}
 		if (system._standardTrace.has_value())
 		{
@@ -324,26 +298,16 @@ namespace OptiScan::Core::System
 								"\n\t- Size per second: ";
 		if (min_bytePerSecond > 1024 && max_bytePerSecond > 1024)
 		{
-			logString += SystemBuilder::rangeToString(LogHandler::doubleToString(min_bytePerSecond/1024.0),
+			logString += LogHandler::rangeToString(LogHandler::doubleToString(min_bytePerSecond/1024.0),
 				LogHandler::doubleToString(max_bytePerSecond/1024.0)) + " KiB/s";
 		}
 		else
 		{
-			logString += SystemBuilder::rangeToString(LogHandler::doubleToString(min_bytePerSecond),
+			logString += LogHandler::rangeToString(LogHandler::doubleToString(min_bytePerSecond),
 				LogHandler::doubleToString(max_bytePerSecond)) + " bytes/s";
 		}
 		// ToDo: remove the intervals from the message as soon as their size is calculated
 		logString +=  "\n\t- Not included yet: Can intervals";
 		this->logInfo(logString);
-	}
-
-	string SystemBuilder::rangeToString(const string & min, const string & max)
-	{
-		string result = max;
-		if (min != max)
-		{
-			result = min + " - " + max;
-		}
-		return result;
 	}
 }

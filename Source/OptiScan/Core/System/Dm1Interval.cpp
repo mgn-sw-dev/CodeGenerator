@@ -3,7 +3,7 @@
 namespace OptiScan::Core::System
 {
 	Dm1Interval::Dm1Interval()
-		: TraceFileInterval(SystemConstants::IntervalId::Dm1)
+		: TraceFileInterval(SystemConstants::IntervalId::Dm1, "Dm1 interval")
 	{
 	}
 

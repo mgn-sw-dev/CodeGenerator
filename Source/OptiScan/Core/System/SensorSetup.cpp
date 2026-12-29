@@ -5,12 +5,12 @@ namespace OptiScan::Core::System
 {
 	BmiSensorSetup::BmiSensorSetup()
 		: _interval()
-		, _temperatureInterval(SystemConstants::IntervalId::BmiTemperature)
+		, _temperatureInterval(SystemConstants::IntervalId::BmiTemperature, "Bmi temperature interval")
 	{
 	}
 
 	PressureSensorSetup::PressureSensorSetup()
-		: _interval(SystemConstants::IntervalId::PressureSensor)
+		: _interval(SystemConstants::IntervalId::PressureSensor, "Pressure interval")
 	{
 	}
 

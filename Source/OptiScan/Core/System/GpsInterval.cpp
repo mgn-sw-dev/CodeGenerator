@@ -3,7 +3,7 @@
 namespace OptiScan::Core::System
 {
 	GpsInterval::GpsInterval()
-		: TraceFileInterval(SystemConstants::IntervalId::Gps)
+		: TraceFileInterval(SystemConstants::IntervalId::Gps, "Gps interval")
 	{
 	}
 

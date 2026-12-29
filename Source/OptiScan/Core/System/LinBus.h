@@ -91,9 +91,11 @@ namespace OptiScan::Core::System
 
         LinTraceInterval();
     protected:
-        /** Status byte and data of every frame, also the unselected signals. The firmware always writes all of them, so minimum
-         *  and maximum are equal. */
+        /** Status byte and data of every frame, also the unselected signals. The
+         *  firmware always writes all of them, so minimum and maximum are equal. */
         TraceIntervalSize calculatePayloadSize(const GeneratorSystem & system) const override;
+        /** Number of signals. */
+        std::string detailStringForLog(const GeneratorSystem & system) const override;
     };
 
 }

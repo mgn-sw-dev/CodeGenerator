@@ -2,6 +2,7 @@
 
 #include <OptiScan/Core/System/SystemConstants.h>
 #include <OptiScan/Core/System/TraceInterval.h>
+#include <string>
 
 namespace OptiScan::Core::System
 {
@@ -18,6 +19,8 @@ namespace OptiScan::Core::System
     protected:
         /** Minimum without and maximum with a written vin. */
         TraceIntervalSize calculatePayloadSize(const GeneratorSystem & system) const override;
+        /** If the vin is included. */
+        std::string detailStringForLog(const GeneratorSystem & system) const override;
     private:
         using DataTypeSize = SystemConstants::DataTypeSize;
 

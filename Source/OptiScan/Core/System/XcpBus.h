@@ -180,6 +180,8 @@ namespace OptiScan::Core::System
         /** Status byte and data of every odt. The firmware always writes all of them, so minimum
          *  and maximum are equal. */
         TraceIntervalSize calculatePayloadSize(const GeneratorSystem & system) const override;
+        /** Number of signals and odts. */
+        std::string detailStringForLog(const GeneratorSystem & system) const override;
     };
 
 }

@@ -49,19 +49,32 @@ namespace OptiScan::Core::System
     class TraceFileInterval : public TimedTraceInterval
     {
     public:
-        TraceFileInterval();
+        /** For intervals that get their id later, because it depends on their order (can, lin and
+         *  xcp, see @ref SystemBuilderBase::assignIntervalIds). */
+        explicit TraceFileInterval(const std::string & name);
         /** */
-        explicit TraceFileInterval(uint8_t id);
+        TraceFileInterval(uint8_t id, const std::string & name);
         virtual ~TraceFileInterval() = default;
         /** Size of header, payload and checksum before the base64 encoding. */
         TraceIntervalSize calculateSize(const GeneratorSystem & system) const;
         /** Size in the trace file: encoded as base64 and with the markers around the interval. */
         TraceIntervalSize calculateTraceFileSize(const GeneratorSystem & system) const;
+        /** Title, details, frequency and sizes as list entries for the log. The entries start with
+         *  a line feed and are indented for a list below a message. */
+        std::string intervalStringForLog(const GeneratorSystem & system) const;
+        /** @return interval name and id. */
+        std::string intervalTitleToString() const;
     protected:
         /** Size of the data between header and checksum. Must match the TraceIntervalWriter of
          *  the firmware. */
         virtual TraceIntervalSize calculatePayloadSize(const GeneratorSystem & system) const = 0;
+        /** Additional entries of the interval type for the log, each starting with a line feed and
+         *  indented like in @ref intervalStringForLog. Empty by default. */
+        virtual std::string detailStringForLog(const GeneratorSystem & system) const;
     private:
+        /** Name for the log, e.g. "Gps interval". */
+        std::string _name;
+
         /** Size of @p size_byte bytes in the trace file. */
         static uint32_t toTraceFileSize(uint32_t size_byte);
     };

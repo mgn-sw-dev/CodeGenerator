@@ -123,7 +123,7 @@ namespace OptiScan::Core::System
 	}
 
 	XcpTraceInterval::XcpTraceInterval()
-		: TraceFileInterval()
+		: TraceFileInterval("Xcp interval")
 		, _odts()
 	{
 	}
@@ -135,6 +135,12 @@ namespace OptiScan::Core::System
 		result._max_byte = layout._dataSize_byte;
 		result._min_byte = layout._dataSize_byte;
 		return result;
+	}
+
+	string XcpTraceInterval::detailStringForLog(const GeneratorSystem & system) const
+	{
+		return "\n\t\t- Signals: " + to_string(this->signalCount(system))
+			+ "\n\t\t- Odts: " + to_string(this->_odts.size());
 	}
 
 	size_t XcpTraceInterval::signalCount(const GeneratorSystem & system) const

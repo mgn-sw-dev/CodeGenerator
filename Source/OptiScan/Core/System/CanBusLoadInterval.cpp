@@ -4,7 +4,7 @@
 namespace OptiScan::Core::System
 {
 	CanBusLoadInterval::CanBusLoadInterval()
-		: TraceFileInterval(SystemConstants::IntervalId::CanBusLoad)
+		: TraceFileInterval(SystemConstants::IntervalId::CanBusLoad, "Can bus load interval")
 	{
 	}
 

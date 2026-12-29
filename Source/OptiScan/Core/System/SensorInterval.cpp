@@ -7,7 +7,7 @@ using namespace std;
 namespace OptiScan::Core::System
 {
 	BmiInterval::BmiInterval()
-		: TraceFileInterval(SystemConstants::IntervalId::BmiSensor)
+		: TraceFileInterval(SystemConstants::IntervalId::BmiSensor, "Bmi interval")
 		, _sampleFrequency_Hz(0.0)
 	{
 	}
@@ -23,13 +23,18 @@ namespace OptiScan::Core::System
 		return result;
 	}
 
+	string BmiInterval::detailStringForLog(const GeneratorSystem &) const
+	{
+		return "\n\t\t- Sample frequency: " + this->getSampleFrequencyAsString() + " Hz";
+	}
+
 	string BmiInterval::getSampleFrequencyAsString() const
 	{
 		return LogHandler::doubleToString(this->_sampleFrequency_Hz);
 	}
 
-	SensorValueInterval::SensorValueInterval(uint8_t id)
-		: TraceFileInterval(id)
+	SensorValueInterval::SensorValueInterval(uint8_t id, const string & name)
+		: TraceFileInterval(id, name)
 	{
 	}
 
