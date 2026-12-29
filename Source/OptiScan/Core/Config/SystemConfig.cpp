@@ -127,6 +127,11 @@ namespace OptiScan::Core::Config
 			this->logInfo("Lin object:");
 			this->parseLinObject(configDatabase);
 		}
+		if (this->_jsonRootObject.contains(SystemConfigConstants::Sensors))
+		{
+			this->logInfo("Sensors object:");
+			this->parseSensorsObject(configDatabase);
+		}
 		this->validateUniqueVmmNames(configDatabase);
 	}
 
@@ -330,6 +335,23 @@ namespace OptiScan::Core::Config
 		configDatabase._projectInfos._projectName = projectInfoObject.at(SystemConfigConstants::ProjectName).get<string>();
 		configDatabase._projectInfos._systemName = projectInfoObject.at(SystemConfigConstants::SystemName).get<string>();
 		configDatabase._projectInfos._systemVersion = Version::fromString(projectInfoObject.at(SystemConfigConstants::SystemVersion).get<string>());
+	}
+
+	void SystemConfig::parseSensorsObject(ConfigDatabase & configDatabase)
+	{
+		const json & sensorsObject = this->_jsonRootObject.at(SystemConfigConstants::Sensors);
+		if (sensorsObject.contains(SystemConfigConstants::Bmi))
+		{
+			configDatabase._bmiSensorFrequency_Hz = sensorsObject.at(SystemConfigConstants::Bmi)
+				.at(SystemConfigConstants::SampleFrequency_Hz).get<double>();
+			this->log("\t- Bmi: " + LogHandler::doubleToString(*configDatabase._bmiSensorFrequency_Hz) + " Hz");
+		}
+		if (sensorsObject.contains(SystemConfigConstants::PressureSensor))
+		{
+			configDatabase._pressureSensorFrequency_Hz = sensorsObject.at(SystemConfigConstants::PressureSensor)
+				.at(SystemConfigConstants::SampleFrequency_Hz).get<double>();
+			this->log("\t- Pressure sensor: " + LogHandler::doubleToString(*configDatabase._pressureSensorFrequency_Hz) + " Hz");
+		}
 	}
 
 	void SystemConfig::parseStandardCanBusFields(const json & busElement, CanBusObject & canBusObject)

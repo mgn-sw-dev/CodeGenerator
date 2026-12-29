@@ -93,14 +93,14 @@ namespace OptiScan::Core::Config
     {
     public:
         /** Sample frequency of acceleration and angular rate. The system has no bmi sensor
-         *  without value. Not read from the config yet, the schema has no entry for it. */
+         *  without value. */
         std::optional<double> _bmiSensorFrequency_Hz;
         std::optional<ConfigCanObject> _canObject;
         ConfigDebugObject _debugObject;
         ConfigGpsObject _gpsObject;
         std::optional<ConfigLinObject> _linObject;
-        /** Write frequency of the interval. The system has no pressure sensor without value.
-         *  Not read from the config yet, the schema has no entry for it. */
+        /** Values per second in the trace, the sensor itself measures faster. The system has no
+         *  pressure sensor without value. */
         std::optional<double> _pressureSensorFrequency_Hz;
         ConfigProjectInfos _projectInfos;
 

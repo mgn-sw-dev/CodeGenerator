@@ -74,6 +74,8 @@ namespace OptiScan::Core::Config
     	static void parseOptionalValue(const nlohmann::json & json, const std::string & key, std::optional<T> & target);
         /** Required properties: Customer, FirmwareVersion, FleetManagementRelease, Generation, ProjectName, SystemName, SystemVersion. */
         void parseProjectInfoObject(ConfigDatabase & configDatabase);
+        /** Optional properties: Bmi, PressureSensor, each with the required property SampleFrequency_Hz. */
+        void parseSensorsObject(ConfigDatabase & configDatabase);
     	/** Required properties: DbcNames
     	 *  Optional properties: HandledMessages. */
     	static void parseStandardCanBusFields(const nlohmann::json & busElement, CanBusObject & canBusObject);

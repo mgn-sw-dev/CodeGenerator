@@ -10,6 +10,7 @@ namespace OptiScan::Core::Config
         static inline const std::string A2lName = "A2lName";
         static inline const std::string Altitude = "Altitude";
         static inline const std::string BaudRate = "BaudRate";
+        static inline const std::string Bmi = "Bmi";
         static inline const std::string Bus = "Bus";
         static inline const std::string Busses = "Busses";
         static inline const std::string Can = "Can";
@@ -40,10 +41,13 @@ namespace OptiScan::Core::Config
         static inline const std::string MessageIdMask = "MessageIdMask";
         static inline const std::string MessageName = "MessageName";
         static inline const std::string PrefetchTime_s = "PrefetchTime_s";
+        static inline const std::string PressureSensor = "PressureSensor";
         static inline const std::string ProjectName = "ProjectName";
         static inline const std::string ProjectInfos = "ProjectInfos";
         static inline const std::string RecordTime_s = "RecordTime_s";
+        static inline const std::string SampleFrequency_Hz = "SampleFrequency_Hz";
         static inline const std::string SelectionTable = "SelectionTable";
+        static inline const std::string Sensors = "Sensors";
         static inline const std::string Signals = "Signals";
         static inline const std::string SignalName = "SignalName";
         static inline const std::string StandardTrace = "StandardTrace";
