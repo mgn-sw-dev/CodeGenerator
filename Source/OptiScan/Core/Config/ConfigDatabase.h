@@ -14,6 +14,10 @@ namespace OptiScan::Core::Config
     {
     public:
         std::vector<CanBusObject> _busses;
+        /** The system has an interval with the load of every can bus. */
+        bool _canBusLoadIncluded;
+        /** The system has an interval with the fault codes of the dm1 messages. */
+        bool _dm1Included;
         std::optional<double> _frequencyMax_Hz;
         std::optional<std::string> _selectionTable;
         std::optional<StandardTrace> _standardTrace;

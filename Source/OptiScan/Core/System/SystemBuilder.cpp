@@ -78,10 +78,15 @@ namespace OptiScan::Core::System
 	void SystemBuilder::buildGeneral(const ConfigDatabase & configDatabase)
 	{
 		this->_system._projectInfo = configDatabase._projectInfos;
-		this->_system._canBusLoadInterval._frequency_Hz = SystemConstants::CanBusLoadIntervalFrequency_Hz;
 		this->_system._debugInterval._frequency_Hz = configDatabase._debugObject._frequency_Hz;
-		this->_system._dm1Interval._frequency_Hz = SystemConstants::Dm1IntervalFrequency_Hz;
 		this->_system._gpsInterval._frequency_Hz = configDatabase._gpsObject._frequency_Hz;
+		if (configDatabase._canObject.has_value())
+		{
+			this->_system._hasCanBusLoadInterval = configDatabase._canObject->_canBusLoadIncluded;
+			this->_system._canBusLoadInterval._frequency_Hz = SystemConstants::CanBusLoadIntervalFrequency_Hz;
+			this->_system._hasDm1Interval = configDatabase._canObject->_dm1Included;
+			this->_system._dm1Interval._frequency_Hz = SystemConstants::Dm1IntervalFrequency_Hz;
+		}
 		this->_system._includeVin = configDatabase._debugObject._vinIncluded;
 		this->buildGpsSources(configDatabase);
 	}
@@ -237,6 +242,16 @@ namespace OptiScan::Core::System
 		{
 			message += "\n\t\t- id " + to_string(interval._id) + ": " + LogHandler::doubleToString(interval._frequency_Hz)
 				+ " Hz, " + to_string(interval._odts.size()) + " odts";
+		}
+		if (system._hasCanBusLoadInterval)
+		{
+			message += "\n\t- Can bus load interval: id " + to_string(system._canBusLoadInterval._id) + ", "
+				+ LogHandler::doubleToString(system._canBusLoadInterval._frequency_Hz) + " Hz";
+		}
+		if (system._hasDm1Interval)
+		{
+			message += "\n\t- Dm1 interval: id " + to_string(system._dm1Interval._id) + ", "
+				+ LogHandler::doubleToString(system._dm1Interval._frequency_Hz) + " Hz";
 		}
 		if (system._bmiSensor.has_value())
 		{

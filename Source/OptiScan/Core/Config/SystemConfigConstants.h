@@ -29,6 +29,8 @@ namespace OptiScan::Core::Config
         static inline const std::string HandledMessages = "HandledMessages";
         static inline const std::string Hardware = "Hardware";
         static inline const std::string Id = "Id";
+        static inline const std::string IncludeCanBusLoad = "IncludeCanBusLoad";
+        static inline const std::string IncludeDm1 = "IncludeDm1";
         static inline const std::string IncludeVin = "IncludeVin";
         static inline const std::string Latitude = "Latitude";
         static inline const std::string LdfName = "LdfName";

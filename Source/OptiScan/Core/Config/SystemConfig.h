@@ -49,7 +49,8 @@ namespace OptiScan::Core::Config
     	/** Properties MessageName and SignalName. */
     	static void parseCanMessageSignalMap(const nlohmann::json & signalElement, CanMessageSignalMap & canMessageSignalMap);
         /** Required properties: Busses.
-         *  Optional properties: StandardTrace, FrequencyMax_Hz, SelectionTable, XcpFrequencyMax_Hz, XcpSelectionTable.*/
+         *  Optional properties: StandardTrace, FrequencyMax_Hz, IncludeCanBusLoad, IncludeDm1, SelectionTable,
+         *  XcpFrequencyMax_Hz, XcpSelectionTable. */
         void parseCanObject(ConfigDatabase & configDatabase);
     	/** Required properties: Bus, DbcName, SignalName and either MessageId or MessageName. */
     	static void parseCanSignals(const nlohmann::json & signalsElement, CanTriggerSignal & canTriggerSignal);

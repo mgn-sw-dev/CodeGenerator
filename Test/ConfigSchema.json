@@ -79,6 +79,16 @@
             "FrequencyMax_Hz": {
               "$ref": "#/definitions/Frequency"
             },
+            "IncludeCanBusLoad": {
+              "type": "boolean",
+              "default": false,
+              "description": "Adds an interval with the load of every can bus."
+            },
+            "IncludeDm1": {
+              "type": "boolean",
+              "default": false,
+              "description": "Adds an interval with the active fault codes (J1939 DM1) of ACM, CPC and MCM."
+            },
             "SelectionTable": {
               "type": "string"
             },

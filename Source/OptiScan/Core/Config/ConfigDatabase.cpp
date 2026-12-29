@@ -8,6 +8,8 @@ namespace OptiScan::Core::Config
 {
 	ConfigCanObject::ConfigCanObject()
 		: _busses()
+		, _canBusLoadIncluded(false)
+		, _dm1Included(false)
 		, _frequencyMax_Hz()
 		, _selectionTable()
 		, _standardTrace()
@@ -19,6 +21,8 @@ namespace OptiScan::Core::Config
 	void ConfigCanObject::clear()
 	{
 		this->_busses.clear();
+		this->_canBusLoadIncluded = false;
+		this->_dm1Included = false;
 		this->_frequencyMax_Hz.reset();
 		this->_selectionTable.reset();
 		this->_standardTrace.reset();
