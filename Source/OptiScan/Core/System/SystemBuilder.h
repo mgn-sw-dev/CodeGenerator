@@ -55,8 +55,9 @@ namespace OptiScan::Core::System
         static std::string gpsSourceName(const std::string & busName, const std::string & messageName);
         /** " name (id)" per source. */
         static std::string gpsSourcesToString(const std::vector<GpsSource> & gpsSources);
-        /** One line each for id, frequency, size and size in the trace file. */
-        std::string intervalToString(const TraceFileInterval & interval) const;
+        /** One line each for id, frequency, size and size in the trace file, all starting with
+         *  @p linePrefix. */
+        std::string intervalToString(const TraceFileInterval & interval, const std::string & linePrefix = "\n\t\t- ") const;
         /** Logs the content of @ref _system as info. */
         void logSummary() const;
         /** "min - max" or just one value if both are equal. */

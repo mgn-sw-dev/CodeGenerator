@@ -62,8 +62,6 @@ set(OptiScanCore_SOURCES
     Generator/FirmwareGeneratorLin.h
     Generator/FirmwareGeneratorXcp.cpp
     Generator/FirmwareGeneratorXcp.h
-    Generator/IntervalLayout.cpp
-    Generator/IntervalLayout.h
     Generator/ProjectHeaderGenerator.cpp
     Generator/ProjectHeaderGenerator.h
     Generator/SpecificationConstants.h
@@ -106,6 +104,8 @@ set(OptiScanCore_SOURCES
     System/GeneratorSystem.h
     System/GpsInterval.cpp
     System/GpsInterval.h
+    System/IntervalLayout.cpp
+    System/IntervalLayout.h
     System/LinBus.cpp
     System/LinBus.h
     System/SensorInterval.cpp

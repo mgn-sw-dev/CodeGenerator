@@ -93,6 +93,14 @@ namespace OptiScan::Core::System
 		{
 			result.push_back(&this->_pressureSensor->_interval);
 		}
+		for (const LinTraceInterval & interval : this->_linIntervals)
+		{
+			result.push_back(&interval);
+		}
+		for (const XcpTraceInterval & interval : this->_xcpIntervals)
+		{
+			result.push_back(&interval);
+		}
 		return result;
 	}
 

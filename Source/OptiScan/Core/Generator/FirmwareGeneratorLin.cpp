@@ -1,7 +1,7 @@
 #include <OptiScan/Core/Generator/FirmwareGeneratorLin.h>
-#include <OptiScan/Core/Generator/IntervalLayout.h>
 #include <OptiScan/Core/Generator/SystemGeneratorConstants.h>
 #include <OptiScan/Core/Generator/TemplateRenderer.h>
+#include <OptiScan/Core/System/IntervalLayout.h>
 
 using namespace OptiScan::Core::System;
 using namespace nlohmann;

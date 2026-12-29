@@ -176,18 +176,18 @@ namespace OptiScan::Core::System
 		return result;
 	}
 
-	string SystemBuilder::intervalToString(const TraceFileInterval & interval) const
+	string SystemBuilder::intervalToString(const TraceFileInterval & interval, const string & linePrefix) const
 	{
 		const TraceIntervalSize size = interval.calculateSize(this->_system);
 		const TraceIntervalSize traceFileSize = interval.calculateTraceFileSize(this->_system);
 		double const minTraceFileSize_bps = traceFileSize._min_byte * interval._frequency_Hz;
 		double const maxTraceFileSize_bps = traceFileSize._max_byte * interval._frequency_Hz;
 
-		return "\n\t\t- Id: " + interval.getIdAsString()
-			+ "\n\t\t- Frequency: " + interval.getFrequencyAsString() + " Hz"
-			+ "\n\t\t- Interval size: "
+		return linePrefix + "Id: " + interval.getIdAsString()
+			+ linePrefix + "Frequency: " + interval.getFrequencyAsString() + " Hz"
+			+ linePrefix + "Interval size: "
 			+ SystemBuilder::rangeToString(to_string(size._min_byte), to_string(size._max_byte)) + " bytes"
-			+ "\n\t\t- Size in trace file: "
+			+ linePrefix + "Size in trace file: "
 			+ SystemBuilder::rangeToString(to_string(traceFileSize._min_byte), to_string(traceFileSize._max_byte)) + " bytes ("
 			+ SystemBuilder::rangeToString(LogHandler::doubleToString(minTraceFileSize_bps),
 				LogHandler::doubleToString(maxTraceFileSize_bps)) + " bytes/s)";
@@ -238,8 +238,9 @@ namespace OptiScan::Core::System
 		message += "\n\t- Lin intervals: " + to_string(system._linIntervals.size());
 		for (const LinTraceInterval & interval : system._linIntervals)
 		{
-			message += "\n\t\t- id " + to_string(interval._id) + ": " + LogHandler::doubleToString(interval._frequency_Hz)
-				+ " Hz, " + to_string(interval._signals.size()) + " signals";
+			message += "\n\t\t- Lin interval:"
+				"\n\t\t\t- Signals: " + to_string(interval._signals.size())
+				+ this->intervalToString(interval, "\n\t\t\t- ");
 		}
 		message += "\n\t- Xcp busses: " + to_string(system._xcpBusses.size());
 		for (const XcpBus & bus : system._xcpBusses)
@@ -256,8 +257,10 @@ namespace OptiScan::Core::System
 		message += "\n\t- Xcp intervals: " + to_string(system._xcpIntervals.size());
 		for (const XcpTraceInterval & interval : system._xcpIntervals)
 		{
-			message += "\n\t\t- id " + to_string(interval._id) + ": " + LogHandler::doubleToString(interval._frequency_Hz)
-				+ " Hz, " + to_string(interval._odts.size()) + " odts";
+			message += "\n\t\t- Xcp interval:"
+				"\n\t\t\t- Signals: " + to_string(interval.signalCount(system))
+				+ "\n\t\t\t- Odts: " + to_string(interval._odts.size())
+				+ this->intervalToString(interval, "\n\t\t\t- ");
 		}
 		if (system._hasCanBusLoadInterval)
 		{
@@ -330,7 +333,7 @@ namespace OptiScan::Core::System
 				LogHandler::doubleToString(max_bytePerSecond)) + " bytes/s";
 		}
 		// ToDo: remove the intervals from the message as soon as their size is calculated
-		logString +=  "\n\t- Not included yet: Can, Lin and Xcp intervals";
+		logString +=  "\n\t- Not included yet: Can intervals";
 		this->logInfo(logString);
 	}
 

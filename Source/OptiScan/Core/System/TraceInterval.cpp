@@ -23,6 +23,11 @@ namespace OptiScan::Core::System
 		return LogHandler::doubleToString(this->_frequency_Hz);
 	}
 
+	TraceFileInterval::TraceFileInterval()
+		: TimedTraceInterval()
+	{
+	}
+
 	TraceFileInterval::TraceFileInterval(uint8_t id)
 		: TimedTraceInterval(id)
 	{

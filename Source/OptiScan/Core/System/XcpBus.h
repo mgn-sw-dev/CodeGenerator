@@ -167,13 +167,19 @@ namespace OptiScan::Core::System
     };
 
     /** Odts traced with the same frequency. */
-    class XcpTraceInterval : public TimedTraceInterval
+    class XcpTraceInterval : public TraceFileInterval
     {
     public:
         /** Sorted by bus, poll list and odt. */
         std::vector<XcpOdtRef> _odts;
 
         XcpTraceInterval();
+        /** Number of signals in the odts. A signal that is split into several odts counts once. */
+        size_t signalCount(const GeneratorSystem & system) const;
+    protected:
+        /** Status byte and data of every odt. The firmware always writes all of them, so minimum
+         *  and maximum are equal. */
+        TraceIntervalSize calculatePayloadSize(const GeneratorSystem & system) const override;
     };
 
 }

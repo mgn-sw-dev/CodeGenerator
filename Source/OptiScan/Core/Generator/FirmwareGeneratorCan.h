@@ -1,7 +1,7 @@
 #pragma once
 
-#include <OptiScan/Core/Generator/IntervalLayout.h>
 #include <OptiScan/Core/System/GeneratorSystem.h>
+#include <OptiScan/Core/System/IntervalLayout.h>
 #include <Extern/Nlohmann/json.hpp>
 #include <string>
 #include <vector>
@@ -31,7 +31,7 @@ namespace OptiScan::Core::Generator
         /** Message @p messageIndex of the bus @p busIndex with its entries in @p layouts,
          *  which holds the layout of every interval. */
         static nlohmann::json createMessageData(const System::GeneratorSystem & system, size_t busIndex, size_t messageIndex,
-            const std::vector<CanIntervalLayout> & layouts);
+            const std::vector<System::CanIntervalLayout> & layouts);
         /** Sets whether the entry is multiplexed and the value of the multiplexor. */
         static void setMultiplexorSwitchValue(nlohmann::json & data, const std::optional<uint32_t> & multiplexorSwitchValue);
     };

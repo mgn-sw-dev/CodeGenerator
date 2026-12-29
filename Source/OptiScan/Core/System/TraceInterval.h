@@ -49,6 +49,7 @@ namespace OptiScan::Core::System
     class TraceFileInterval : public TimedTraceInterval
     {
     public:
+        TraceFileInterval();
         /** */
         explicit TraceFileInterval(uint8_t id);
         virtual ~TraceFileInterval() = default;
