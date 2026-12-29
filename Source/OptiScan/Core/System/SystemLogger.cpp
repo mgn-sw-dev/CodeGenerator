@@ -83,6 +83,28 @@ namespace OptiScan::Core::System
 		}
 	}
 
+	void SystemLogger::logStandardTraceSummary(const GeneratorSystem & system) const
+	{
+		if (system._standardTrace.has_value())
+		{
+			using TimeWindow = SystemConstants::StandardTraceTimeWindow;
+			const StandardTraceSetup & standardTrace = *system._standardTrace;
+			const double bytePerSecond = static_cast<double>(standardTrace.expectedFileSizePerSecond_byte());
+			const uint64_t prefetchSize_byte = standardTrace.expectedPrefetchSize_byte();
+			const uint64_t recordSize_byte = standardTrace.expectedRecordSize_byte();
+			const uint64_t totalSize_byte = prefetchSize_byte + recordSize_byte;
+			this->logInfo("Standard trace summary (expected per trigger, without compression):"
+				"\n\t- Size per second: " + SystemLogger::sizePerSecondToString(bytePerSecond, bytePerSecond)
+				+ "\n\t- Data rate: " + SystemLogger::dataRateToString(bytePerSecond, bytePerSecond)
+				+ "\n\t- Prefetch size (" + to_string(standardTrace._prefetchTime_s) + " s): " + SystemLogger::sizeToString(prefetchSize_byte)
+				+ "\n\t- Record size (" + to_string(standardTrace._recordTime_s) + " s): " + SystemLogger::sizeToString(recordSize_byte)
+				+ "\n\t- Total size: " + SystemLogger::sizeToString(totalSize_byte)
+				+ "\n\t- Maximum size with extensions (" + to_string(TimeWindow::ExtensionCountMax) + " x "
+				+ to_string(TimeWindow::ExtensionTime_s) + " s): "
+				+ SystemLogger::sizeToString(totalSize_byte + standardTrace.expectedExtensionSize_byte()));
+		}
+	}
+
 	void SystemLogger::logSystem(const GeneratorSystem & system) const
 	{
 		this->logInfo("System built: " + system._projectInfo._systemName + " " + system._projectInfo._systemVersion.toString()
@@ -158,6 +180,20 @@ namespace OptiScan::Core::System
 		return result;
 	}
 
+	string SystemLogger::sizeToString(uint64_t size_byte)
+	{
+		string result;
+		if (size_byte < SystemLogger::BytesPerMebibyte)
+		{
+			result = LogHandler::doubleToString(size_byte / SystemLogger::BytesPerKibibyte) + " KiB";
+		}
+		else
+		{
+			result = LogHandler::doubleToString(size_byte / SystemLogger::BytesPerMebibyte) + " MiB";
+		}
+		return result;
+	}
+
 	string SystemLogger::standardTraceToString(const GeneratorSystem & system)
 	{
 		string result;
@@ -171,7 +207,8 @@ namespace OptiScan::Core::System
 			for (const StandardTraceBus & bus : standardTrace._busses)
 			{
 				result += "\n\t\t- " + system._canBusses.at(bus._busIndex)._name + ": "
-					+ to_string(bus._expectedMessagesPerSecond) + " messages/s expected";
+					+ to_string(bus._expectedMessagesPerSecond) + " messages/s, "
+					+ to_string(bus._expectedDataPerSecond_byte) + " bytes/s expected";
 			}
 			result += "\n\t\t- Shared buffer: " + to_string(standardTrace.sharedCapacity()) + " entries, "
 				+ to_string(standardTrace.sharedSize_byte()) + " bytes"

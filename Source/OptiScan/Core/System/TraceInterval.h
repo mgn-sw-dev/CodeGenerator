@@ -64,6 +64,9 @@ namespace OptiScan::Core::System
         std::string intervalStringForLog(const GeneratorSystem & system) const;
         /** @return interval name and id. */
         std::string intervalTitleToString() const;
+        /** Size of @p size_byte bytes (header, payload and checksum of one interval) in the trace
+         *  file. Standard trace and voice files use the same encoding. */
+        static uint32_t toTraceFileSize(uint32_t size_byte);
     protected:
         /** Size of the data between header and checksum. Must match the TraceIntervalWriter of
          *  the firmware. */
@@ -74,9 +77,6 @@ namespace OptiScan::Core::System
     private:
         /** Name for the log, e.g. "Gps interval". */
         std::string _name;
-
-        /** Size of @p size_byte bytes in the trace file. */
-        static uint32_t toTraceFileSize(uint32_t size_byte);
     };
 
 }

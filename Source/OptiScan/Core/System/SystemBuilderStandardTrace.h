@@ -23,6 +23,13 @@ namespace OptiScan::Core::System
         void build(const Config::ConfigDatabase & configDatabase, const std::vector<Database::CanDatabase> & canDatabases,
             GeneratorSystem & system) const;
     private:
+        /** Message with a cycle time in the dbc. */
+        struct CyclicMessage
+        {
+            double _cycleTime_ms = 0.0;
+            uint32_t _size_byte = 0;
+        };
+
         /** @throw runtime_error if a buffer exceeds its maximum. */
         void checkMemory(const StandardTraceSetup & standardTrace) const;
         /** Checks the busses and signals of the triggers.
@@ -34,13 +41,14 @@ namespace OptiScan::Core::System
             const std::vector<Config::CanBusObject> & canBusses, const std::vector<Database::CanDatabase> & canDatabases);
         /** Cycle time in ms, 0 if the attribute is not a number. */
         static double cycleTime_ms(const Parser::Dbc::DbcAttributeValue & value);
-        /** Cyclic messages of all dbcs of the bus, rounded up. A message id defined in several
-         *  dbcs is one message on the bus: it counts once, with its shortest cycle time. */
-        static uint32_t expectedMessagesPerSecond(const Config::CanBusObject & canBus,
-            const std::vector<Database::CanDatabase> & canDatabases);
         /** Bus of type Standard or Fd named @p busName, nullptr if there is none. */
         static const Config::CanBusObject * findDbcBus(const std::vector<Config::CanBusObject> & canBusses,
             const std::string & busName);
+        /** Sets messages and data per second of @p bus from the cyclic messages of all dbcs of
+         *  @p canBus, rounded up. A message id defined in several dbcs is one message on the bus:
+         *  it counts once, with its shortest cycle time and its largest size. */
+        static void setExpectedLoad(StandardTraceBus & bus, const Config::CanBusObject & canBus,
+            const std::vector<Database::CanDatabase> & canDatabases);
     };
 
 }

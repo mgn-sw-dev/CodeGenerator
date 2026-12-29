@@ -20,7 +20,7 @@ namespace
 {
 	// Hard coded while there is no command line yet, so the program runs straight from
 	// the IDE. To be replaced in P8.
-	const std::string ConfigPath = "C:/CodeGenerator/Test/IceBiodiesel/ConfigIceBiodieselGen2.json";
+	const std::string ConfigPath = "C:/CodeGenerator/Test/ElektroTrucker/ConfigElektroTrucker.json";
 	// Selected can signals that another dbc of the bus defines differently are taken as
 	// defined in the signal list and logged as warning instead of being signal errors.
 	const bool AcceptDbcDeviations = false;
@@ -63,6 +63,7 @@ int main()
 		const std::filesystem::path outputPath = std::filesystem::path(ConfigPath).parent_path() / OutputFolder;
 		systemGenerator.generate(systemBuilder._system, generationTime);
 		systemLogger.logTraceFileSummary(systemBuilder._system);
+		systemLogger.logStandardTraceSummary(systemBuilder._system);
 		systemGenerator.writeFiles(outputPath);
 		systemGenerator.writeLogFile(systemBuilder._system, generationTime, logHandler._text, outputPath);
 	}

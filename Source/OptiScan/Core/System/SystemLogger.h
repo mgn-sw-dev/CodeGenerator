@@ -2,6 +2,7 @@
 
 #include <OptiScan/Core/LogHandler.h>
 #include <OptiScan/Core/System/GeneratorSystem.h>
+#include <cstdint>
 #include <string>
 
 namespace OptiScan::Core::System
@@ -12,6 +13,10 @@ namespace OptiScan::Core::System
     {
     public:
         SystemLogger();
+        /** Logs the expected size of a standard trace as info. It is only written after a
+         *  trigger, so it is no part of the trace file summary. Logs nothing if the system has no
+         *  standard trace. */
+        void logStandardTraceSummary(const GeneratorSystem & system) const;
         /** Logs the content of @p system as info. */
         void logSystem(const GeneratorSystem & system) const;
         /** Logs the size of the trace file per second over all intervals as info. */
@@ -21,6 +26,7 @@ namespace OptiScan::Core::System
     private:
         static constexpr double BitsPerMegabit = 1000000.0;
         static constexpr double BytesPerKibibyte = 1024.0;
+        static constexpr double BytesPerMebibyte = 1024.0 * 1024.0;
         /** Decimal places of the data rate, most systems need less than 1 MBit/s. */
         static constexpr int DataRatePrecision = 3;
 
@@ -40,6 +46,8 @@ namespace OptiScan::Core::System
         static std::string optionalIntervalsToString(const GeneratorSystem & system);
         /** In KiB/s, small sizes in bytes/s. */
         static std::string sizePerSecondToString(double min_bytePerSecond, double max_bytePerSecond);
+        /** File size in MiB, small sizes in KiB. */
+        static std::string sizeToString(uint64_t size_byte);
         /** Empty if the system has no standard trace. */
         static std::string standardTraceToString(const GeneratorSystem & system);
         /** Empty if the system has no VoiceToCan. */

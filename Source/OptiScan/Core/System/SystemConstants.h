@@ -109,6 +109,21 @@ namespace OptiScan::Core::System
         };
 
         static constexpr double StandardTraceIntervalFrequency = 10.0;
+        /** Message in the standard trace (interval 98), see TraceIntervalWriter of the firmware.
+         *  The data of the message follows with its real length. */
+        struct StandardTraceMessage
+        {
+            static constexpr uint32_t ChannelIdSize_byte = DataTypeSize::UInt8_byte;
+            static constexpr uint32_t DataLengthSize_byte = DataTypeSize::UInt8_byte;
+            static constexpr uint32_t FlagsSize_byte = DataTypeSize::UInt8_byte;
+            static constexpr uint32_t MessageIdSize_byte = DataTypeSize::UInt32_byte;
+            /** Time since the timestamp of the interval. */
+            static constexpr uint32_t TimeOffsetSize_byte = DataTypeSize::Int32_byte;
+            /** Everything in front of the data. */
+            static constexpr uint32_t DataInformationSize_byte = TimeOffsetSize_byte + ChannelIdSize_byte + MessageIdSize_byte
+                + FlagsSize_byte + DataLengthSize_byte;
+        };
+
         /** Memory of the standard trace in the firmware. */
         struct StandardTraceMemory
         {

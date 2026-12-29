@@ -2,6 +2,7 @@
 
 #include <OptiScan/Core/Common/Version.h>
 #include <OptiScan/Core/Config/ConfigDatabaseTrigger.h>
+#include <OptiScan/Core/System/SystemConstants.h>
 #include <OptiScan/Core/System/TraceInterval.h>
 #include <cstddef>
 #include <cstdint>
@@ -15,6 +16,9 @@ namespace OptiScan::Core::System
     {
         /** Index in @ref GeneratorSystem::_canBusses. */
         size_t _busIndex = 0;
+        /** Data bytes of the messages in @ref _expectedMessagesPerSecond, without message id and
+         *  other overhead. */
+        uint32_t _expectedDataPerSecond_byte = 0;
         /** Sum over all cyclic messages of the bus, event messages are not included. */
         uint32_t _expectedMessagesPerSecond = 0;
     };
@@ -39,11 +43,26 @@ namespace OptiScan::Core::System
          *  time and all extensions. */
         uint64_t directBufferSize_byte() const;
         /** Sum over all busses. */
+        uint64_t expectedDataPerSecond_byte() const;
+        /** Expected size of the messages added if further triggers extend the record time as often
+         *  as possible. */
+        uint64_t expectedExtensionSize_byte() const;
+        /** Expected size of the files with the messages of one second: intervals of
+         *  @ref SystemConstants::StandardTraceMemory::SharedInterval_ms with all messages of the
+         *  busses, encoded as in the trace file. */
+        uint64_t expectedFileSizePerSecond_byte() const;
+        /** Sum over all busses. */
         uint64_t expectedMessagesPerSecond() const;
+        /** Expected size of the messages kept for the time before the trigger. */
+        uint64_t expectedPrefetchSize_byte() const;
+        /** Expected size of the messages recorded after the trigger, without extensions. */
+        uint64_t expectedRecordSize_byte() const;
         /** Number of entries (not bytes) of the shared buffer between can core and core 0. */
         uint64_t sharedCapacity() const;
         /** Size of the shared buffer. */
         uint64_t sharedSize_byte() const;
+    private:
+        static constexpr uint32_t IntervalsPerSecond = 1000 / SystemConstants::StandardTraceMemory::SharedInterval_ms;
     };
 
 }
