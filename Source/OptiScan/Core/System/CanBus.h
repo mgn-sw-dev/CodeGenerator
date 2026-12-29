@@ -88,13 +88,26 @@ namespace OptiScan::Core::System
     };
 
     /** Signals traced with the same frequency. */
-    class CanTraceInterval : public TimedTraceInterval
+    class CanTraceInterval : public TraceFileInterval
     {
     public:
         bool _includeOnlyValidData;
         std::vector<CanSignalRef> _signals;
 
         CanTraceInterval();
+    protected:
+        /** A valid bit for every signal, followed by the bits of the signal if it is valid, filled
+         *  up to whole bytes. Minimum without and maximum with all signals valid. The firmware
+         *  also writes the interval if no signal is valid. */
+        TraceIntervalSize calculatePayloadSize(const GeneratorSystem & system) const override;
+        /** Number of signals. */
+        std::string detailStringForLog(const GeneratorSystem & system) const override;
+    private:
+        static constexpr uint32_t BitsPerByte = 8;
+        static constexpr uint32_t ValidSize_bit = 1;
+
+        /** Number of bytes needed for @p size_bit bits. */
+        static uint32_t toByteSize(uint32_t size_bit);
     };
 
 }

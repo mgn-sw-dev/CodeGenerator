@@ -202,8 +202,7 @@ namespace OptiScan::Core::System
 		message += "\n\t- Can intervals: " + to_string(system._canIntervals.size());
 		for (const CanTraceInterval & interval : system._canIntervals)
 		{
-			message += "\n\t\t- id " + to_string(interval._id) + ": " + LogHandler::doubleToString(interval._frequency_Hz)
-				+ " Hz, " + to_string(interval._signals.size()) + " signals";
+			message += interval.intervalStringForLog(system);
 		}
 		message += "\n\t- Lin busses: " + to_string(system._linBusses.size());
 		for (const LinBus & bus : system._linBusses)
@@ -306,8 +305,6 @@ namespace OptiScan::Core::System
 			logString += LogHandler::rangeToString(LogHandler::doubleToString(min_bytePerSecond),
 				LogHandler::doubleToString(max_bytePerSecond)) + " bytes/s";
 		}
-		// ToDo: remove the intervals from the message as soon as their size is calculated
-		logString +=  "\n\t- Not included yet: Can intervals";
 		this->logInfo(logString);
 	}
 }

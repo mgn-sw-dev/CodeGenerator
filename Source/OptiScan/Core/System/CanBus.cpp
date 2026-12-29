@@ -1,4 +1,5 @@
 #include <OptiScan/Core/System/CanBus.h>
+#include <OptiScan/Core/System/GeneratorSystem.h>
 
 using namespace std;
 
@@ -56,9 +57,33 @@ namespace OptiScan::Core::System
 	}
 
 	CanTraceInterval::CanTraceInterval()
-		: TimedTraceInterval()
+		: TraceFileInterval("Can interval")
 		, _includeOnlyValidData(false)
 		, _signals()
 	{
+	}
+
+	TraceIntervalSize CanTraceInterval::calculatePayloadSize(const GeneratorSystem & system) const
+	{
+		const uint32_t validSize_bit = static_cast<uint32_t>(this->_signals.size()) * CanTraceInterval::ValidSize_bit;
+		uint32_t signalSize_bit = 0;
+		for (const CanSignalRef & signalRef : this->_signals)
+		{
+			signalSize_bit += system.canSignal(signalRef)._bitLength;
+		}
+		TraceIntervalSize result;
+		result._max_byte = CanTraceInterval::toByteSize(validSize_bit + signalSize_bit);
+		result._min_byte = CanTraceInterval::toByteSize(validSize_bit);
+		return result;
+	}
+
+	string CanTraceInterval::detailStringForLog(const GeneratorSystem &) const
+	{
+		return "\n\t\t- Signals: " + to_string(this->_signals.size());
+	}
+
+	uint32_t CanTraceInterval::toByteSize(uint32_t size_bit)
+	{
+		return (size_bit + CanTraceInterval::BitsPerByte - 1) / CanTraceInterval::BitsPerByte;
 	}
 }
