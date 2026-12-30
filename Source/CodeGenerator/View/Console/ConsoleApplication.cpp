@@ -44,10 +44,12 @@ namespace CodeGenerator::View::Console
 				break;
 			case CommandLineAction::ShowHelp:
 				cout << CommandLineParser::helpText();
+				result = ConsoleApplication::ExitCodeNoGeneration;
 				break;
 			case CommandLineAction::ShowVersion:
 				cout << "CodeGenerator " << Core::Common::VersionInfo::version() << "\n"
 					<< "VmmParser " << VmmParser::Common::VersionInfo::version() << "\n";
+				result = ConsoleApplication::ExitCodeNoGeneration;
 				break;
 			}
 		}

@@ -17,8 +17,9 @@ namespace CodeGenerator::View::Console
         int run(const std::vector<std::string> & arguments);
     private:
         static constexpr int ExitCodeSuccess = 0;
-        static constexpr int ExitCodeGenerationError = 1;
-        static constexpr int ExitCodeInvalidCall = 2;
+        static constexpr int ExitCodeNoGeneration = 1;
+        static constexpr int ExitCodeGenerationError = 2;
+        static constexpr int ExitCodeInvalidCall = 3;
 
         ConsoleLogHandler _logHandler;
 

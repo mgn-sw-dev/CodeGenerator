@@ -67,7 +67,6 @@ namespace CodeGenerator::View::Console
 		if (this->_options._action == CommandLineAction::Generate && this->_options._settings._configPath.empty())
 		{
 			this->_options._action = CommandLineAction::ShowHelp;
-			// throw invalid_argument("No config is given");
 		}
 		return this->_options;
 	}
