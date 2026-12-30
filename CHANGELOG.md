@@ -43,5 +43,5 @@ Log
 - Command line instead of the window, see Usage in the README
 - Output folders: next to the config, default folders of a firmware project or own folders
 - Check without writing files (--check)
-- Exit code for scripts
+- Exit code for scripts, also shows if nothing was generated (help, version)
 - Umlauts in paths, needs Windows 10 1903 or newer

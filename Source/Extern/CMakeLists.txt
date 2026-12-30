@@ -27,3 +27,13 @@ else()
 endif()
 
 target_link_libraries(Extern INTERFACE expat::expat)
+
+# GoogleTest is only needed by the tests, so it is no part of the target Extern. Its version is
+# usually set by the CMakeLists.txt of the complete repository, which also contains GoogleMock.
+if(CODE_GENERATOR_BUILD_TESTS)
+    set(GOOGLETEST_VERSION 1.17.0)
+    set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+    # Otherwise MSVC would link another runtime than the rest of the program.
+    set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+    add_subdirectory(GoogleTest EXCLUDE_FROM_ALL)
+endif()

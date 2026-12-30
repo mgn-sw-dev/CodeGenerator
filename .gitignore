@@ -50,4 +50,5 @@ cmake-build-*/
 *Test/Entry
 *Test/IceBiodiesel
 *Test/Minimal
+*Test/Pegasus20
 *Test/Vmms

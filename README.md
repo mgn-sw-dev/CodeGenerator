@@ -31,6 +31,7 @@ Generator is divided into three levels:
 - `Source/VmmParser`: Parsers for dbc, ldf, a2l and arxml, depends only on `Extern`
 - `Source/CodeGenerator/Core`: Configuration, system and generator, depends on `VmmParser`
 - `Source/CodeGenerator/View`: Output for the user, depends on `Core`
+- `Source/VmmParserTest`, `Source/CodeGeneratorTest`: Unit tests, same folders as the tested classes
 - `Source/Extern`: Libraries of third parties
 - `Test`: Schema and local test projects
 
@@ -49,6 +50,17 @@ cmake --install cmake-build-release
 ```
 
 The last command copies the program to `_PACKAGE/CodeGenerator`.
+
+# Tests
+The parser and the code generator have their own test program (GoogleTest 1.17.0, in
+`Source/Extern`). Both are built by default, `-DCODE_GENERATOR_BUILD_TESTS=OFF` leaves them out.
+
+```
+ctest --test-dir cmake-build-release --output-on-failure
+```
+
+In CLion choose `VmmParserTest` or `CodeGeneratorTest` as run configuration. The tests only use
+small artificial data, no files of customers.
 
 # Usage
 ```
@@ -74,7 +86,8 @@ path in `$schema` also starts there.
 - Without option every signal error stops the generator.
 - `--output-default` needs exactly one folder `Firmware*/OptiScan/Generated` next to the folder of the
   config, otherwise use `--output`.
-- Exit code: 0 = success, 1 = error while generating, 2 = invalid call
+- Exit code: 0 = success, 1 = nothing generated (help or version), 2 = error while generating,
+  3 = invalid call
 - Umlauts in paths need Windows 10 1903 or newer.
 
 Example for a project with the folders `Config` and `Firmware...`:
