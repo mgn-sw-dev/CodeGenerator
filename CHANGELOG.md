@@ -11,7 +11,7 @@ converted to the new config schema.
 
 Configuration
 - New config format, checked against a json schema
-- A relative path to the schema starts in the folder of the config
+- The schema can be a link or a local file, a relative path starts in the folder of the config
 - Dm1 and CAN bus load intervals are switched on in the config (IncludeDm1, IncludeCanBusLoad)
 - Bmi and pressure sensor have their own object (Sensors)
 - Xcp signal lists in the old format (xcpVariable.a2lFile) are no longer supported

@@ -7,6 +7,11 @@ target_link_libraries(CodeGeneratorCore PUBLIC
     VmmParser
 )
 
+if(WIN32)
+    # Part of Windows, loads the config schema from a link.
+    target_link_libraries(CodeGeneratorCore PRIVATE winhttp)
+endif()
+
 target_include_directories(CodeGeneratorCore PUBLIC ${CMAKE_CURRENT_LIST_DIR}/../..)
 
 set(CodeGeneratorCore_SOURCES
@@ -16,6 +21,8 @@ set(CodeGeneratorCore_SOURCES
     Common/DateTime.h
     Common/FileSystem.cpp
     Common/FileSystem.h
+    Common/HttpClient.cpp
+    Common/HttpClient.h
     Common/Version.cpp
     Common/Version.h
     Common/VersionInfo.cpp
