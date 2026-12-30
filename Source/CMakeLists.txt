@@ -1,7 +1,8 @@
+include(${CMAKE_CURRENT_LIST_DIR}/../CodeGeneratorIcon/CodeGeneratorIcon.cmake)
+
 add_executable(CodeGenerator)
 
 target_link_libraries(CodeGenerator PRIVATE
-        CodeGeneratorIcon
         OptiScanCore
         OptiScanView
 )
@@ -20,6 +21,11 @@ code_generator_tool_define_file_name(CodeGenerator "CodeGenerator")
 code_generator_tool_apply_version(CodeGenerator)
 
 target_include_directories(CodeGenerator PRIVATE .)
+
+if(MINGW)
+    # The program needs no dlls of gcc. The release has no symbols, they are most of its size.
+    target_link_options(CodeGenerator PRIVATE -static $<$<CONFIG:Release>:-s>)
+endif()
 
 set(CodeGenerator_SOURCES
         main.cpp

@@ -1,0 +1,36 @@
+// Template, CMake fills in the version of the program (see CodeGeneratorIcon.cmake).
+#include <windows.h>
+
+#ifdef IDI_ICON1
+#	undef IDI_ICON1
+#endif
+
+IDI_ICON1 ICON DISCARDABLE "@VERSION_ICON_FILE@"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION    @VERSION_MAJOR@,@VERSION_MINOR@,@VERSION_REVISION@,0
+PRODUCTVERSION @VERSION_MAJOR@,@VERSION_MINOR@,@VERSION_REVISION@,0
+//FILEFLAGSMASK 0x0
+//FILEFLAGS 0x0
+//FILEOS VOS__WINDOWS32
+FILETYPE VFT_APP
+//FILESUBTYPE 0x0
+{
+    BLOCK "StringFileInfo"
+    {
+        BLOCK "040904b0"
+        {
+            VALUE "CompanyName",        "@VERSION_ORGANIZATION@"
+            VALUE "FileDescription",    "@VERSION_DESCRIPTION@"
+            VALUE "FileVersion",        "@VERSION_MAJOR@.@VERSION_MINOR@.@VERSION_REVISION@.0"
+            VALUE "LegalCopyright",     "@VERSION_COPYRIGHT@"
+            VALUE "OriginalFilename",   "@VERSION_FILE_NAME@"
+            VALUE "ProductName",        "@VERSION_PRODUCT@"
+            VALUE "ProductVersion",     "@VERSION_MAJOR@.@VERSION_MINOR@.@VERSION_REVISION@.0"
+        }
+    }
+    BLOCK "VarFileInfo"
+    {
+        VALUE "Translation", 0x409, 1200
+    }
+}

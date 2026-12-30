@@ -35,7 +35,12 @@ Generator is divided into three levels:
 - `Test`: Schema and local test projects
 
 # Build
-Requires CMake 3.19 and a C++17 compiler, Qt is not needed.
+Requires CMake 3.19, Ninja and GCC 13 or newer, Qt is not needed. GCC is used because it has no
+license costs, the program may be distributed without restrictions (GCC Runtime Library Exception).
+
+On Windows use the GCC of MSYS2 (package `mingw-w64-ucrt-x86_64-gcc`) and add `C:\msys64\ucrt64\bin`
+to the path. In CLion add a MinGW toolchain with the toolset `C:\msys64\ucrt64`. The MinGW bundled
+with CLion does not work, it cannot link static programs.
 
 ```
 cmake -S . -B cmake-build-release -G Ninja -DCMAKE_BUILD_TYPE=Release

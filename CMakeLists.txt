@@ -10,7 +10,6 @@ if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
 endif()
 
 # Every module is only added here, a module links the targets it needs.
-add_subdirectory(CodeGeneratorIcon)
 add_subdirectory(Source/Extern)
 add_subdirectory(Source/OptiScan/Parser)
 add_subdirectory(Source/OptiScan/Core)

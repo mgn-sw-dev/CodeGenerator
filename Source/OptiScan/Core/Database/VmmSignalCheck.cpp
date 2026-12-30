@@ -1,4 +1,5 @@
 #include <OptiScan/Core/Database/VmmSignalCheck.h>
+#include <algorithm>
 #include <cctype>
 #include <iomanip>
 #include <map>
