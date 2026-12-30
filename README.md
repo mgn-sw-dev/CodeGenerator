@@ -60,6 +60,14 @@ Both are written to the log, the one of the code generator also to the file prop
 - Minor: new function
 - Patch: bug fix
 
+Changes are written by hand to `CHANGELOG.md` (code generator) and `Source/VmmParser/CHANGELOG.md`
+(parser), newest version on top. The changelog of the code generator also names the parser version.
+
+For a release:
+1. Replace `unreleased` by the date (YYYY-MM-DD) in the changelogs
+2. Check that the versions in the changelogs and in CMake are the same
+3. Set the git tag, e.g. `v2.0.0`
+
 # Interface
 - GUI
 - Commandline interface
