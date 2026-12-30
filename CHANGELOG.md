@@ -40,7 +40,9 @@ Log
 
 ### View
 
-- Command line instead of the window, see Usage in the README
+- Command line program, works without Qt, see Usage in the README
+- New viewer with light and dark colors, colored log, files in their own windows with search
+- Viewer: firmware and specification are saved separately or together, to the same folders as in the command line
 - Output folders: next to the config, default folders of a firmware project or own folders
 - Check without writing files (--check)
 - Exit code for scripts, also shows if nothing was generated (help, version)

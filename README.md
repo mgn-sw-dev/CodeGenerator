@@ -27,16 +27,18 @@ Generator is divided into three levels:
 # Folders
 - `CMakeLists.txt`: Starting point of the build, adds all modules
 - `CodeGeneratorIcon`: Icon, manifest and version information of the program
-- `Source/main.cpp`: Program
+- `Source/main.cpp`: Command line program
+- `Source/Viewer`: Viewer, the program with a window
 - `Source/VmmParser`: Parsers for dbc, ldf, a2l and arxml, depends only on `Extern`
 - `Source/CodeGenerator/Core`: Configuration, system and generator, depends on `VmmParser`
-- `Source/CodeGenerator/View`: Output for the user, depends on `Core`
+- `Source/CodeGenerator/View/Console`: Command line, depends on `Core`
+- `Source/CodeGenerator/View/Gui`: Windows of the viewer, depends on `Core` and Qt, the only place that uses Qt
 - `Source/VmmParserTest`, `Source/CodeGeneratorTest`: Unit tests, same folders as the tested classes
 - `Source/Extern`: Libraries of third parties
 - `Test`: Schema and local test projects
 
 # Build
-Requires CMake 3.19, Ninja and GCC 13 or newer, Qt is not needed. GCC is used because it has no
+Requires CMake 3.19, Ninja and GCC 13 or newer, Qt is only needed for the viewer. GCC is used because it has no
 license costs, the program may be distributed without restrictions (GCC Runtime Library Exception).
 
 On Windows use the GCC of MSYS2 (package `mingw-w64-ucrt-x86_64-gcc`) and add `C:\msys64\ucrt64\bin`
@@ -50,6 +52,30 @@ cmake --install cmake-build-release
 ```
 
 The last command copies the program to `_PACKAGE/CodeGenerator`.
+
+## Viewer
+The viewer is only built with `-DCODE_GENERATOR_BUILD_VIEWER=ON`. It needs Qt 6.5 or newer with the
+module Svg and the compiler Qt was built with, another GCC does not fit to the dlls of Qt. For Qt 6.5.3
+this is the GCC 11.2 that is installed together with Qt:
+
+```
+set PATH=C:\Qt\Tools\mingw1120_64\bin;%PATH%
+cmake -S . -B cmake-build-viewer -G Ninja -DCMAKE_BUILD_TYPE=Release -DCODE_GENERATOR_BUILD_VIEWER=ON -DCMAKE_PREFIX_PATH=C:/Qt/6.5.3/mingw_64
+cmake --build cmake-build-viewer
+cmake --install cmake-build-viewer
+```
+
+In CLion no second toolchain is needed, it does not reliably keep the path of this GCC. Add a CMake profile
+with the MinGW toolchain from above and these CMake options (one line), then choose the target
+`CodeGeneratorViewer`:
+
+```
+-DCODE_GENERATOR_BUILD_VIEWER=ON -DCMAKE_PREFIX_PATH=C:/Qt/6.5.3/mingw_64 -DCMAKE_C_COMPILER=C:/Qt/Tools/mingw1120_64/bin/gcc.exe -DCMAKE_CXX_COMPILER=C:/Qt/Tools/mingw1120_64/bin/g++.exe
+```
+
+The program is in the folder `Viewer` of the build folder, together with the dlls of Qt. To pass it on
+copy the whole folder. The viewer is for internal use only, the licenses of Qt have to be checked before
+it is given to others.
 
 # Tests
 The parser and the code generator have their own test program (GoogleTest 1.17.0, in
@@ -104,6 +130,23 @@ CodeGenerator Config/ConfigProject.json --output-default --accept-dbc-deviations
 
 In CLion enter the config and the options as program arguments of the run configuration.
 
+## Viewer
+`CodeGeneratorViewer.exe [config.json]` does the same as the command line in a window:
+1. Choose the config and the options for the signals
+2. `Generate` creates the files, but does not save them. The log shows warnings and errors in color.
+3. `View` opens a file in its own window, with search (Ctrl+F, F3)
+4. `Save` saves the firmware or the specification with the log, `Save all` both
+
+| Save to | Same as |
+|---|---|
+| Next to the config | without option |
+| Project folders | `--output-default` |
+| Custom folders | `--output <firmware> <spec>` |
+
+- Existing files are overwritten.
+- If the config or an option for the signals is changed, the files have to be generated again.
+- Light or dark colors as set in Windows when the program starts.
+
 # Version
 The code generator and the parser library `VmmParser` have their own version, each is set only once:
 - Code generator: `project(CodeGenerator VERSION ...)` in `CMakeLists.txt`
@@ -124,4 +167,4 @@ For a release:
 
 # Interface
 - Command line, see Usage
-- GUI, not available yet
+- Viewer, see Usage

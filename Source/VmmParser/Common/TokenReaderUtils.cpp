@@ -2,6 +2,8 @@
 #include <VmmParser/Common/FileException.h>
 #include <VmmParser/Common/TokenReaderUtils.h>
 #include <charconv>
+#include <cmath>
+#include <cstdlib>
 
 using namespace std;
 
@@ -129,9 +131,7 @@ namespace VmmParser::Common
 		{
 			first++;
 		}
-		from_chars_result const parseResult = from_chars(first, last, result);
-		bool const isValid = parseResult.ec == errc() && parseResult.ptr == last;
-		if (!isValid)
+		if (!TokenReaderUtils::tryParseReal(first, last, result))
 		{
 			throw FormatException("Invalid double");
 		}
@@ -178,4 +178,24 @@ namespace VmmParser::Common
 
 		return make_pair(static_cast<uint8_t>(major), static_cast<uint8_t>(minor));
 	}
+
+	bool TokenReaderUtils::tryParseReal(const char * first, const char * last, double & value)
+	{
+#ifdef __cpp_lib_to_chars
+		from_chars_result const parseResult = from_chars(first, last, value);
+		return parseResult.ec == errc() && parseResult.ptr == last;
+#else
+		// strtod also accepts spaces, a second sign and hexadecimal numbers, from_chars does not.
+		string const text(first, last);
+		bool result = !text.empty() && text.find_first_not_of("0123456789+-.eE") == string::npos && text.front() != '+';
+		if (result)
+		{
+			char * end = nullptr;
+			value = strtod(text.c_str(), &end);
+			result = isfinite(value) && end == text.c_str() + text.size();
+		}
+		return result;
+#endif
+	}
+
 }

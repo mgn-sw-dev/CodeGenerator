@@ -5,8 +5,11 @@
 #include <CodeGenerator/Core/Log/LogRecorder.h>
 #include <CodeGenerator/Core/System/SystemBuilder.h>
 #include <CodeGenerator/Core/System/SystemLogger.h>
+#include <CodeGenerator/Core/Workflow/GeneratedFileWriter.h>
 #include <CodeGenerator/Core/Workflow/GenerationWorkflow.h>
 #include <CodeGenerator/Core/Workflow/OutputFolders.h>
+#include <memory>
+#include <utility>
 #include <VmmParser/Common/VersionInfo.h>
 
 using namespace CodeGenerator::Core::Common;
@@ -23,7 +26,7 @@ namespace CodeGenerator::Core::Workflow
 	{
 	}
 
-	void GenerationWorkflow::run(const GenerationSettings & settings) const
+	GenerationResult GenerationWorkflow::generate(const GenerationSettings & settings) const
 	{
 		LogRecorder logRecorder(this->_logHandler);
 		logRecorder.log(DateTime::now().toString());
@@ -37,7 +40,7 @@ namespace CodeGenerator::Core::Workflow
 		systemDatabase.setLogHandler(&logRecorder);
 		systemDatabase.loadFromConfigFile(settings._configPath);
 		// Before the long part, so a missing folder is reported at once.
-		const OutputFolders outputFolders(settings);
+		OutputFolders{settings};
 		systemDatabase.loadSelectionTables();
 		systemDatabase.loadVmms();
 		systemDatabase.checkSignalsInVmms();
@@ -52,20 +55,29 @@ namespace CodeGenerator::Core::Workflow
 
 		const DateTime generationTime = DateTime::now();
 		SystemGenerator systemGenerator;
-		systemGenerator.setLogHandler(&logRecorder);
 		systemGenerator.generate(systemBuilder._system, generationTime);
 		systemLogger.logTraceFileSummary(systemBuilder._system);
 		systemLogger.logStandardTraceSummary(systemBuilder._system);
 		systemLogger.logTriggerSummary(systemBuilder._system);
 		systemLogger.logVoiceToCanSummary(systemBuilder._system);
+
+		GenerationResult result;
+		result._files = move(systemGenerator._files);
+		result._log = logRecorder._text;
+		result._logFileName = SystemGenerator::logFileName(systemBuilder._system, generationTime._date);
+		return result;
+	}
+
+	void GenerationWorkflow::run(const GenerationSettings & settings) const
+	{
+		const shared_ptr<const GenerationResult> result = make_shared<GenerationResult>(this->generate(settings));
 		if (settings._writeFiles)
 		{
-			systemGenerator.writeFiles(outputFolders._firmware, outputFolders._specification);
-			systemGenerator.writeLogFile(systemBuilder._system, generationTime, logRecorder._text, outputFolders._specification);
+			GeneratedFileWriter(result, this->_logHandler).writeAll(OutputFolders(settings));
 		}
-		else
+		else if (this->_logHandler != nullptr)
 		{
-			logRecorder.logInfo("Check completed, no files are written");
+			this->_logHandler->logInfo("Check completed, no files are written");
 		}
 	}
 

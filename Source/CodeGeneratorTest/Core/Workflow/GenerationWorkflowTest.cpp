@@ -1,9 +1,11 @@
+#include <CodeGenerator/Core/Workflow/GeneratedFileWriter.h>
 #include <CodeGenerator/Core/Workflow/GenerationWorkflow.h>
 #include <CodeGeneratorTest/Common/TestProject.h>
 #include <Extern/Nlohmann/json.hpp>
 #include <gtest/gtest.h>
 #include <exception>
 #include <filesystem>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -76,6 +78,32 @@ namespace CodeGeneratorTest::Core::Workflow
 		settings._writeFiles = false;
 		GenerationWorkflow().run(settings);
 		EXPECT_FALSE(filesystem::exists(project.folder() / "Config" / "Generated"));
+	}
+
+	TEST(GenerationWorkflowTest, writesFirmwareAndSpecificationSeparately)
+	{
+		const TestProject project;
+		const shared_ptr<const GenerationResult> result = make_shared<GenerationResult>(
+			GenerationWorkflow().generate(project.createSettings()));
+		EXPECT_FALSE(filesystem::exists(project.folder() / "Config" / "Generated"));
+
+		const filesystem::path firmware = project.folder() / "Firmware";
+		const filesystem::path specification = project.folder() / "Specification";
+		GeneratedFileWriter writer(result, nullptr);
+		writer.writeFirmware(firmware);
+		EXPECT_EQ(findFiles(firmware, "ArtificialSystem", ".h").size(), 1u);
+		EXPECT_FALSE(filesystem::exists(specification));
+
+		writer.writeSpecification(specification);
+		EXPECT_EQ(findFiles(specification, "SystemSpecification", ".json").size(), 1u);
+		EXPECT_TRUE(findFiles(specification, "", ".h").empty());
+		EXPECT_TRUE(findFiles(firmware, "", ".json").empty());
+		const vector<filesystem::path> logs = findFiles(specification, "Log", ".txt");
+		ASSERT_EQ(logs.size(), 1u);
+		// The log also names the files that were written before.
+		const string log = TestProject::readFile(logs[0]);
+		EXPECT_NE(log.find("ArtificialSystem"), string::npos);
+		EXPECT_NE(log.find("SystemSpecification"), string::npos);
 	}
 
 	TEST(GenerationWorkflowTest, stopsOnMissingSignal)

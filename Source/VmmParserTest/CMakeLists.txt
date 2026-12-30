@@ -13,6 +13,7 @@ endif()
 
 set(VmmParserTest_SOURCES
     A2l/A2lParserTest.cpp
+    Common/TokenReaderUtilsTest.cpp
     Dbc/DbcParserTest.cpp
     Ldf/LdfParserTest.cpp
 )

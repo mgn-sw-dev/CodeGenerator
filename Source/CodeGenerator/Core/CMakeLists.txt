@@ -150,6 +150,9 @@ set(CodeGeneratorCore_SOURCES
     System/VoiceToCanSetup.h
     System/XcpBus.cpp
     System/XcpBus.h
+    Workflow/GeneratedFileWriter.cpp
+    Workflow/GeneratedFileWriter.h
+    Workflow/GenerationResult.h
     Workflow/GenerationSettings.h
     Workflow/GenerationWorkflow.cpp
     Workflow/GenerationWorkflow.h

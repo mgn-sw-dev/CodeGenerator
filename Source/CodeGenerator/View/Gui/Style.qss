@@ -1,0 +1,238 @@
+/* Style of the program. Theme.cpp replaces the names between @ by the colors of the theme. */
+
+QToolTip {
+	background: @surface@;
+	border: 1px solid @border@;
+	color: @text@;
+	padding: 4px;
+}
+
+QFrame[card="true"] {
+	background: @surface@;
+	border: 1px solid @border@;
+	border-radius: 10px;
+}
+
+QLabel[role="title"] {
+	font-size: 15pt;
+	font-weight: 600;
+}
+
+QLabel[role="heading"] {
+	font-size: 11pt;
+	font-weight: 600;
+}
+
+QLabel[role="quiet"] {
+	color: @quietText@;
+	font-size: 9pt;
+}
+
+QLabel[state="error"] {
+	color: @error@;
+}
+
+QLabel[state="success"] {
+	color: @success@;
+}
+
+QLabel[badge="warning"], QLabel[badge="error"] {
+	border-radius: 9px;
+	font-size: 9pt;
+	font-weight: 600;
+	padding: 2px 9px;
+}
+
+QLabel[badge="warning"] {
+	border: 1px solid @warning@;
+	color: @warning@;
+}
+
+QLabel[badge="error"] {
+	border: 1px solid @error@;
+	color: @error@;
+}
+
+QLineEdit {
+	background: @surface@;
+	border: 1px solid @border@;
+	border-radius: 6px;
+	min-height: 20px;
+	padding: 5px 8px;
+	selection-background-color: @accent@;
+	selection-color: @accentText@;
+}
+
+QLineEdit:focus {
+	border-color: @accent@;
+}
+
+QLineEdit:read-only {
+	background: @background@;
+	color: @quietText@;
+}
+
+QPushButton {
+	background: @surface@;
+	border: 1px solid @border@;
+	border-radius: 6px;
+	min-height: 20px;
+	padding: 5px 14px;
+}
+
+QPushButton:hover {
+	background: @accentSoft@;
+	border-color: @accent@;
+}
+
+QPushButton:focus {
+	border-color: @accent@;
+}
+
+QPushButton:checked {
+	background: @accentSoft@;
+	border-color: @accent@;
+	color: @accent@;
+}
+
+QPushButton:disabled {
+	background: @background@;
+	color: @quietText@;
+}
+
+QPushButton[primary="true"] {
+	background: @accent@;
+	border-color: @accent@;
+	color: @accentText@;
+	font-weight: 600;
+}
+
+QPushButton[primary="true"]:hover {
+	background: @accentHover@;
+	border-color: @accentHover@;
+}
+
+QPushButton[primary="true"]:focus {
+	border-color: @text@;
+}
+
+QPushButton[primary="true"]:disabled {
+	background: @border@;
+	border-color: @border@;
+	color: @quietText@;
+}
+
+QCheckBox, QRadioButton {
+	spacing: 9px;
+}
+
+QCheckBox:disabled, QRadioButton:disabled {
+	color: @quietText@;
+}
+
+QCheckBox::indicator, QRadioButton::indicator {
+	background: @surface@;
+	border: 1px solid @quietText@;
+	height: 16px;
+	width: 16px;
+}
+
+QCheckBox::indicator {
+	border-radius: 4px;
+}
+
+QRadioButton::indicator {
+	border-radius: 9px;
+}
+
+QCheckBox::indicator:hover, QCheckBox::indicator:focus, QRadioButton::indicator:hover, QRadioButton::indicator:focus {
+	border-color: @accent@;
+}
+
+QCheckBox::indicator:checked {
+	background: @accent@;
+	border-color: @accent@;
+	image: url(:/CodeGenerator/Images/Check@imageSuffix@.svg);
+}
+
+QRadioButton::indicator:checked {
+	background: @accent@;
+	border-color: @accent@;
+	image: url(:/CodeGenerator/Images/Radio@imageSuffix@.svg);
+}
+
+QCheckBox::indicator:checked:disabled, QRadioButton::indicator:checked:disabled {
+	background: @quietText@;
+	border-color: @quietText@;
+}
+
+QPlainTextEdit {
+	background: @surface@;
+	border: none;
+	selection-background-color: @accent@;
+	selection-color: @accentText@;
+}
+
+QScrollArea, QScrollArea > QWidget > QWidget {
+	background: transparent;
+	border: none;
+}
+
+QFrame[row="true"] {
+	background: @background@;
+	border: none;
+	border-radius: 6px;
+}
+
+QProgressBar {
+	background: @border@;
+	border: none;
+	border-radius: 2px;
+	max-height: 4px;
+	min-height: 4px;
+}
+
+QProgressBar::chunk {
+	background: @accent@;
+	border-radius: 2px;
+}
+
+QSplitter::handle {
+	background: transparent;
+}
+
+QScrollBar:vertical {
+	background: transparent;
+	margin: 0;
+	width: 12px;
+}
+
+QScrollBar:horizontal {
+	background: transparent;
+	height: 12px;
+	margin: 0;
+}
+
+QScrollBar::handle {
+	background: @border@;
+	border-radius: 4px;
+	margin: 2px;
+}
+
+QScrollBar::handle:vertical {
+	min-height: 30px;
+}
+
+QScrollBar::handle:horizontal {
+	min-width: 30px;
+}
+
+QScrollBar::handle:hover {
+	background: @quietText@;
+}
+
+QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page {
+	background: transparent;
+	height: 0;
+	width: 0;
+}

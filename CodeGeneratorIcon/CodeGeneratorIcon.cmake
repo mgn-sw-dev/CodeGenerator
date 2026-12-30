@@ -1,5 +1,6 @@
-include_guard(GLOBAL)
+# Before the guard, because every folder that includes this file needs the variable.
 set(CODE_GENERATOR_ICON_DIR ${CMAKE_CURRENT_LIST_DIR})
+include_guard(GLOBAL)
 
 # Adds icon, manifest and version information to the program, from the VERSION_* properties of the target.
 function(code_generator_tool_apply_version target)

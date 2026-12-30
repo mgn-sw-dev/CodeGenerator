@@ -2,22 +2,13 @@
 #include <CodeGenerator/Core/Generator/ProjectHeaderGenerator.h>
 #include <CodeGenerator/Core/Generator/SpecificationGenerator.h>
 #include <CodeGenerator/Core/Generator/SystemGenerator.h>
-#include <fstream>
-#include <stdexcept>
 
 using namespace CodeGenerator::Core::Common;
-using namespace CodeGenerator::Core::Log;
 using namespace CodeGenerator::Core::System;
 using namespace std;
 
 namespace CodeGenerator::Core::Generator
 {
-	SystemGenerator::SystemGenerator()
-		: _files()
-		, _logHandler(nullptr)
-	{
-	}
-
 	void SystemGenerator::addFile(GeneratedFileType type, const string & name, const string & content)
 	{
 		GeneratedFile file;
@@ -51,56 +42,9 @@ namespace CodeGenerator::Core::Generator
 		}
 	}
 
-	void SystemGenerator::setLogHandler(LogHandler * logHandler)
+	string SystemGenerator::logFileName(const GeneratorSystem & system, const Date & date)
 	{
-		if (logHandler != nullptr)
-		{
-			this->_logHandler = logHandler;
-		}
-	}
-
-	void SystemGenerator::writeFile(const GeneratedFile & file, const filesystem::path & directory) const
-	{
-		const string byteOrderMark = "\xEF\xBB\xBF";
-		filesystem::create_directories(directory);
-		const filesystem::path filePath = directory / file._name;
-		ofstream stream(filePath, ios::binary | ios::trunc);
-		stream << byteOrderMark << file._content;
-		stream.close();
-		if (stream.fail())
-		{
-			throw runtime_error("SystemGenerator::writeFile: " + filePath.string() + " cannot be written");
-		}
-		if (this->_logHandler != nullptr)
-		{
-			this->_logHandler->logInfo("File generated: " + filePath.string());
-		}
-	}
-
-	void SystemGenerator::writeFiles(const filesystem::path & firmwareDirectory, const filesystem::path & specificationDirectory) const
-	{
-		for (const GeneratedFile & file : this->_files)
-		{
-			switch (file._type)
-			{
-			case GeneratedFileType::Firmware:
-				this->writeFile(file, firmwareDirectory);
-				break;
-			case GeneratedFileType::Specification:
-				this->writeFile(file, specificationDirectory);
-				break;
-			}
-		}
-	}
-
-	void SystemGenerator::writeLogFile(const GeneratorSystem & system, const DateTime & time, const string & log,
-		const filesystem::path & directory) const
-	{
-		GeneratedFile file;
-		file._content = log;
-		file._type = GeneratedFileType::Specification;
-		file._name = SystemGenerator::LogFileNamePrefix + system._projectInfo.systemNameWithGeneration() + "-"
-			+ system._projectInfo._systemVersion.toString() + "-" + time._date.toString() + SystemGenerator::LogFileExtension;
-		this->writeFile(file, directory);
+		return SystemGenerator::LogFileNamePrefix + system._projectInfo.systemNameWithGeneration() + "-"
+			+ system._projectInfo._systemVersion.toString() + "-" + date.toString() + SystemGenerator::LogFileExtension;
 	}
 }

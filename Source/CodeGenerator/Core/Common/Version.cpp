@@ -1,6 +1,7 @@
 
 #include <CodeGenerator/Core/Common/Version.h>
 #include <sstream>
+#include <tuple>
 
 using namespace std;
 

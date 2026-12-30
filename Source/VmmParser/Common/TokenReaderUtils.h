@@ -29,6 +29,10 @@ namespace VmmParser::Common
         static std::pair<uint8_t, uint8_t> literalStringTokenTextToVersionPair(const std::string_view & tokenText);
     private:
         TokenReaderUtils() = default;
+        /** Reads a real number independent of the compiler, GCC 11 for Windows has no from_chars
+         *  for them.
+         *  @return true if the whole text is a number in the range of double. */
+        static bool tryParseReal(const char * first, const char * last, double & value);
     };
 
 }
