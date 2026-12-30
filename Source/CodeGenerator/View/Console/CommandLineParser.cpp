@@ -48,7 +48,8 @@ namespace CodeGenerator::View::Console
 			+ CommandLineParser::helpLine(CommandLineParser::OptionHelpShort + ", " + CommandLineParser::OptionHelp, "Show this help")
 			+ CommandLineParser::helpLine(CommandLineParser::OptionVersionShort + ", " + CommandLineParser::OptionVersion, "Show the versions")
 			+ "\n"
-			"Exit code: 0 = success, 1 = error while generating, 2 = invalid call\n";
+			"Exit code: 0 = success, 1 = nothing generated (help or version),\n"
+			"           2 = error while generating, 3 = invalid call\n";
 	}
 
 	bool CommandLineParser::isOption(const string & argument)
