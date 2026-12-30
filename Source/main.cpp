@@ -1,20 +1,21 @@
-#include <OptiScan/Core/Common/DateTime.h>
-#include <OptiScan/Core/Database/SystemDatabase.h>
-#include <OptiScan/Core/Generator/SystemGenerator.h>
-#include <OptiScan/Core/LogRecorder.h>
-#include <OptiScan/Core/System/SystemBuilder.h>
-#include <OptiScan/Core/System/SystemLogger.h>
-#include <OptiScan/View/Console/ConsoleLogHandler.h>
+#include <CodeGenerator/Core/Common/DateTime.h>
+#include <CodeGenerator/Core/Database/SystemDatabase.h>
+#include <CodeGenerator/Core/Generator/SystemGenerator.h>
+#include <CodeGenerator/Core/Log/LogRecorder.h>
+#include <CodeGenerator/Core/System/SystemBuilder.h>
+#include <CodeGenerator/Core/System/SystemLogger.h>
+#include <CodeGenerator/View/Console/ConsoleLogHandler.h>
 #include <exception>
 #include <filesystem>
 #include <string>
 
-using namespace OptiScan::Core;
-using namespace OptiScan::Core::Common;
-using namespace OptiScan::Core::Database;
-using namespace OptiScan::Core::Generator;
-using namespace OptiScan::Core::System;
-using namespace OptiScan::View::Console;
+using namespace CodeGenerator::Core;
+using namespace CodeGenerator::Core::Common;
+using namespace CodeGenerator::Core::Database;
+using namespace CodeGenerator::Core::Generator;
+using namespace CodeGenerator::Core::Log;
+using namespace CodeGenerator::Core::System;
+using namespace CodeGenerator::View::Console;
 
 namespace
 {

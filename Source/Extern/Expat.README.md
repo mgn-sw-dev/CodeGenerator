@@ -2,7 +2,7 @@
 
 Expat ist die einzige externe Abhängigkeit des CodeGenerators, die **nicht**
 header-only ist. Sie wird für den ARXML-Parser gebraucht
-(`OptiScan::Parser::Arxml::ArxmlReader`).
+(`VmmParser::Arxml::ArxmlReader`).
 
 - **Version:** 2.10.0, veröffentlicht am 2026-11-02
 - **Lizenz:** MIT — kommerziell kostenfrei nutzbar
