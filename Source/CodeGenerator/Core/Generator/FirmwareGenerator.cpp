@@ -16,18 +16,24 @@ namespace CodeGenerator::Core::Generator
 	json FirmwareGenerator::createData(const GeneratorSystem & system, const Date & date)
 	{
 		json data;
-		data[SystemGeneratorConstants::CanBusLoadInterval] = FirmwareGenerator::createIntervalData(system._canBusLoadInterval);
+		if (system.hasCanBusLoad())
+		{
+			data[SystemGeneratorConstants::CanBusLoadInterval] = FirmwareGenerator::createIntervalData(*system._canBusLoadInterval);
+		}
 		data[SystemGeneratorConstants::CanBusses] = FirmwareGeneratorCan::createBusData(system);
 		data[SystemGeneratorConstants::CanIntervals] = FirmwareGeneratorCan::createIntervalData(system);
 		data[SystemGeneratorConstants::Date][SystemGeneratorConstants::Day] = date._day;
 		data[SystemGeneratorConstants::Date][SystemGeneratorConstants::Month] = date._month;
 		data[SystemGeneratorConstants::Date][SystemGeneratorConstants::Year] = date._year;
 		data[SystemGeneratorConstants::DebugInterval] = FirmwareGenerator::createIntervalData(system._debugInterval);
-		data[SystemGeneratorConstants::Dm1Interval] = FirmwareGenerator::createIntervalData(system._dm1Interval);
+		if (system.hasDm1())
+		{
+			data[SystemGeneratorConstants::Dm1Interval] = FirmwareGenerator::createIntervalData(*system._dm1Interval);
+		}
 		data[SystemGeneratorConstants::GpsInterval] = FirmwareGenerator::createIntervalData(system._gpsInterval);
 		data[SystemGeneratorConstants::GpsSources] = FirmwareGenerator::createGpsSourceData(system._gpsSources);
-		data[SystemGeneratorConstants::HasCanBusLoadInterval] = system._hasCanBusLoadInterval;
-		data[SystemGeneratorConstants::HasDm1Interval] = system._hasDm1Interval;
+		data[SystemGeneratorConstants::HasCanBusLoadInterval] = system.hasCanBusLoad();
+		data[SystemGeneratorConstants::HasDm1Interval] = system.hasDm1();
 		data[SystemGeneratorConstants::HasGpsSources] = system._hasGpsSources;
 		data[SystemGeneratorConstants::HasStandardTrace] = system._standardTrace.has_value();
 		data[SystemGeneratorConstants::LinBusses] = FirmwareGeneratorLin::createBusData(system);

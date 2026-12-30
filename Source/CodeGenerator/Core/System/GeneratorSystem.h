@@ -35,18 +35,16 @@ namespace CodeGenerator::Core::System
     {
     public:
         std::optional<BmiSensorSetup> _bmiSensor;
-        CanBusLoadInterval _canBusLoadInterval;
+        std::optional<CanBusLoadInterval> _canBusLoadInterval;
         std::vector<CanBus> _canBusses;
         /** Sorted by frequency, fastest first. */
         std::vector<CanTraceInterval> _canIntervals;
         DebugInterval _debugInterval;
-        Dm1Interval _dm1Interval;
+        std::optional<Dm1Interval> _dm1Interval;
         GpsInterval _gpsInterval;
         /** Common to altitude, latitude and longitude. The firmware sends the id of the used
          *  source with every coordinate. Starts with the internal gps. */
         std::vector<GpsSource> _gpsSources;
-        bool _hasCanBusLoadInterval;
-        bool _hasDm1Interval;
         /** Set if there is a can source besides the internal one. */
         bool _hasGpsSources;
         std::vector<LinBus> _linBusses;
@@ -75,16 +73,16 @@ namespace CodeGenerator::Core::System
         bool hasBmiSensor() const;
         /** @return true if @ref _canBusses and @ref _canIntervals are not empty. */
         bool hasCan() const;
-        /** @return @ref _hasCanBusLoadInterval. */
+        /** @return true if @ref _canBusLoadInterval has value. */
         bool hasCanBusLoad() const;
-        /** @return @ref _hasDm1Interval. */
+        /** @return true if @ref _dm1Interval has value. */
         bool hasDm1() const;
-        /** @retrun true if @ref _linBusses and @ref _linIntervals are not empty. */
+        /** @return true if @ref _linBusses and @ref _linIntervals are not empty. */
         bool hasLin() const;
+        /** @return true if @ref _pressureSensor has value. */
+        bool hasPressureSensor() const;
         /** @return true if @ref _standardTrace has value. */
         bool hasStandardTrace() const;
-        /** @return true if @ref _pressureSensor has value.*/
-        bool hasPressureSensor() const;
         /** @return true if @ref _voiceToCan has value. */
         bool hasVoiceToCan() const;
         /** @return true if @ref _xcpBusses and @ref _xcpIntervals are not empty. */

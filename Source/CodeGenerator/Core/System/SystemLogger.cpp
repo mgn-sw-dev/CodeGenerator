@@ -62,7 +62,7 @@ namespace CodeGenerator::Core::System
 		{
 			result += SystemLogger::canToString(system);
 		}
-		if (system.hasCan())
+		if (system.hasLin())
 		{
 			result += SystemLogger::linToString(system);
 		}
@@ -197,11 +197,11 @@ namespace CodeGenerator::Core::System
 		string result;
 		if (system.hasCanBusLoad())
 		{
-			result += system._canBusLoadInterval.intervalStringForLog(system);
+			result += system._canBusLoadInterval->intervalStringForLog(system);
 		}
 		if (system.hasDm1())
 		{
-			result += system._dm1Interval.intervalStringForLog(system);
+			result += system._dm1Interval->intervalStringForLog(system);
 		}
 		if (system.hasBmiSensor())
 		{
