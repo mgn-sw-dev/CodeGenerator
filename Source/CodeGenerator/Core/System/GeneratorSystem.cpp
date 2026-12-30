@@ -58,6 +58,51 @@ namespace CodeGenerator::Core::System
 		*this = GeneratorSystem();
 	}
 
+	bool GeneratorSystem::hasBmiSensor() const
+	{
+		return this->_bmiSensor.has_value();
+	}
+
+	bool GeneratorSystem::hasCan() const
+	{
+		return !this->_canBusses.empty() && !this->_canIntervals.empty();
+	}
+
+	bool GeneratorSystem::hasCanBusLoad() const
+	{
+		return this->_hasCanBusLoadInterval;
+	}
+
+	bool GeneratorSystem::hasDm1() const
+	{
+		return this->_hasDm1Interval;
+	}
+
+	bool GeneratorSystem::hasLin() const
+	{
+		return !this->_linBusses.empty() && !this->_linIntervals.empty();
+	}
+
+	bool GeneratorSystem::hasStandardTrace() const
+	{
+		return this->_standardTrace.has_value();
+	}
+
+	bool GeneratorSystem::hasPressureSensor() const
+	{
+		return this->_pressureSensor.has_value();
+	}
+
+	bool GeneratorSystem::hasVoiceToCan() const
+	{
+		return this->_voiceToCan.has_value();
+	}
+
+	bool GeneratorSystem::hasXcp() const
+	{
+		return !this->_xcpBusses.empty() && !this->_xcpIntervals.empty();
+	}
+
 	const LinBus & GeneratorSystem::linBus(const LinSignalRef & signalRef) const
 	{
 		return this->_linBusses.at(signalRef._busIndex);

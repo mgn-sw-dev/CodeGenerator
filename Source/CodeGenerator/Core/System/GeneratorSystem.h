@@ -71,6 +71,24 @@ namespace CodeGenerator::Core::System
         const CanSignal & canSignal(const CanSignalRef & signalRef) const;
         /** Resets everything, the fixed interval ids are kept. */
         void clear();
+        /** @return true if @ref _bmiSensor has value. */
+        bool hasBmiSensor() const;
+        /** @return true if @ref _canBusses and @ref _canIntervals are not empty. */
+        bool hasCan() const;
+        /** @return @ref _hasCanBusLoadInterval. */
+        bool hasCanBusLoad() const;
+        /** @return @ref _hasDm1Interval. */
+        bool hasDm1() const;
+        /** @retrun true if @ref _linBusses and @ref _linIntervals are not empty. */
+        bool hasLin() const;
+        /** @return true if @ref _standardTrace has value. */
+        bool hasStandardTrace() const;
+        /** @return true if @ref _pressureSensor has value.*/
+        bool hasPressureSensor() const;
+        /** @return true if @ref _voiceToCan has value. */
+        bool hasVoiceToCan() const;
+        /** @return true if @ref _xcpBusses and @ref _xcpIntervals are not empty. */
+        bool hasXcp() const;
         /** @throw out_of_range if @p signalRef does not reference a bus of @ref _linBusses. */
         const LinBus & linBus(const LinSignalRef & signalRef) const;
         /** @throw out_of_range if @p signalRef does not reference a frame of @ref _linBusses. */

@@ -55,6 +55,24 @@ namespace CodeGenerator::Core::System
 		return result;
 	}
 
+	string SystemLogger::interfacesToString(const GeneratorSystem & system)
+	{
+		string result;
+		if (system.hasCan())
+		{
+			result += SystemLogger::canToString(system);
+		}
+		if (system.hasCan())
+		{
+			result += SystemLogger::linToString(system);
+		}
+		if (system.hasXcp())
+		{
+			result += SystemLogger::xcpToString(system);
+		}
+		return result;
+	}
+
 	string SystemLogger::linToString(const GeneratorSystem & system)
 	{
 		string result = "\n\t- Lin busses: " + to_string(system._linBusses.size());
@@ -108,16 +126,16 @@ namespace CodeGenerator::Core::System
 
 	void SystemLogger::logSystem(const GeneratorSystem & system) const
 	{
-		this->logInfo("System built: " + system._projectInfo._systemName + " " + system._projectInfo._systemVersion.toString()
-			+ system._debugInterval.intervalStringForLog(system)
-			+ system._gpsInterval.intervalStringForLog(system)
-			+ SystemLogger::gpsSourcesToString(system)
-			+ SystemLogger::canToString(system)
-			+ SystemLogger::linToString(system)
-			+ SystemLogger::xcpToString(system)
-			+ SystemLogger::optionalIntervalsToString(system)
-			+ SystemLogger::standardTraceToString(system)
-			+ SystemLogger::voiceToCanToString(system));
+		string systemLog = "System built: " + system._projectInfo._systemName + " " + system._projectInfo._systemVersion.toString();
+		systemLog += system._debugInterval.intervalStringForLog(system);
+		systemLog += system._gpsInterval.intervalStringForLog(system);
+		systemLog += SystemLogger::gpsSourcesToString(system);
+		systemLog += SystemLogger::interfacesToString(system);
+		systemLog += SystemLogger::optionalIntervalsToString(system);
+		systemLog += SystemLogger::standardTraceToString(system);
+		systemLog += SystemLogger::voiceToCanToString(system);
+
+		this->logInfo(systemLog);
 	}
 
 	void SystemLogger::logTraceFileSummary(const GeneratorSystem & system) const
@@ -177,20 +195,20 @@ namespace CodeGenerator::Core::System
 	string SystemLogger::optionalIntervalsToString(const GeneratorSystem & system)
 	{
 		string result;
-		if (system._hasCanBusLoadInterval)
+		if (system.hasCanBusLoad())
 		{
 			result += system._canBusLoadInterval.intervalStringForLog(system);
 		}
-		if (system._hasDm1Interval)
+		if (system.hasDm1())
 		{
 			result += system._dm1Interval.intervalStringForLog(system);
 		}
-		if (system._bmiSensor.has_value())
+		if (system.hasBmiSensor())
 		{
 			result += system._bmiSensor->_interval.intervalStringForLog(system)
 				+ system._bmiSensor->_temperatureInterval.intervalStringForLog(system);
 		}
-		if (system._pressureSensor.has_value())
+		if (system.hasPressureSensor())
 		{
 			result += system._pressureSensor->_interval.intervalStringForLog(system);
 		}
@@ -235,7 +253,7 @@ namespace CodeGenerator::Core::System
 	string SystemLogger::standardTraceToString(const GeneratorSystem & system)
 	{
 		string result;
-		if (system._standardTrace.has_value())
+		if (system.hasStandardTrace())
 		{
 			const StandardTraceSetup & standardTrace = *system._standardTrace;
 			result += "\n\t- Standard trace " + standardTrace._version.toString() + ": id " + to_string(standardTrace._interval._id)
@@ -258,7 +276,7 @@ namespace CodeGenerator::Core::System
 	string SystemLogger::voiceToCanToString(const GeneratorSystem & system)
 	{
 		string result;
-		if (system._voiceToCan.has_value())
+		if (system.hasVoiceToCan())
 		{
 			const VoiceToCanSetup & voiceToCan = *system._voiceToCan;
 			result += "\n\t- VoiceToCan V" + to_string(static_cast<uint32_t>(voiceToCan._variant)) + " "
