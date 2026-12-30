@@ -18,31 +18,36 @@ namespace CodeGenerator::Core::Generator
 	{
 	}
 
-	void SystemGenerator::addFile(const string & name, const string & content)
+	void SystemGenerator::addFile(GeneratedFileType type, const string & name, const string & content)
 	{
 		GeneratedFile file;
 		file._content = content;
 		file._name = name;
+		file._type = type;
 		this->_files.push_back(file);
 	}
 
 	void SystemGenerator::generate(const GeneratorSystem & system, const DateTime & time)
 	{
 		this->_files.clear();
-		this->addFile(FirmwareGenerator::fileName(system), FirmwareGenerator::generateContent(system, time._date));
-		this->addFile(SpecificationGenerator::fileName(system, time._date), SpecificationGenerator::generateContent(system, time));
+		this->addFile(GeneratedFileType::Firmware, FirmwareGenerator::fileName(system),
+			FirmwareGenerator::generateContent(system, time._date));
+		this->addFile(GeneratedFileType::Specification, SpecificationGenerator::fileName(system, time._date),
+			SpecificationGenerator::generateContent(system, time));
 		if (system._bmiSensor.has_value() || system._pressureSensor.has_value())
 		{
-			this->addFile(ProjectHeaderGenerator::SensorFileName, ProjectHeaderGenerator::generateSensor(system, time));
+			this->addFile(GeneratedFileType::Firmware, ProjectHeaderGenerator::SensorFileName,
+				ProjectHeaderGenerator::generateSensor(system, time));
 		}
 		if (system._standardTrace.has_value())
 		{
-			this->addFile(ProjectHeaderGenerator::StandardTraceFileName,
+			this->addFile(GeneratedFileType::Firmware, ProjectHeaderGenerator::StandardTraceFileName,
 				ProjectHeaderGenerator::generateStandardTrace(system, time));
 		}
 		if (system._voiceToCan.has_value())
 		{
-			this->addFile(ProjectHeaderGenerator::VoiceToCanFileName, ProjectHeaderGenerator::generateVoiceToCan(system, time));
+			this->addFile(GeneratedFileType::Firmware, ProjectHeaderGenerator::VoiceToCanFileName,
+				ProjectHeaderGenerator::generateVoiceToCan(system, time));
 		}
 	}
 
@@ -72,11 +77,19 @@ namespace CodeGenerator::Core::Generator
 		}
 	}
 
-	void SystemGenerator::writeFiles(const filesystem::path & directory) const
+	void SystemGenerator::writeFiles(const filesystem::path & firmwareDirectory, const filesystem::path & specificationDirectory) const
 	{
 		for (const GeneratedFile & file : this->_files)
 		{
-			this->writeFile(file, directory);
+			switch (file._type)
+			{
+			case GeneratedFileType::Firmware:
+				this->writeFile(file, firmwareDirectory);
+				break;
+			case GeneratedFileType::Specification:
+				this->writeFile(file, specificationDirectory);
+				break;
+			}
 		}
 	}
 
@@ -85,6 +98,7 @@ namespace CodeGenerator::Core::Generator
 	{
 		GeneratedFile file;
 		file._content = log;
+		file._type = GeneratedFileType::Specification;
 		file._name = SystemGenerator::LogFileNamePrefix + system._projectInfo.systemNameWithGeneration() + "-"
 			+ system._projectInfo._systemVersion.toString() + "-" + time._date.toString() + SystemGenerator::LogFileExtension;
 		this->writeFile(file, directory);

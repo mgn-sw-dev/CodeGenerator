@@ -143,6 +143,11 @@ set(CodeGeneratorCore_SOURCES
     System/VoiceToCanSetup.h
     System/XcpBus.cpp
     System/XcpBus.h
+    Workflow/GenerationSettings.h
+    Workflow/GenerationWorkflow.cpp
+    Workflow/GenerationWorkflow.h
+    Workflow/OutputFolders.cpp
+    Workflow/OutputFolders.h
 )
 
 set(CodeGeneratorCore_TEMPLATES

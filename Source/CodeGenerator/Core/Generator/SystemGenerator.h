@@ -10,12 +10,22 @@
 namespace CodeGenerator::Core::Generator
 {
 
+    /** Sets the folder of a @ref GeneratedFile. */
+    enum class GeneratedFileType
+    {
+        /** Source file for the firmware. */
+        Firmware,
+        /** Describes the system, also used for the log file. */
+        Specification
+    };
+
     /** File created by a generator. */
     struct GeneratedFile
     {
         /** Utf-8 without byte order mark, lines end with \n. */
         std::string _content;
         std::string _name;
+        GeneratedFileType _type = GeneratedFileType::Firmware;
     };
 
     /** Generates all files of a system. The specifications of StandardTrace and VoiceToCan are
@@ -32,10 +42,11 @@ namespace CodeGenerator::Core::Generator
         void generate(const System::GeneratorSystem & system, const Common::DateTime & time);
         /** */
         void setLogHandler(Log::LogHandler * logHandler);
-        /** Writes @ref _files to @p directory, which is created if needed. Existing files are
-         *  overwritten. The files start with a byte order mark, like in the old generator.
+        /** Writes @ref _files to the directory of their type, which is created if needed.
+         *  Existing files are overwritten. The files start with a byte order mark, like in the
+         *  old generator.
          *  @throw runtime_error if a file cannot be written. */
-        void writeFiles(const std::filesystem::path & directory) const;
+        void writeFiles(const std::filesystem::path & firmwareDirectory, const std::filesystem::path & specificationDirectory) const;
         /** Writes Log<name>Gen<generation>-<version>-<yyyy-MM-dd>.txt to @p directory, in the same
          *  way as @ref writeFiles. To be called last, so the log is complete.
          *  @param log everything logged so far.
@@ -49,7 +60,7 @@ namespace CodeGenerator::Core::Generator
         Log::LogHandler * _logHandler;
 
         /** */
-        void addFile(const std::string & name, const std::string & content);
+        void addFile(GeneratedFileType type, const std::string & name, const std::string & content);
         /** @throw runtime_error if the file cannot be written. */
         void writeFile(const GeneratedFile & file, const std::filesystem::path & directory) const;
     };
