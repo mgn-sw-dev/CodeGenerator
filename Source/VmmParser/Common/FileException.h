@@ -3,7 +3,7 @@
 #include <stdexcept>
 #include <string>
 
-namespace VmmParser
+namespace VmmParser::Common
 {
 
 	class FormatException : public std::runtime_error

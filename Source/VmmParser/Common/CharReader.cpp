@@ -1,9 +1,9 @@
 
-#include <VmmParser/CharReader.h>
+#include <VmmParser/Common/CharReader.h>
 
 using namespace std;
 
-namespace VmmParser
+namespace VmmParser::Common
 {
 	CharReader::CharReader(istream * input)
 		: _scanBuffer()

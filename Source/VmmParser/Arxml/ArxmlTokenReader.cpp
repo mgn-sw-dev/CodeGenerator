@@ -1,10 +1,11 @@
 
 #include <VmmParser/Arxml/ArxmlTokenReader.h>
-#include <VmmParser/FileException.h>
+#include <VmmParser/Common/FileException.h>
 #include <cerrno>
 #include <cstdlib>
 #include <limits>
 
+using namespace VmmParser::Common;
 using namespace std;
 
 namespace VmmParser::Arxml

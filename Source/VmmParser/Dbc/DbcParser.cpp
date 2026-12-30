@@ -1,9 +1,10 @@
 
-#include <VmmParser/Dbc/DbcParser.h>
+#include <VmmParser/Common/TokenReaderUtils.h>
 #include <VmmParser/Dbc/DbcException.h>
 #include <VmmParser/Dbc/DbcKeyword.h>
-#include <VmmParser/TokenReaderUtils.h>
+#include <VmmParser/Dbc/DbcParser.h>
 
+using namespace VmmParser::Common;
 using namespace std;
 
 namespace VmmParser::Dbc

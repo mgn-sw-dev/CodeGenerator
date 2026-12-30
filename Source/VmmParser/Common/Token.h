@@ -1,9 +1,9 @@
 #pragma once
 
-#include <VmmParser/ScanPosition.h>
+#include <VmmParser/Common/ScanPosition.h>
 #include <string>
 
-namespace VmmParser
+namespace VmmParser::Common
 {
 	/** Single buffered token with position in the input stream. */
 	template<typename TokenKind>

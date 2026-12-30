@@ -1,7 +1,7 @@
 #pragma once
 #include <type_traits>
 
-namespace VmmParser
+namespace VmmParser::Common
 {
 	/** Schlankes Bitmask-Werkzeug für "enum class"-Flags.
 	 *  Erwartet Enum-Werte als Bitmaske (1 << 0, 1 << 1, ...). */
@@ -22,4 +22,4 @@ namespace VmmParser
 		UnderlyingType _value;
 	};
 }
-#include <VmmParser/Flags.inl.h>
+#include <VmmParser/Common/Flags.inl.h>

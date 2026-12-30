@@ -70,6 +70,18 @@ set(VmmParser_SOURCES
     Arxml/ArxmlResolver.h
     Arxml/ArxmlTokenReader.cpp
     Arxml/ArxmlTokenReader.h
+    Common/CharReader.cpp
+    Common/CharReader.h
+    Common/FileException.cpp
+    Common/FileException.h
+    Common/Flags.h
+    Common/Flags.inl.h
+    Common/ScanPosition.h
+    Common/Token.h
+    Common/TokenReaderUtils.cpp
+    Common/TokenReaderUtils.h
+    Common/VersionInfo.cpp
+    Common/VersionInfo.h
     Convert/ArxmlToDbc.cpp
     Convert/ArxmlToDbc.h
     Convert/DbcComparison.cpp
@@ -105,21 +117,9 @@ set(VmmParser_SOURCES
     Ldf/LdfTokenReader.h
     Ldf/LinSignal.h
     Ldf/LinSignalEncodingType.h
-    CharReader.cpp
-    CharReader.h
-    FileException.cpp
-    FileException.h
-    Flags.h
-    Flags.inl.h
-    ScanPosition.h
-    Token.h
-    TokenReaderUtils.cpp
-    TokenReaderUtils.h
-    VersionInfo.cpp
-    VersionInfo.h
 )
 
-set_source_files_properties(VersionInfo.cpp PROPERTIES
+set_source_files_properties(Common/VersionInfo.cpp PROPERTIES
     COMPILE_DEFINITIONS "VMM_PARSER_VERSION=\"${VmmParser_VERSION}\""
 )
 

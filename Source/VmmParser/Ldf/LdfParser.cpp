@@ -1,9 +1,10 @@
+#include <VmmParser/Common/FileException.h>
+#include <VmmParser/Common/TokenReaderUtils.h>
 #include <VmmParser/Ldf/LdfKeyword.h>
 #include <VmmParser/Ldf/LdfParser.h>
-#include <VmmParser/FileException.h>
-#include <VmmParser/TokenReaderUtils.h>
 #include <sstream>
 
+using namespace VmmParser::Common;
 using namespace std;
 
 namespace VmmParser::Ldf

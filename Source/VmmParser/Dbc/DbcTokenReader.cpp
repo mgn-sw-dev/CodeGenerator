@@ -1,10 +1,11 @@
 
+#include <VmmParser/Common/FileException.h>
+#include <VmmParser/Common/TokenReaderUtils.h>
 #include <VmmParser/Dbc/DbcFormat.h>
 #include <VmmParser/Dbc/DbcTokenReader.h>
-#include <VmmParser/FileException.h>
-#include <VmmParser/TokenReaderUtils.h>
 #include <exception>
 
+using namespace VmmParser::Common;
 using namespace std;
 
 namespace VmmParser::Dbc

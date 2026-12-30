@@ -1,7 +1,7 @@
 
-#include <VmmParser/FileException.h>
+#include <VmmParser/Common/FileException.h>
 
-namespace VmmParser
+namespace VmmParser::Common
 {
 	FormatException::FormatException(const std::string & message)
 		: std::runtime_error(message)

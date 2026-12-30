@@ -1,8 +1,8 @@
-#include <VmmParser/VersionInfo.h>
+#include <VmmParser/Common/VersionInfo.h>
 
 using namespace std;
 
-namespace VmmParser
+namespace VmmParser::Common
 {
 
 	string VersionInfo::version()

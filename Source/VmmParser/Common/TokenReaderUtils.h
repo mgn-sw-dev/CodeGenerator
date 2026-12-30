@@ -4,7 +4,7 @@
 #include <string>
 #include <utility>
 
-namespace VmmParser
+namespace VmmParser::Common
 {
     class TokenReaderUtils 
     {
