@@ -2,6 +2,7 @@
 #include <CodeGenerator/Core/Config/ConfigDatabase.h>
 #include <CodeGenerator/Core/Log/LogHandler.h>
 #include <Extern/Nlohmann/json.hpp>
+#include <filesystem>
 #include <map>
 #include <memory>
 #include <string>
@@ -17,7 +18,7 @@ namespace CodeGenerator::Core::Config
          *  @param configPath: Path to the configuration json file.
          *  @throw runtime_error: from @ref loadConfigFile.
          *  @throw runtime_error: if validation failed. */
-        void loadFromFile(const std::string & configPath);
+        void loadFromFile(const std::filesystem::path & configPath);
         /** @throw runtime_error: If config file is not loaded.*/
         void parse(ConfigDatabase & configDatabase);
         /** */
@@ -92,8 +93,8 @@ namespace CodeGenerator::Core::Config
         void reset();
         /** Name of a can bus referenced in the config with the suffix of the bus names. */
         static std::string toCanBusName(const std::string & busReference);
-        /** */
-        void validateAgainstSchema() const;
+        /** @param configFolder a relative path to the schema starts here. */
+        void validateAgainstSchema(const std::filesystem::path & configFolder) const;
         /** A dbc, a2l or ldf may only be assigned to one bus, otherwise the bus of a
          *  signal from the signal list is ambiguous.
          *  @throw runtime_error listing every file used by more than one bus. */

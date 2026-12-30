@@ -244,16 +244,15 @@ namespace CodeGenerator::Core::Database
 		}
 	}
 
-	void SystemDatabase::loadFromConfigFile(const string & filePath)
+	void SystemDatabase::loadFromConfigFile(const filesystem::path & configPath)
 	{
 		this->clear();
-		filesystem::path const path(filePath);
-		this->_systemPath = path.parent_path();
+		this->_systemPath = configPath.parent_path();
 		if (this->_logHandler != nullptr)
 		{
 			this->_systemConfig.setLogHandler(this->_logHandler);
 		}
-		this->_systemConfig.loadFromFile(filePath);
+		this->_systemConfig.loadFromFile(configPath);
 		this->_configDatabase.clear();
 		this->_systemConfig.parse(this->_configDatabase);
 	}

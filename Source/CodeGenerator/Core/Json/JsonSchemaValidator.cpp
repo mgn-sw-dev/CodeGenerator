@@ -36,7 +36,7 @@ namespace CodeGenerator::Core::Json
 		return !this->_jsonSchema.is_null();
 	}
 
-	void JsonSchemaValidator::loadSchemaFromJson()
+	void JsonSchemaValidator::loadSchemaFromJson(const filesystem::path & baseFolder)
 	{
 		if (!this->_jsonDocument.contains("$schema"))
 		{
@@ -49,16 +49,17 @@ namespace CodeGenerator::Core::Json
 		}
 		else
 		{
-			this->loadSchemaLocalPath(schemaPath);
+			// An absolute path replaces the base folder.
+			this->loadSchemaLocalPath(baseFolder / schemaPath);
 		}
 	}
 
-	void JsonSchemaValidator::loadSchemaLocalPath(const string & schemaPath)
+	void JsonSchemaValidator::loadSchemaLocalPath(const filesystem::path & schemaPath)
 	{
 		ifstream inputFile(schemaPath);
 		if (!inputFile.is_open())
 		{
-			throw runtime_error("Failed to open schema file from path: " + schemaPath);
+			throw runtime_error("Failed to open schema file from path: " + schemaPath.string());
 		}
 		try
 		{
@@ -66,11 +67,11 @@ namespace CodeGenerator::Core::Json
 		}
 		catch (const json::parse_error & error)
 		{
-			throw runtime_error("Failed to parse schema file '" + schemaPath + "': " + error.what());
+			throw runtime_error("Failed to parse schema file '" + schemaPath.string() + "': " + error.what());
 		}
 		if (this->_jsonSchema.is_null())
 		{
-			throw runtime_error("Schema file '" + schemaPath + "' is empty or invalid");
+			throw runtime_error("Schema file '" + schemaPath.string() + "' is empty or invalid");
 		}
 	}
 
