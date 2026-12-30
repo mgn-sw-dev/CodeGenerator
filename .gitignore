@@ -47,6 +47,7 @@ cmake-build-*/
 *Test/BharatBenzAstra2
 *Test/Cascadia6
 *Test/ElektroTrucker
+*Test/Entry
 *Test/IceBiodiesel
 *Test/Minimal
 *Test/Vmms

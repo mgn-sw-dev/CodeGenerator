@@ -146,6 +146,8 @@ set(CodeGeneratorCore_SOURCES
     Workflow/GenerationSettings.h
     Workflow/GenerationWorkflow.cpp
     Workflow/GenerationWorkflow.h
+    Workflow/OutputFolders.cpp
+    Workflow/OutputFolders.h
 )
 
 set(CodeGeneratorCore_TEMPLATES

@@ -6,6 +6,7 @@
 #include <CodeGenerator/Core/System/SystemBuilder.h>
 #include <CodeGenerator/Core/System/SystemLogger.h>
 #include <CodeGenerator/Core/Workflow/GenerationWorkflow.h>
+#include <CodeGenerator/Core/Workflow/OutputFolders.h>
 #include <VmmParser/Common/VersionInfo.h>
 
 using namespace CodeGenerator::Core::Common;
@@ -35,6 +36,8 @@ namespace CodeGenerator::Core::Workflow
 		systemDatabase.setIgnoreSignalErrors(settings._ignoreSignalErrors);
 		systemDatabase.setLogHandler(&logRecorder);
 		systemDatabase.loadFromConfigFile(settings._configPath.string());
+		// Before the long part, so a missing folder is reported at once.
+		const OutputFolders outputFolders(settings);
 		systemDatabase.loadSelectionTables();
 		systemDatabase.loadVmms();
 		systemDatabase.checkSignalsInVmms();
@@ -55,8 +58,15 @@ namespace CodeGenerator::Core::Workflow
 		systemLogger.logStandardTraceSummary(systemBuilder._system);
 		systemLogger.logTriggerSummary(systemBuilder._system);
 		systemLogger.logVoiceToCanSummary(systemBuilder._system);
-		systemGenerator.writeFiles(settings._outputPath);
-		systemGenerator.writeLogFile(systemBuilder._system, generationTime, logRecorder._text, settings._outputPath);
+		if (settings._writeFiles)
+		{
+			systemGenerator.writeFiles(outputFolders._firmware, outputFolders._specification);
+			systemGenerator.writeLogFile(systemBuilder._system, generationTime, logRecorder._text, outputFolders._specification);
+		}
+		else
+		{
+			logRecorder.logInfo("Check completed, no files are written");
+		}
 	}
 
 	void GenerationWorkflow::setLogHandler(LogHandler * logHandler)
