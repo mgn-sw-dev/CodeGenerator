@@ -44,10 +44,10 @@ namespace CodeGenerator::Core::Config
 		}
 	}
 
-	void SystemConfig::loadFromFile(const string & configPath)
+	void SystemConfig::loadFromFile(const filesystem::path & configPath)
 	{
 		this->reset();
-		this->logInfo("Loading configuration file: " + configPath);
+		this->logInfo("Loading configuration file: " + configPath.string());
 		try
 		{
 			JsonFile::loadJsonFile(configPath, this->_jsonRootObject);
@@ -60,7 +60,7 @@ namespace CodeGenerator::Core::Config
 		this->logInfo("Validate config file against schema");
 		try
 		{
-			this->validateAgainstSchema();
+			this->validateAgainstSchema(configPath.parent_path());
 		}
 		catch (const exception & error)
 		{
@@ -465,12 +465,12 @@ namespace CodeGenerator::Core::Config
 		return canBusObject._name;
 	}
 
-	void SystemConfig::validateAgainstSchema() const
+	void SystemConfig::validateAgainstSchema(const filesystem::path & configFolder) const
 	{
 		if (!this->_jsonRootObject.is_null())
 		{
 			Json::JsonSchemaValidator validator(this->_jsonRootObject);
-			validator.loadSchemaFromJson();
+			validator.loadSchemaFromJson(configFolder);
 			validator.validate();
 		}
 	}

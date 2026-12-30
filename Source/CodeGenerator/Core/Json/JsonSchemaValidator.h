@@ -1,6 +1,7 @@
 #pragma once
 #include <Extern/Nlohmann/json.hpp>
 #include <Extern/Valijson/Schema.hpp>
+#include <filesystem>
 #include <string>
 
 namespace CodeGenerator::Core::Json
@@ -14,12 +15,13 @@ namespace CodeGenerator::Core::Json
         bool hasSchema() const;
         /** Search for the '$schema' property in a JSON document.
          * Load path as url or local file
+         * @param baseFolder a relative path starts here, usually the folder of the document.
          * @throw InvalideOperationExeption if '$schema' property not found. */
-        void loadSchemaFromJson();
+        void loadSchemaFromJson(const std::filesystem::path & baseFolder);
         /** Load schema from a local path.
          * @throw InvalideOperationExeption if the path failed to open.
          * @throw InvalidOperationExeption if the schema failed to parse. */
-        void loadSchemaLocalPath(const std::string & schemaPath);
+        void loadSchemaLocalPath(const std::filesystem::path & schemaPath);
         /** Load schema from a url path.
          * @throw InvalideOperationExeption if the schema failed to download.
          * @throw InvalideOperationExeption if the schema is empty.

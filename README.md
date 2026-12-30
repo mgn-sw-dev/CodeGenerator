@@ -26,7 +26,7 @@ Generator is divided into three levels:
 
 # Folders
 - `CMakeLists.txt`: Starting point of the build, adds all modules
-- `CodeGeneratorIcon`: Icon and version information of the program
+- `CodeGeneratorIcon`: Icon, manifest and version information of the program
 - `Source/main.cpp`: Program
 - `Source/VmmParser`: Parsers for dbc, ldf, a2l and arxml, depends only on `Extern`
 - `Source/CodeGenerator/Core`: Configuration, system and generator, depends on `VmmParser`
@@ -50,6 +50,40 @@ cmake --install cmake-build-release
 
 The last command copies the program to `_PACKAGE/CodeGenerator`.
 
+# Usage
+```
+CodeGenerator <config.json> [options]
+```
+
+The dbc, ldf and a2l files and the signal lists have to be in the folder of the config. A relative
+path in `$schema` also starts there.
+
+| Option | Effect |
+|---|---|
+| none | All files into the folder `Generated` next to the config |
+| `--output-default` | Source files into `../Firmware*/OptiScan/Generated`, specification and log next to the config |
+| `-o`, `--output <firmware> <spec>` | Source files into the first folder, specification and log into the second one |
+| `--check` | Check everything, but write no files |
+| `--accept-dbc-deviations` | Keep can signals that another dbc of the bus defines differently, only log a warning |
+| `--ignore-signal-errors` | Drop signals with errors, only log a warning |
+| `--skip-meta-data-check` | Do not check ranges and lookup values (SNA, ERR, ...) |
+| `-h`, `--help` | Show the help |
+| `-v`, `--version` | Show the versions |
+
+- Without a config the help is shown.
+- Without option every signal error stops the generator.
+- `--output-default` needs exactly one folder `Firmware*/OptiScan/Generated` next to the folder of the
+  config, otherwise use `--output`.
+- Exit code: 0 = success, 1 = error while generating, 2 = invalid call
+- Umlauts in paths need Windows 10 1903 or newer.
+
+Example for a project with the folders `Config` and `Firmware...`:
+```
+CodeGenerator Config/ConfigProject.json --output-default --accept-dbc-deviations
+```
+
+In CLion enter the config and the options as program arguments of the run configuration.
+
 # Version
 The code generator and the parser library `VmmParser` have their own version, each is set only once:
 - Code generator: `project(CodeGenerator VERSION ...)` in `CMakeLists.txt`
@@ -69,5 +103,5 @@ For a release:
 3. Set the git tag, e.g. `v2.0.0`
 
 # Interface
-- GUI
-- Commandline interface
+- Command line, see Usage
+- GUI, not available yet

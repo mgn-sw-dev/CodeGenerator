@@ -11,6 +11,8 @@ set(CodeGeneratorView_SOURCES
     Console/CommandLineParser.h
     Console/ConsoleApplication.cpp
     Console/ConsoleApplication.h
+    Console/ConsoleEncoding.cpp
+    Console/ConsoleEncoding.h
     Console/ConsoleLogHandler.cpp
     Console/ConsoleLogHandler.h
 )

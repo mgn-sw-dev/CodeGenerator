@@ -2,6 +2,7 @@
 #include <CodeGenerator/Core/Workflow/GenerationWorkflow.h>
 #include <CodeGenerator/View/Console/CommandLineParser.h>
 #include <CodeGenerator/View/Console/ConsoleApplication.h>
+#include <CodeGenerator/View/Console/ConsoleEncoding.h>
 #include <exception>
 #include <iostream>
 #include <stdexcept>
@@ -31,6 +32,7 @@ namespace CodeGenerator::View::Console
 
 	int ConsoleApplication::run(const vector<string> & arguments)
 	{
+		const ConsoleEncoding consoleEncoding;
 		int result = ConsoleApplication::ExitCodeSuccess;
 		try
 		{

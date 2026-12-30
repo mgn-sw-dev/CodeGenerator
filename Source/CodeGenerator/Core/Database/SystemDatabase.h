@@ -45,7 +45,7 @@ namespace CodeGenerator::Core::Database
         /** The config loaded by @ref loadFromConfigFile. */
         const Config::ConfigDatabase & configDatabase() const;
         /** */
-        void loadFromConfigFile(const std::string & configPath);
+        void loadFromConfigFile(const std::filesystem::path & configPath);
         /** Load Json selection tables for can, lin and xcp if
          *  signallist is set in config.
          *  Signals referencing a file that no bus in the config uses are not

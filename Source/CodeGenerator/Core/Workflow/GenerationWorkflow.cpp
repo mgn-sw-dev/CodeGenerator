@@ -35,7 +35,7 @@ namespace CodeGenerator::Core::Workflow
 		systemDatabase.setCheckSignalMetaData(settings._checkSignalMetaData);
 		systemDatabase.setIgnoreSignalErrors(settings._ignoreSignalErrors);
 		systemDatabase.setLogHandler(&logRecorder);
-		systemDatabase.loadFromConfigFile(settings._configPath.string());
+		systemDatabase.loadFromConfigFile(settings._configPath);
 		// Before the long part, so a missing folder is reported at once.
 		const OutputFolders outputFolders(settings);
 		systemDatabase.loadSelectionTables();
