@@ -14,8 +14,6 @@ namespace CodeGenerator::Core::System
 		, _dm1Interval()
 		, _gpsInterval()
 		, _gpsSources()
-		, _hasCanBusLoadInterval(false)
-		, _hasDm1Interval(false)
 		, _hasGpsSources(false)
 		, _linBusses()
 		, _linIntervals()
@@ -58,6 +56,51 @@ namespace CodeGenerator::Core::System
 		*this = GeneratorSystem();
 	}
 
+	bool GeneratorSystem::hasBmiSensor() const
+	{
+		return this->_bmiSensor.has_value();
+	}
+
+	bool GeneratorSystem::hasCan() const
+	{
+		return !this->_canBusses.empty() && !this->_canIntervals.empty();
+	}
+
+	bool GeneratorSystem::hasCanBusLoad() const
+	{
+		return this->_canBusLoadInterval.has_value();
+	}
+
+	bool GeneratorSystem::hasDm1() const
+	{
+		return this->_dm1Interval.has_value();
+	}
+
+	bool GeneratorSystem::hasLin() const
+	{
+		return !this->_linBusses.empty() && !this->_linIntervals.empty();
+	}
+
+	bool GeneratorSystem::hasPressureSensor() const
+	{
+		return this->_pressureSensor.has_value();
+	}
+
+	bool GeneratorSystem::hasStandardTrace() const
+	{
+		return this->_standardTrace.has_value();
+	}
+
+	bool GeneratorSystem::hasVoiceToCan() const
+	{
+		return this->_voiceToCan.has_value();
+	}
+
+	bool GeneratorSystem::hasXcp() const
+	{
+		return !this->_xcpBusses.empty() && !this->_xcpIntervals.empty();
+	}
+
 	const LinBus & GeneratorSystem::linBus(const LinSignalRef & signalRef) const
 	{
 		return this->_linBusses.at(signalRef._busIndex);
@@ -76,13 +119,13 @@ namespace CodeGenerator::Core::System
 	vector<const TraceFileInterval *> GeneratorSystem::traceFileIntervals() const
 	{
 		vector<const TraceFileInterval *> result = { &this->_debugInterval, &this->_gpsInterval };
-		if (this->_hasCanBusLoadInterval)
+		if (this->hasCanBusLoad())
 		{
-			result.push_back(&this->_canBusLoadInterval);
+			result.push_back(&*this->_canBusLoadInterval);
 		}
-		if (this->_hasDm1Interval)
+		if (this->hasDm1())
 		{
-			result.push_back(&this->_dm1Interval);
+			result.push_back(&*this->_dm1Interval);
 		}
 		if (this->_bmiSensor.has_value())
 		{

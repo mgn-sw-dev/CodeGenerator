@@ -82,10 +82,16 @@ namespace CodeGenerator::Core::System
 		this->_system._gpsInterval._frequency_Hz = configDatabase._gpsObject._frequency_Hz;
 		if (configDatabase._canObject.has_value())
 		{
-			this->_system._hasCanBusLoadInterval = configDatabase._canObject->_canBusLoadIncluded;
-			this->_system._canBusLoadInterval._frequency_Hz = SystemConstants::CanBusLoadIntervalFrequency_Hz;
-			this->_system._hasDm1Interval = configDatabase._canObject->_dm1Included;
-			this->_system._dm1Interval._frequency_Hz = SystemConstants::Dm1IntervalFrequency_Hz;
+			if (configDatabase._canObject->_canBusLoadIncluded)
+			{
+				this->_system._canBusLoadInterval.emplace();
+				this->_system._canBusLoadInterval->_frequency_Hz = SystemConstants::CanBusLoadIntervalFrequency_Hz;
+			}
+			if (configDatabase._canObject->_dm1Included)
+			{
+				this->_system._dm1Interval.emplace();
+				this->_system._dm1Interval->_frequency_Hz = SystemConstants::Dm1IntervalFrequency_Hz;
+			}
 		}
 		this->buildGpsSources(configDatabase);
 	}

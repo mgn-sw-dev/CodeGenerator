@@ -76,15 +76,15 @@ namespace CodeGenerator::Core::Generator
 		{
 			data[SystemGeneratorConstants::CanIntervals] = SpecificationGeneratorCan::createIntervalData(system);
 		}
-		if (system._hasCanBusLoadInterval)
+		if (system.hasCanBusLoad())
 		{
 			data[SystemGeneratorConstants::Intervals].push_back(SpecificationGenerator::createBytestreamData(
-				system._canBusLoadInterval, "CanBusLoad", SpecificationGenerator::createCanBusLoadSignals(system)));
+				*system._canBusLoadInterval, "CanBusLoad", SpecificationGenerator::createCanBusLoadSignals(system)));
 		}
-		if (system._hasDm1Interval)
+		if (system.hasDm1())
 		{
 			data[SystemGeneratorConstants::Intervals].push_back(SpecificationGenerator::createBytestreamData(
-				system._dm1Interval, "FaultCodeDm1", SpecificationGenerator::createDm1Signals()));
+				*system._dm1Interval, "FaultCodeDm1", SpecificationGenerator::createDm1Signals()));
 		}
 		if (!system._linIntervals.empty())
 		{

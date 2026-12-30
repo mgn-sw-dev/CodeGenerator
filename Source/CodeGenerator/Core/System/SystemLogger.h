@@ -45,6 +45,8 @@ namespace CodeGenerator::Core::System
         static std::string dataRateToString(double min_bytePerSecond, double max_bytePerSecond);
         /** Name and id of every gps source. */
         static std::string gpsSourcesToString(const GeneratorSystem & system);
+        /** Can, Lin and Xcp bus interfaces. */
+        static std::string interfacesToString(const GeneratorSystem & system);
         /** Lin busses and intervals. */
         static std::string linToString(const GeneratorSystem & system);
         /** */
