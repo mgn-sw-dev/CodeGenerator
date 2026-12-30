@@ -8,6 +8,7 @@
 
 using namespace OptiScan::Core::Config;
 using namespace OptiScan::Core::Json;
+using namespace OptiScan::Core::Log;
 using namespace OptiScan::Parser::Ldf;
 using namespace std;
 

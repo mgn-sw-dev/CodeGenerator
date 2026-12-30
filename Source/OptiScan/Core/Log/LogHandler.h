@@ -2,7 +2,7 @@
 
 #include <string>
 
-namespace OptiScan::Core
+namespace OptiScan::Core::Log
 {
 	class LogHandler
 	{

@@ -1,5 +1,6 @@
 #include <OptiScan/Core/System/SystemBuilderBase.h>
 
+using namespace OptiScan::Core::Log;
 using namespace std;
 
 namespace OptiScan::Core::System

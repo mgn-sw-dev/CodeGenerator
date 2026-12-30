@@ -1,6 +1,6 @@
 #pragma once
 
-#include <OptiScan/Core/LogHandler.h>
+#include <OptiScan/Core/Log/LogHandler.h>
 #include <OptiScan/Core/System/GeneratorSystem.h>
 #include <cstdint>
 #include <string>
@@ -29,7 +29,7 @@ namespace OptiScan::Core::System
          *  part of the trace file summary. Logs nothing if the system has no VoiceToCan. */
         void logVoiceToCanSummary(const GeneratorSystem & system) const;
         /** */
-        void setLogHandler(LogHandler * logHandler);
+        void setLogHandler(Log::LogHandler * logHandler);
     private:
         static constexpr double BitsPerMegabit = 1000000.0;
         static constexpr double BytesPerKibibyte = 1024.0;
@@ -37,7 +37,7 @@ namespace OptiScan::Core::System
         /** Decimal places of the data rate, most systems need less than 1 MBit/s. */
         static constexpr int DataRatePrecision = 3;
 
-        LogHandler * _logHandler;
+        Log::LogHandler * _logHandler;
 
         /** Can busses and intervals. */
         static std::string canToString(const GeneratorSystem & system);

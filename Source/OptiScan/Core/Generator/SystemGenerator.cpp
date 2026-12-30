@@ -6,6 +6,7 @@
 #include <stdexcept>
 
 using namespace OptiScan::Core::Common;
+using namespace OptiScan::Core::Log;
 using namespace OptiScan::Core::System;
 using namespace std;
 

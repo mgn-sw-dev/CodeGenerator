@@ -1,7 +1,8 @@
-#include <OptiScan/Core/LogHandler.h>
+#include <OptiScan/Core/Log/LogHandler.h>
 #include <OptiScan/Core/System/SystemConstants.h>
 #include <OptiScan/Core/System/TraceInterval.h>
 
+using namespace OptiScan::Core::Log;
 using namespace std;
 
 namespace OptiScan::Core::System

@@ -6,6 +6,7 @@
 #include <vector>
 
 using namespace OptiScan::Core::Config;
+using namespace OptiScan::Core::Log;
 using namespace std;
 
 namespace OptiScan::Core::System

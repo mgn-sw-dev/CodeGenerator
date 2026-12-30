@@ -1,6 +1,7 @@
 #include <OptiScan/Core/System/SystemConstants.h>
 #include <OptiScan/Core/System/SystemLogger.h>
 
+using namespace OptiScan::Core::Log;
 using namespace std;
 
 namespace OptiScan::Core::System

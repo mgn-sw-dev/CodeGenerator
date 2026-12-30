@@ -1,7 +1,8 @@
-#include <OptiScan/Core/LogHandler.h>
+#include <OptiScan/Core/Log/LogHandler.h>
 #include <OptiScan/Core/System/DebugInterval.h>
 #include <OptiScan/Core/System/GeneratorSystem.h>
 
+using namespace OptiScan::Core::Log;
 using namespace std;
 
 namespace OptiScan::Core::System

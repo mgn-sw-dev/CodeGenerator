@@ -1,10 +1,10 @@
 #pragma once
 
-#include <OptiScan/Core/LogHandler.h>
+#include <OptiScan/Core/Log/LogHandler.h>
 
 namespace OptiScan::View::Console
 {
-    class ConsoleLogHandler : public Core::LogHandler
+    class ConsoleLogHandler : public Core::Log::LogHandler
     {
     public:
         void log(const std::string & message) override;

@@ -1,7 +1,7 @@
 #include <OptiScan/Core/Common/DateTime.h>
 #include <OptiScan/Core/Database/SystemDatabase.h>
 #include <OptiScan/Core/Generator/SystemGenerator.h>
-#include <OptiScan/Core/LogRecorder.h>
+#include <OptiScan/Core/Log/LogRecorder.h>
 #include <OptiScan/Core/System/SystemBuilder.h>
 #include <OptiScan/Core/System/SystemLogger.h>
 #include <OptiScan/View/Console/ConsoleLogHandler.h>
@@ -10,6 +10,7 @@
 #include <string>
 
 using namespace OptiScan::Core;
+using namespace OptiScan::Core::Log;
 using namespace OptiScan::Core::Common;
 using namespace OptiScan::Core::Database;
 using namespace OptiScan::Core::Generator;

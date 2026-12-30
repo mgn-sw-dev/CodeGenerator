@@ -1,7 +1,7 @@
 #pragma once
 
 #include <OptiScan/Core/Common/DateTime.h>
-#include <OptiScan/Core/LogHandler.h>
+#include <OptiScan/Core/Log/LogHandler.h>
 #include <OptiScan/Core/System/GeneratorSystem.h>
 #include <filesystem>
 #include <string>
@@ -31,7 +31,7 @@ namespace OptiScan::Core::Generator
          *  @throw runtime_error if a file cannot be generated. */
         void generate(const System::GeneratorSystem & system, const Common::DateTime & time);
         /** */
-        void setLogHandler(LogHandler * logHandler);
+        void setLogHandler(Log::LogHandler * logHandler);
         /** Writes @ref _files to @p directory, which is created if needed. Existing files are
          *  overwritten. The files start with a byte order mark, like in the old generator.
          *  @throw runtime_error if a file cannot be written. */
@@ -46,7 +46,7 @@ namespace OptiScan::Core::Generator
         static inline const std::string LogFileExtension = ".txt";
         static inline const std::string LogFileNamePrefix = "Log";
 
-        LogHandler * _logHandler;
+        Log::LogHandler * _logHandler;
 
         /** */
         void addFile(const std::string & name, const std::string & content);

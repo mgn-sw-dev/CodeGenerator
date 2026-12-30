@@ -1,8 +1,8 @@
-#include <OptiScan/Core/LogRecorder.h>
+#include <OptiScan/Core/Log/LogRecorder.h>
 
 using namespace std;
 
-namespace OptiScan::Core
+namespace OptiScan::Core::Log
 {
 	LogRecorder::LogRecorder(LogHandler * logHandler)
 		: _text()

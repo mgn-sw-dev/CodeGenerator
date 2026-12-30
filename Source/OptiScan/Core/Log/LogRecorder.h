@@ -1,9 +1,9 @@
 #pragma once
 
-#include <OptiScan/Core/LogHandler.h>
+#include <OptiScan/Core/Log/LogHandler.h>
 #include <string>
 
-namespace OptiScan::Core
+namespace OptiScan::Core::Log
 {
 
     /** Records all messages for the log file and forwards them to another log handler. */

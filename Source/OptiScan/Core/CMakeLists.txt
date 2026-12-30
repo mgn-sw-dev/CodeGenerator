@@ -88,10 +88,10 @@ set(OptiScanCore_SOURCES
     Json/JsonSchemaValidator.cpp
     Json/JsonWriter.cpp
     Json/JsonWriter.h
-    LogHandler.cpp
-    LogHandler.h
-    LogRecorder.cpp
-    LogRecorder.h
+    Log/LogHandler.cpp
+    Log/LogHandler.h
+    Log/LogRecorder.cpp
+    Log/LogRecorder.h
     System/CanBus.cpp
     System/CanBus.h
     System/CanBusLoadInterval.cpp

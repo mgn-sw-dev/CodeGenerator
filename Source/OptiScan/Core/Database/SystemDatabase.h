@@ -68,13 +68,13 @@ namespace OptiScan::Core::Database
          *  dropped instead of stopping the generator. Kept by @ref clear. Default: false. */
         void setIgnoreSignalErrors(bool ignoreSignalErrors);
         /** */
-        void setLogHandler(LogHandler * logHandler);
+        void setLogHandler(Log::LogHandler * logHandler);
     private:
         bool _acceptDbcDeviations;
         bool _checkSignalMetaData;
         Config::ConfigDatabase _configDatabase;
         bool _ignoreSignalErrors;
-        LogHandler * _logHandler;
+        Log::LogHandler * _logHandler;
         Config::SystemConfig _systemConfig;
         std::filesystem::path _systemPath;
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <OptiScan/Core/LogHandler.h>
+#include <OptiScan/Core/Log/LogHandler.h>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -14,9 +14,9 @@ namespace OptiScan::Core::System
     public:
         virtual ~SystemBuilderBase() = default;
         /** */
-        void setLogHandler(LogHandler * logHandler);
+        void setLogHandler(Log::LogHandler * logHandler);
     protected:
-        LogHandler * _logHandler;
+        Log::LogHandler * _logHandler;
 
         SystemBuilderBase();
         /** Adds @p signalRef to the interval of @p frequency_Hz, see @ref findOrCreateInterval.

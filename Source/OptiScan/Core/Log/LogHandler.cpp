@@ -1,11 +1,11 @@
+#include <OptiScan/Core/Log/LogHandler.h>
 #include <chrono>
-#include <OptiScan/Core/LogHandler.h>
 #include <iomanip>
 #include <sstream>
 
 using namespace std;
 
-namespace OptiScan::Core
+namespace OptiScan::Core::Log
 {
 
 	string LogHandler::boolToString(bool value)

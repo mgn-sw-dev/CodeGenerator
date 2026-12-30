@@ -7,6 +7,7 @@
 
 using namespace OptiScan::Core::Config;
 using namespace OptiScan::Core::Database;
+using namespace OptiScan::Core::Log;
 using namespace OptiScan::Parser::Dbc;
 using namespace std;
 

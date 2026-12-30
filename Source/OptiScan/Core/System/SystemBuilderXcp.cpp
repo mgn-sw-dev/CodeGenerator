@@ -11,6 +11,7 @@
 
 using namespace OptiScan::Core::Config;
 using namespace OptiScan::Core::Database;
+using namespace OptiScan::Core::Log;
 using namespace OptiScan::Parser::A2l::IfData::Xcp;
 using namespace OptiScan::Parser::A2l::Mcd;
 using namespace std;

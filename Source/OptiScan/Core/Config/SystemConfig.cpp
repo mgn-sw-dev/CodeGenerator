@@ -11,6 +11,7 @@
 
 using namespace OptiScan::Core::Common;
 using namespace OptiScan::Core::Json;
+using namespace OptiScan::Core::Log;
 using namespace nlohmann;
 using namespace std;
 

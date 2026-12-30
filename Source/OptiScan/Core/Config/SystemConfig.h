@@ -1,7 +1,7 @@
 #pragma once
 #include <OptiScan/Core/Config/ConfigDatabase.h>
+#include <OptiScan/Core/Log/LogHandler.h>
 #include <Extern/Nlohmann/json.hpp>
-#include <OptiScan/Core/LogHandler.h>
 #include <map>
 #include <memory>
 #include <string>
@@ -21,10 +21,10 @@ namespace OptiScan::Core::Config
         /** @throw runtime_error: If config file is not loaded.*/
         void parse(ConfigDatabase & configDatabase);
         /** */
-        void setLogHandler(LogHandler * logHandler);
+        void setLogHandler(Log::LogHandler * logHandler);
     private:
         nlohmann::json _jsonRootObject;
-        LogHandler * _logHandler;
+        Log::LogHandler * _logHandler;
 
         /** Appends one line to @p errors for every vmm of @p usage that is used by more than one bus. */
         static void collectMultipleVmmUsage(const std::string & fileType,
