@@ -11,6 +11,7 @@ converted to the new config schema.
 
 Configuration
 - New config format, checked against a json schema
+- A relative path to the schema starts in the folder of the config
 - Dm1 and CAN bus load intervals are switched on in the config (IncludeDm1, IncludeCanBusLoad)
 - Bmi and pressure sensor have their own object (Sensors)
 - Xcp signal lists in the old format (xcpVariable.a2lFile) are no longer supported
@@ -32,10 +33,15 @@ Generated files
 Log
 - Versions of code generator and parser
 - Results of the checks
+- Can, Lin and Xcp are only listed if the system uses them
 - Trace file size with minimum and maximum, also for the Dm1, CAN bus load and sensor intervals
 - Data rate in MBit/s
 - Expected size of standard trace, trigger and voice recording
 
 ### View
 
-- Console output with info, warning and error
+- Command line instead of the window, see Usage in the README
+- Output folders: next to the config, default folders of a firmware project or own folders
+- Check without writing files (--check)
+- Exit code for scripts
+- Umlauts in paths, needs Windows 10 1903 or newer
