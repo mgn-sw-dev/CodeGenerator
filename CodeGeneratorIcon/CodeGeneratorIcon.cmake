@@ -1,5 +1,7 @@
 include_guard(GLOBAL)
+set(CODE_GENERATOR_ICON_DIR ${CMAKE_CURRENT_LIST_DIR})
 
+# Adds icon and version information to the program, from the VERSION_* properties of the target.
 function(code_generator_tool_apply_version target)
     get_target_property(VERSION_MAJOR ${target} VERSION_MAJOR)
     get_target_property(VERSION_MINOR ${target} VERSION_MINOR)
@@ -9,16 +11,14 @@ function(code_generator_tool_apply_version target)
     get_target_property(VERSION_DESCRIPTION ${target} VERSION_DESCRIPTION)
     get_target_property(VERSION_COPYRIGHT ${target} VERSION_COPYRIGHT)
     get_target_property(VERSION_FILE_NAME ${target} VERSION_FILE_NAME)
-    target_compile_definitions(${target} PRIVATE
-            "VERSION_MAJOR=${VERSION_MAJOR}"
-            "VERSION_MINOR=${VERSION_MINOR}"
-            "VERSION_REVISION=${VERSION_REVISION}"
-            "VERSION_ORGANIZATION=\"${VERSION_ORGANIZATION}\""
-            "VERSION_PRODUCT=\"${VERSION_PRODUCT}\""
-            "VERSION_DESCRIPTION=\"${VERSION_DESCRIPTION}\""
-            "VERSION_COPYRIGHT=\"${VERSION_COPYRIGHT}\""
-            "VERSION_FILE_NAME=\"${VERSION_FILE_NAME}\""
-    )
+    if(WIN32)
+        # The values are filled in by CMake and not passed as definitions, because windres
+        # (gcc) cannot handle strings with spaces and joined strings.
+        set(VERSION_ICON_FILE ${CODE_GENERATOR_ICON_DIR}/EstinoLogo.ico)
+        set(RESOURCE_FILE ${CMAKE_CURRENT_BINARY_DIR}/${target}.rc)
+        configure_file(${CODE_GENERATOR_ICON_DIR}/CodeGeneratorIcon.rc.in ${RESOURCE_FILE} @ONLY)
+        target_sources(${target} PRIVATE ${RESOURCE_FILE})
+    endif()
 endfunction()
 
 function(code_generator_tool_define_file_name target base)
