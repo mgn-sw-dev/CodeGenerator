@@ -19,6 +19,7 @@ set(CodeGeneratorTest_SOURCES
     Common/TestProject.h
     Core/Common/FileSystemTest.cpp
     Core/Database/VmmSignalCheckTest.cpp
+    Core/Json/JsonSchemaValidatorTest.cpp
     Core/Workflow/GenerationWorkflowTest.cpp
     View/Console/CommandLineParserTest.cpp
     View/Console/ConsoleApplicationTest.cpp

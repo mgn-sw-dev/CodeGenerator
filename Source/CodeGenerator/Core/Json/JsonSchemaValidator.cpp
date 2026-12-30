@@ -3,10 +3,13 @@
 #include <Extern/Valijson/SchemaParser.hpp>
 #include <Extern/Valijson/Validator.hpp>
 
+#include <CodeGenerator/Core/Common/HttpClient.h>
 #include <CodeGenerator/Core/Json/JsonSchemaValidator.h>
 #include <fstream>
+#include <sstream>
 #include <stdexcept>
 
+using namespace CodeGenerator::Core::Common;
 using namespace nlohmann;
 using namespace std;
 using namespace valijson;
@@ -61,23 +64,30 @@ namespace CodeGenerator::Core::Json
 		{
 			throw runtime_error("Failed to open schema file from path: " + schemaPath.string());
 		}
+		this->parseSchema(inputFile, schemaPath.string());
+	}
+
+	void JsonSchemaValidator::loadSchemaFromUrl(const string & schemaUrl)
+	{
+		istringstream input(HttpClient::get(schemaUrl));
+		this->parseSchema(input, schemaUrl);
+	}
+
+	void JsonSchemaValidator::parseSchema(istream & input, const string & source)
+	{
 		try
 		{
-			inputFile >> this->_jsonSchema;
+			input >> this->_jsonSchema;
 		}
 		catch (const json::parse_error & error)
 		{
-			throw runtime_error("Failed to parse schema file '" + schemaPath.string() + "': " + error.what());
+			throw runtime_error("Failed to parse schema '" + source + "': " + error.what());
 		}
-		if (this->_jsonSchema.is_null())
+		if (!this->_jsonSchema.is_object())
 		{
-			throw runtime_error("Schema file '" + schemaPath.string() + "' is empty or invalid");
+			this->_jsonSchema = json();
+			throw runtime_error("Schema '" + source + "' is empty or invalid");
 		}
-	}
-
-	void JsonSchemaValidator::loadSchemaFromUrl(const std::string & schemaUrl)
-	{
-		throw runtime_error("Loading JSON schema from URL is not supported without an HTTP backend: " + schemaUrl);
 	}
 
 	void JsonSchemaValidator::validate() const

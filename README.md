@@ -67,8 +67,15 @@ small artificial data, no files of customers.
 CodeGenerator <config.json> [options]
 ```
 
-The dbc, ldf and a2l files and the signal lists have to be in the folder of the config. A relative
-path in `$schema` also starts there.
+The dbc, ldf and a2l files and the signal lists have to be in the folder of the config.
+
+`$schema` in the config names the schema the config is checked against, usually the link to a fixed
+version:
+```
+"$schema": "https://raw.cdn.myestino.de/@optiscaners/firmware-schemas@0.24.3/dist/config-schema.json"
+```
+The link is loaded on every run and needs an internet connection. Without one use the path of a local
+schema file, a relative path starts in the folder of the config.
 
 | Option | Effect |
 |---|---|

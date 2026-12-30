@@ -2,6 +2,7 @@
 #include <Extern/Nlohmann/json.hpp>
 #include <Extern/Valijson/Schema.hpp>
 #include <filesystem>
+#include <istream>
 #include <string>
 
 namespace CodeGenerator::Core::Json
@@ -42,6 +43,9 @@ namespace CodeGenerator::Core::Json
     	/** Create schema parser and populateSchema with nlohmann json adapter.
     	 * @throw InvalidOperationException if schema is null. */
         void getSchemaFromNLohmann(valijson::Schema & schema) const;
+        /** @param source path or url of the schema for error messages.
+         *  @throw runtime_error if @p input contains no json object. */
+        void parseSchema(std::istream & input, const std::string & source);
 
     };
 
