@@ -50,6 +50,16 @@ cmake --install cmake-build-release
 
 The last command copies the program to `_PACKAGE/CodeGenerator`.
 
+# Version
+The code generator and the parser library `VmmParser` have their own version, each is set only once:
+- Code generator: `project(CodeGenerator VERSION ...)` in `CMakeLists.txt`
+- Parser: `project(VmmParser VERSION ...)` in `Source/VmmParser/CMakeLists.txt`
+
+Both are written to the log, the one of the code generator also to the file properties of the program.
+- Major: existing configs no longer fit or the firmware has to be adapted
+- Minor: new function
+- Patch: bug fix
+
 # Interface
 - GUI
 - Commandline interface

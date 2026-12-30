@@ -18,6 +18,8 @@ set(CodeGeneratorCore_SOURCES
     Common/FileSystem.h
     Common/Version.cpp
     Common/Version.h
+    Common/VersionInfo.cpp
+    Common/VersionInfo.h
     Config/ConfigDatabase.cpp
     Config/ConfigDatabase.h
     Config/ConfigDatabaseBus.cpp
@@ -154,6 +156,10 @@ set(CodeGeneratorCore_TEMPLATES
     Generator/Templates/SystemDefXcp.h.inja
 )
 embed_templates(${CMAKE_CURRENT_BINARY_DIR}/EmbeddedTemplates.cpp ${CodeGeneratorCore_TEMPLATES})
+
+set_source_files_properties(Common/VersionInfo.cpp PROPERTIES
+    COMPILE_DEFINITIONS "CODE_GENERATOR_VERSION=\"${CodeGenerator_VERSION}\""
+)
 
 target_sources(CodeGeneratorCore PRIVATE
     ${CodeGeneratorCore_SOURCES}
