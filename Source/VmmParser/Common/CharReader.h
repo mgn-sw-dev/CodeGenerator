@@ -1,10 +1,10 @@
 #pragma once
 
-#include <VmmParser/ScanPosition.h>
+#include <VmmParser/Common/ScanPosition.h>
 #include <istream>
 #include <vector>
 
-namespace VmmParser
+namespace VmmParser::Common
 {
 
     class CharReader 

@@ -1,10 +1,11 @@
 
 #include <VmmParser/A2l/A2lKeyword.h>
 #include <VmmParser/A2l/A2lTokenReader.h>
-#include <VmmParser/FileException.h>
-#include <VmmParser/TokenReaderUtils.h>
+#include <VmmParser/Common/FileException.h>
+#include <VmmParser/Common/TokenReaderUtils.h>
 #include <vector>
 
+using namespace VmmParser::Common;
 using namespace std;
 
 namespace VmmParser::A2l

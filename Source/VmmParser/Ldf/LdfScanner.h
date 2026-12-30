@@ -1,7 +1,7 @@
 #pragma once
 
-#include <VmmParser/CharReader.h>
-#include <VmmParser/Token.h>
+#include <VmmParser/Common/CharReader.h>
+#include <VmmParser/Common/Token.h>
 #include <istream>
 
 namespace VmmParser::Ldf
@@ -25,7 +25,7 @@ namespace VmmParser::Ldf
         OperatorSemicolon,
     };
 
-    using LdfToken = Token<LdfTokenKind>;
+    using LdfToken = Common::Token<LdfTokenKind>;
 
     class LdfScanner 
     {
@@ -44,7 +44,7 @@ namespace VmmParser::Ldf
         /** */
         const LdfToken & token() const;
     private:
-        CharReader _reader;
+        Common::CharReader _reader;
         LdfToken _token;
 
         /** @throws FormatException. */

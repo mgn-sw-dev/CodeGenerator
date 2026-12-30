@@ -1,9 +1,10 @@
 
 #include <VmmParser/Arxml/ArxmlReader.h>
-#include <VmmParser/FileException.h>
+#include <VmmParser/Common/FileException.h>
 #include <expat.h>
 #include <utility>
 
+using namespace VmmParser::Common;
 using namespace std;
 
 namespace VmmParser::Arxml

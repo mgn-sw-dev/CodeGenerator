@@ -1,11 +1,11 @@
 
-#include <VmmParser/FileException.h>
-#include <VmmParser/TokenReaderUtils.h>
+#include <VmmParser/Common/FileException.h>
+#include <VmmParser/Common/TokenReaderUtils.h>
 #include <charconv>
 
 using namespace std;
 
-namespace VmmParser
+namespace VmmParser::Common
 {
 
 	uint32_t TokenReaderUtils::literalHexIntegerTokenTextToUInt32(const string & tokenText)

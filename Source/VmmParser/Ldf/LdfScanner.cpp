@@ -1,7 +1,8 @@
 
+#include <VmmParser/Common/FileException.h>
 #include <VmmParser/Ldf/LdfScanner.h>
-#include <VmmParser/FileException.h>
 
+using namespace VmmParser::Common;
 using namespace std;
 
 namespace VmmParser::Ldf

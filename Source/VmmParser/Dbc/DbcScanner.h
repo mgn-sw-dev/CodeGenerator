@@ -1,7 +1,7 @@
 #pragma once
 
-#include <VmmParser/CharReader.h>
-#include <VmmParser/Token.h>
+#include <VmmParser/Common/CharReader.h>
+#include <VmmParser/Common/Token.h>
 #include <istream>
 
 namespace VmmParser::Dbc
@@ -31,7 +31,7 @@ namespace VmmParser::Dbc
         OperatorVerticalLine,
     };
 
-    using DbcToken = Token<DbcTokenKind>;
+    using DbcToken = Common::Token<DbcTokenKind>;
 
     class DbcScanner 
     {
@@ -45,7 +45,7 @@ namespace VmmParser::Dbc
         const DbcToken & token() const;
 
     private:
-        CharReader _reader;
+        Common::CharReader _reader;
         DbcToken _token;
 
         /** @return false If not end of line.

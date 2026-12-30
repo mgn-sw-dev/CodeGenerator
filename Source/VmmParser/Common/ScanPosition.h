@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <string>
 
-namespace VmmParser
+namespace VmmParser::Common
 {
 	/** Position in the input stream. */
 	struct ScanPosition

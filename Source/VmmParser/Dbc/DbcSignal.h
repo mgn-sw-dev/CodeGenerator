@@ -1,7 +1,7 @@
 #pragma once
 
+#include <VmmParser/Common/Flags.h>
 #include <VmmParser/Dbc/DbcValue.h>
-#include <VmmParser/Flags.h>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -21,7 +21,7 @@ namespace VmmParser::Dbc
 		Multiplexor = 1 << 0,
 		MultiplexedSignal = 1 << 1,
 	};
-	using DbcMultiplexorIndicators = Flags<DbcMultiplexorIndicator>;
+	using DbcMultiplexorIndicators = Common::Flags<DbcMultiplexorIndicator>;
 
 	struct DbcExtendedMultiplexing
 	{

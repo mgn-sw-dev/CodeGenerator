@@ -1,8 +1,8 @@
 #pragma once
 
-#include <VmmParser/Flags.h>
+#include <VmmParser/Common/Flags.h>
 
-namespace VmmParser
+namespace VmmParser::Common
 {
 	template <typename Enum>
 	constexpr Flags<Enum>::Flags() noexcept

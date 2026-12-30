@@ -1,7 +1,7 @@
 
 #include <VmmParser/Arxml/ArxmlKeyword.h>
 #include <VmmParser/Arxml/ArxmlParser.h>
-#include <VmmParser/FileException.h>
+#include <VmmParser/Common/FileException.h>
 #include <limits>
 #include <utility>
 

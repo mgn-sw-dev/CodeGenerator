@@ -2,10 +2,10 @@
 
 #include <string>
 
-namespace VmmParser
+namespace VmmParser::Common
 {
 
-    /** Version of the parser library, set in the CMakeLists.txt of this folder. */
+    /** Version of the parser library, set in the CMakeLists.txt of VmmParser. */
     class VersionInfo
     {
     public:

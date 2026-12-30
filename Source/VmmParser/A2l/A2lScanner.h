@@ -1,7 +1,7 @@
 #pragma once
 
-#include <VmmParser/CharReader.h>
-#include <VmmParser/Token.h>
+#include <VmmParser/Common/CharReader.h>
+#include <VmmParser/Common/Token.h>
 #include <istream>
 
 namespace VmmParser::A2l
@@ -35,7 +35,7 @@ namespace VmmParser::A2l
         StringLiteral,
     };
 
-    using A2lToken = Token<A2lTokenKind>;
+    using A2lToken = Common::Token<A2lTokenKind>;
 
     struct A2lScannerCompatStyles
     {
@@ -78,7 +78,7 @@ namespace VmmParser::A2l
         const A2lToken & token() const;
     private:
         A2lScannerCompatStyles _compatStyles;
-        CharReader _reader;
+        Common::CharReader _reader;
         A2lToken _token;
 
         /** @throws FormatException. */

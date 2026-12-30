@@ -1,9 +1,10 @@
 
-#include <VmmParser/Dbc/DbcScanner.h>
+#include <VmmParser/Common/FileException.h>
 #include <VmmParser/Dbc/DbcFormat.h>
-#include <VmmParser/FileException.h>
+#include <VmmParser/Dbc/DbcScanner.h>
 #include <ios>
 
+using namespace VmmParser::Common;
 using namespace std;
 
 namespace VmmParser::Dbc

@@ -1,8 +1,9 @@
 
 #include <VmmParser/A2l/A2lScanner.h>
 
-#include "VmmParser/FileException.h"
+#include <VmmParser/Common/FileException.h>
 
+using namespace VmmParser::Common;
 using namespace std;
 
 namespace VmmParser::A2l

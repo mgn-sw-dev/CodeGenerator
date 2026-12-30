@@ -1,7 +1,7 @@
 
 #include <VmmParser/A2l/IfData/Xcp/XcpCommonParser.h>
 #include <VmmParser/A2l/IfData/Xcp/XcpKeyword.h>
-#include <VmmParser/FileException.h>
+#include <VmmParser/Common/FileException.h>
 #include <utility>
 
 using namespace std;

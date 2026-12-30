@@ -6,10 +6,10 @@
 #include <CodeGenerator/Core/System/SystemBuilder.h>
 #include <CodeGenerator/Core/System/SystemLogger.h>
 #include <CodeGenerator/View/Console/ConsoleLogHandler.h>
+#include <VmmParser/Common/VersionInfo.h>
 #include <exception>
 #include <filesystem>
 #include <string>
-#include <VmmParser/VersionInfo.h>
 
 using namespace CodeGenerator::Core;
 using namespace CodeGenerator::Core::Common;
@@ -41,7 +41,7 @@ int main()
 	ConsoleLogHandler consoleLogHandler;
 	LogRecorder logHandler(&consoleLogHandler);
 	logHandler.log(DateTime::now().toString());
-	logHandler.logInfo("CodeGenerator " + VersionInfo::version() + ", VmmParser " + VmmParser::VersionInfo::version());
+	logHandler.logInfo("CodeGenerator " + VersionInfo::version() + ", VmmParser " + VmmParser::Common::VersionInfo::version());
 	SystemDatabase systemDatabase;
 	systemDatabase.setAcceptDbcDeviations(AcceptDbcDeviations);
 	systemDatabase.setCheckSignalMetaData(CheckSignalMetaData);
