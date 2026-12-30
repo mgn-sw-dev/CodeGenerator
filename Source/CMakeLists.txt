@@ -9,9 +9,9 @@ target_link_libraries(CodeGenerator PRIVATE
 set_target_properties(CodeGenerator PROPERTIES
         # The program lies directly in the build folder, not in its subfolder Source.
         RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}
-        VERSION_MAJOR 0
-        VERSION_MINOR 0
-        VERSION_REVISION 0
+        VERSION_MAJOR ${CodeGenerator_VERSION_MAJOR}
+        VERSION_MINOR ${CodeGenerator_VERSION_MINOR}
+        VERSION_REVISION ${CodeGenerator_VERSION_PATCH}
         VERSION_ORGANIZATION "Estino"
         VERSION_PRODUCT "Code Generator Gen2"
         VERSION_DESCRIPTION "Estino Code Generator Gen2"

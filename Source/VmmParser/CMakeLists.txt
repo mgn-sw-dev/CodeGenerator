@@ -1,3 +1,6 @@
+# The only place to set the version of the parser library.
+project(VmmParser VERSION 1.0.0 LANGUAGES C CXX)
+
 add_library(VmmParser STATIC)
 
 target_link_libraries(VmmParser PUBLIC
@@ -112,6 +115,12 @@ set(VmmParser_SOURCES
     Token.h
     TokenReaderUtils.cpp
     TokenReaderUtils.h
+    VersionInfo.cpp
+    VersionInfo.h
+)
+
+set_source_files_properties(VersionInfo.cpp PROPERTIES
+    COMPILE_DEFINITIONS "VMM_PARSER_VERSION=\"${VmmParser_VERSION}\""
 )
 
 target_sources(VmmParser PRIVATE ${VmmParser_SOURCES})

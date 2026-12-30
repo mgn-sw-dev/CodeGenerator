@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.19)
-project(CodeGenerator LANGUAGES C CXX)
+# The only place to set the version of the code generator, the parser has its own.
+project(CodeGenerator VERSION 2.0.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

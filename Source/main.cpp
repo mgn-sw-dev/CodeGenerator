@@ -1,4 +1,5 @@
 #include <CodeGenerator/Core/Common/DateTime.h>
+#include <CodeGenerator/Core/Common/VersionInfo.h>
 #include <CodeGenerator/Core/Database/SystemDatabase.h>
 #include <CodeGenerator/Core/Generator/SystemGenerator.h>
 #include <CodeGenerator/Core/Log/LogRecorder.h>
@@ -8,6 +9,7 @@
 #include <exception>
 #include <filesystem>
 #include <string>
+#include <VmmParser/VersionInfo.h>
 
 using namespace CodeGenerator::Core;
 using namespace CodeGenerator::Core::Common;
@@ -39,6 +41,7 @@ int main()
 	ConsoleLogHandler consoleLogHandler;
 	LogRecorder logHandler(&consoleLogHandler);
 	logHandler.log(DateTime::now().toString());
+	logHandler.logInfo("CodeGenerator " + VersionInfo::version() + ", VmmParser " + VmmParser::VersionInfo::version());
 	SystemDatabase systemDatabase;
 	systemDatabase.setAcceptDbcDeviations(AcceptDbcDeviations);
 	systemDatabase.setCheckSignalMetaData(CheckSignalMetaData);
