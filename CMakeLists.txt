@@ -11,9 +11,9 @@ endif()
 
 # Every module is only added here, a module links the targets it needs.
 add_subdirectory(Source/Extern)
-add_subdirectory(Source/OptiScan/Parser)
-add_subdirectory(Source/OptiScan/Core)
-add_subdirectory(Source/OptiScan/View)
+add_subdirectory(Source/VmmParser)
+add_subdirectory(Source/CodeGenerator/Core)
+add_subdirectory(Source/CodeGenerator/View)
 add_subdirectory(Source)
 
 install(TARGETS CodeGenerator RUNTIME DESTINATION .)

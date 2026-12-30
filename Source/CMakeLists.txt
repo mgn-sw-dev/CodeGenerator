@@ -3,8 +3,8 @@ include(${CMAKE_CURRENT_LIST_DIR}/../CodeGeneratorIcon/CodeGeneratorIcon.cmake)
 add_executable(CodeGenerator)
 
 target_link_libraries(CodeGenerator PRIVATE
-        OptiScanCore
-        OptiScanView
+        CodeGeneratorCore
+        CodeGeneratorView
 )
 set_target_properties(CodeGenerator PROPERTIES
         # The program lies directly in the build folder, not in its subfolder Source.
