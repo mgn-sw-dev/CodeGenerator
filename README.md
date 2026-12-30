@@ -28,9 +28,9 @@ Generator is divided into three levels:
 - `CMakeLists.txt`: Starting point of the build, adds all modules
 - `CodeGeneratorIcon`: Icon and version information of the program
 - `Source/main.cpp`: Program
-- `Source/OptiScan/Parser`: Parsers for dbc, ldf, a2l and arxml, depends only on `Extern`
-- `Source/OptiScan/Core`: Configuration, system and generator, depends on `Parser`
-- `Source/OptiScan/View`: Output for the user, depends on `Core`
+- `Source/VmmParser`: Parsers for dbc, ldf, a2l and arxml, depends only on `Extern`
+- `Source/CodeGenerator/Core`: Configuration, system and generator, depends on `VmmParser`
+- `Source/CodeGenerator/View`: Output for the user, depends on `Core`
 - `Source/Extern`: Libraries of third parties
 - `Test`: Schema and local test projects
 

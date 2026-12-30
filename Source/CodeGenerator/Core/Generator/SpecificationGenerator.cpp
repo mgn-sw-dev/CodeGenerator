@@ -1,0 +1,214 @@
+#include <CodeGenerator/Core/Generator/SpecificationConstants.h>
+#include <CodeGenerator/Core/Generator/SpecificationGenerator.h>
+#include <CodeGenerator/Core/Generator/SpecificationGeneratorCan.h>
+#include <CodeGenerator/Core/Generator/SpecificationGeneratorLin.h>
+#include <CodeGenerator/Core/Generator/SpecificationGeneratorSensor.h>
+#include <CodeGenerator/Core/Generator/SpecificationGeneratorXcp.h>
+#include <CodeGenerator/Core/Generator/SystemGeneratorConstants.h>
+#include <CodeGenerator/Core/Json/JsonWriter.h>
+#include <CodeGenerator/Core/System/SystemConstants.h>
+#include <map>
+
+using namespace CodeGenerator::Core::Common;
+using namespace CodeGenerator::Core::Json;
+using namespace CodeGenerator::Core::System;
+using namespace nlohmann;
+using namespace std;
+
+namespace CodeGenerator::Core::Generator
+{
+	json SpecificationGenerator::createBusStatusData(const string & busName, uint32_t baudRate, const string & type,
+		uint8_t hardwareId, const vector<string> & counterNames)
+	{
+		json hardware = SpecificationGenerator::createSignalData("HardwareId", SpecificationConstants::Type::UInt8);
+		hardware[SystemGeneratorConstants::Value] = hardwareId;
+		json result = SpecificationGenerator::createSignalData(busName + "Status", type);
+		result[SystemGeneratorConstants::BaudRate] = baudRate;
+		result[SystemGeneratorConstants::Entries] = json::array();
+		result[SystemGeneratorConstants::Entries].push_back(hardware);
+		for (const string & counterName : counterNames)
+		{
+			result[SystemGeneratorConstants::Entries].push_back(
+				SpecificationGenerator::createSignalData(counterName, SpecificationConstants::Type::UInt32));
+		}
+		return result;
+	}
+
+	json SpecificationGenerator::createCanBusLoadSignals(const GeneratorSystem & system)
+	{
+		map<uint32_t, string> busNames;
+		const uint32_t hardwareIdMax = system.canHardwareIdMax();
+		for (const CanBus & bus : system._canBusses)
+		{
+			busNames[bus._hardwareId] = bus._name;
+		}
+		json result = json::array();
+		for (uint32_t hardwareId = 1; hardwareId <= hardwareIdMax; hardwareId++)
+		{
+			string name;
+			const auto busName = busNames.find(hardwareId);
+			if (busName != busNames.cend())
+			{
+				name = busName->second;
+			}
+			else
+			{
+				CanBus unusedBus;
+				unusedBus._hardwareId = static_cast<uint8_t>(hardwareId);
+				name = unusedBus.hardwareName();
+			}
+			result.push_back(SpecificationGenerator::createUnscaledSignalData(name + "Load", SpecificationConstants::Type::UInt8, "%"));
+		}
+		return result;
+	}
+
+	json SpecificationGenerator::createData(const GeneratorSystem & system, const DateTime & time)
+	{
+		json data;
+		data[SystemGeneratorConstants::DebugInterval] = SpecificationGenerator::createIntervalData(system._debugInterval,
+			SpecificationGenerator::createDebugSignals(system));
+		data[SystemGeneratorConstants::Filetype] = system._projectInfo.traceFileName();
+		data[SystemGeneratorConstants::GenerationTime] = time.toString();
+		data[SystemGeneratorConstants::GpsInterval] = SpecificationGenerator::createIntervalData(system._gpsInterval,
+			SpecificationGenerator::createGpsSignals(system));
+		data[SystemGeneratorConstants::Version] = system._projectInfo._systemVersion.toString();
+		if (!system._canIntervals.empty())
+		{
+			data[SystemGeneratorConstants::CanIntervals] = SpecificationGeneratorCan::createIntervalData(system);
+		}
+		if (system._hasCanBusLoadInterval)
+		{
+			data[SystemGeneratorConstants::Intervals].push_back(SpecificationGenerator::createBytestreamData(
+				system._canBusLoadInterval, "CanBusLoad", SpecificationGenerator::createCanBusLoadSignals(system)));
+		}
+		if (system._hasDm1Interval)
+		{
+			data[SystemGeneratorConstants::Intervals].push_back(SpecificationGenerator::createBytestreamData(
+				system._dm1Interval, "FaultCodeDm1", SpecificationGenerator::createDm1Signals()));
+		}
+		if (!system._linIntervals.empty())
+		{
+			data[SystemGeneratorConstants::LinIntervals] = SpecificationGeneratorLin::createIntervalData(system);
+		}
+		if (system._pressureSensor.has_value())
+		{
+			data[SystemGeneratorConstants::Intervals].push_back(
+				SpecificationGeneratorSensor::createPressureIntervalData(*system._pressureSensor));
+		}
+		if (system._bmiSensor.has_value())
+		{
+			data[SystemGeneratorConstants::BmiSensor] = SpecificationGeneratorSensor::createBmiData(*system._bmiSensor);
+			data[SystemGeneratorConstants::Intervals].push_back(
+				SpecificationGeneratorSensor::createBmiTemperatureIntervalData(*system._bmiSensor));
+		}
+		if (!system._xcpIntervals.empty())
+		{
+			data[SystemGeneratorConstants::XcpCanIntervals] = SpecificationGeneratorXcp::createIntervalData(system);
+		}
+		return data;
+	}
+
+	json SpecificationGenerator::createDebugSignals(const GeneratorSystem & system)
+	{
+		json result = json::array();
+		if (system._debugInterval._vinIncluded)
+		{
+			json vin = SpecificationGenerator::createSignalData("Vin", SpecificationConstants::Type::String16);
+			vin[SystemGeneratorConstants::IsOptional] = true;
+			result.push_back(SpecificationGenerator::createSignalData("VinIncluded", SpecificationConstants::Type::Bool8));
+			result.push_back(vin);
+		}
+		for (const CanBus & bus : system._canBusses)
+		{
+			json busData = SpecificationGenerator::createBusStatusData(bus._name, bus._baudRate,
+				SpecificationConstants::Type::CanBusStatus, bus._hardwareId,
+				{ "ErrorCount", "LostCount", "MatchCount", "MessageCount" });
+			busData[SystemGeneratorConstants::DataBaudRate] = nullptr;
+			if (bus._dataBaudRate.has_value())
+			{
+				busData[SystemGeneratorConstants::DataBaudRate] = *bus._dataBaudRate;
+			}
+			busData[SystemGeneratorConstants::Entries].push_back(
+				SpecificationGenerator::createSignalData("BusLoad", SpecificationConstants::Type::UInt8));
+			result.push_back(busData);
+		}
+		for (const LinBus & bus : system._linBusses)
+		{
+			result.push_back(SpecificationGenerator::createBusStatusData(bus._name, bus._baudRate,
+				SpecificationConstants::Type::LinBusStatus, bus._hardwareId,
+				{ "ErrorCount", "HeaderCount", "InitCount", "MatchCount" }));
+		}
+		for (const XcpBus & bus : system._xcpBusses)
+		{
+			result.push_back(SpecificationGenerator::createBusStatusData(bus._name, bus._baudRate,
+				SpecificationConstants::Type::XcpCanBusStatus, bus._hardwareId,
+				{ "ErrorCount", "LostCount", "MatchCount", "MessageCount" }));
+		}
+		return result;
+	}
+
+	json SpecificationGenerator::createDm1Signals()
+	{
+		const vector<pair<string, string>> namesAndTypes =
+		{
+			{ "SPN", SpecificationConstants::Type::UInt32 },
+			{ "FMI", SpecificationConstants::Type::UInt8 },
+			{ "OC", SpecificationConstants::Type::UInt8 }
+		};
+		json result = json::array();
+		for (const string & controlUnitName : SystemConstants::Dm1FaultCode::ControlUnitNames)
+		{
+			for (uint32_t index = 0; index < SystemConstants::Dm1FaultCode::CountPerControlUnit; index++)
+			{
+				for (const auto & [name, type] : namesAndTypes)
+				{
+					json signal = SpecificationGenerator::createSignalData(
+						controlUnitName + "_" + name + "_" + to_string(index), type);
+					signal[SystemGeneratorConstants::Offset] = 0;
+					signal[SystemGeneratorConstants::Scale] = 1;
+					result.push_back(signal);
+				}
+			}
+		}
+		return result;
+	}
+
+	json SpecificationGenerator::createGpsSignals(const GeneratorSystem & system)
+	{
+		const string degree = "\xC2\xB0";
+		const vector<pair<string, string>> namesAndUnits = { { "Latitude", degree }, { "Longitude", degree }, { "Altitude", "m" } };
+		json choices = json::array();
+		for (const GpsSource & gpsSource : system._gpsSources)
+		{
+			json choice;
+			choice[SystemGeneratorConstants::Text] = gpsSource._name;
+			choice[SystemGeneratorConstants::Value] = gpsSource._id;
+			choices.push_back(choice);
+		}
+		json result = json::array();
+		for (const auto & [name, unit] : namesAndUnits)
+		{
+			json source = SpecificationGenerator::createSignalData(name + "Source", SpecificationConstants::Type::UInt8);
+			source[SystemGeneratorConstants::Choices] = choices;
+			result.push_back(source);
+			result.push_back(SpecificationGenerator::createSignalData(name, SpecificationConstants::Type::Float64, unit));
+		}
+		for (const auto & [name, unit] : namesAndUnits)
+		{
+			result.push_back(SpecificationGenerator::createSignalData(SystemConstants::GpsSourceNameEstinoEdge + name,
+				SpecificationConstants::Type::Float64, unit));
+		}
+		return result;
+	}
+
+	string SpecificationGenerator::fileName(const GeneratorSystem & system, const Date & date)
+	{
+		return SpecificationGenerator::FileNamePrefix + system._projectInfo.systemNameWithGeneration() + "-"
+			+ system._projectInfo._systemVersion.toString() + "-" + date.toString() + SpecificationGenerator::FileExtension;
+	}
+
+	string SpecificationGenerator::generateContent(const GeneratorSystem & system, const DateTime & time)
+	{
+		return JsonWriter::toString(SpecificationGenerator::createData(system, time));
+	}
+}
